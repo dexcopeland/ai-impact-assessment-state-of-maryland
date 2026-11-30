@@ -1,3 +1,4 @@
+import { LEVELS } from "../content/catalog";
 import { GROUPS } from "../content/statements";
 import type { Answers } from "./answers";
 import { has, many, text } from "./answers";
@@ -34,7 +35,8 @@ export function priorAssessment(answers: Answers): string {
 }
 
 export function dataLevel(answers: Answers): string {
-  return text(answers, "q13_level") || "unknown";
+  const raw = text(answers, "q13_level");
+  return LEVELS.some((item) => item.id === raw) ? raw : "unknown";
 }
 
 export function vendorInvolved(answers: Answers): boolean {
@@ -82,10 +84,7 @@ export function showStatement(id: string, answers: Answers): boolean {
     return outsideYes(answers) && selectedGroups(answers).includes("limited_english");
   if (id === "12f") return selectedGroups(answers).includes("abuse_risk");
   if (id === "14c") return has(answers, "q6_capabilities", "retrieves_documents");
-  if (id === "15a") {
-    const level = dataLevel(answers);
-    return level === "L2" || level === "L3" || level === "L4" || level === "unknown";
-  }
+  if (id === "15a") return dataLevel(answers) !== "L1";
   if (id === "15c") return privacyTrack(answers);
   if (id === "16a" || id === "16b") return vendorInvolved(answers);
   return true;

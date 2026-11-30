@@ -193,7 +193,8 @@ export function q12OutsideLines(answers: Answers): AnswerLine[] {
 }
 
 export function q13Lines(answers: Answers): AnswerLine[] {
-  const level = labelOf(LEVELS, text(answers, "q13_level"));
+  const raw = text(answers, "q13_level");
+  const level = LEVELS.some((item) => item.id === raw) ? labelOf(LEVELS, raw) : "";
   return [line("Highest data level", level || "Unknown")];
 }
 

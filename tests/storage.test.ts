@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { SCHEMA_VERSION } from "../src/content/types";
-import { autosave, autoload, clearAutosave, emptyFile } from "../src/ui/storage";
+import { autosave, autoload, clearAutosave, emptyFile, normalizeFile } from "../src/ui/storage";
 
 /** The tests run in node, where there is no real localStorage. */
 type FakeStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -85,5 +85,23 @@ describe("draft storage", () => {
     install(store);
 
     expect(() => clearAutosave()).not.toThrow();
+  });
+
+  it("drops radio and check values that are not in the catalog", () => {
+    const loaded = normalizeFile({
+      schema_version: SCHEMA_VERSION,
+      answers: {
+        q13_level: "not-a-level",
+        q12_outside: "n/a",
+        q10_role: "info_only",
+        q8_areas: ["none", "bogus"],
+        q25_confirm: ["confirm"],
+      },
+    });
+    expect(loaded.answers.q13_level).toBeUndefined();
+    expect(loaded.answers.q12_outside).toBeUndefined();
+    expect(loaded.answers.q10_role).toBe("info_only");
+    expect(loaded.answers.q8_areas).toEqual(["none"]);
+    expect(loaded.answers.q25_confirm).toEqual(["confirm"]);
   });
 });
