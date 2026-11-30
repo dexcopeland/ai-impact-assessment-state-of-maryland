@@ -779,7 +779,11 @@ export function evaluate(file: AnswerFile): Evaluation {
     c10Parts.map((item) => item.status),
     "C",
   );
-  if (level === "unknown" || text(answers, "q13_level") === "") c10 = "Gap";
+  const rawLevel = text(answers, "q13_level");
+  const recognizedLevel = LEVELS.some((item) => item.id === rawLevel);
+  if (level === "unknown" || rawLevel === "" || !recognizedLevel) {
+    c10 = "Gap";
+  }
 
   const rp4 = weakest(
     [
@@ -831,7 +835,7 @@ export function evaluate(file: AnswerFile): Evaluation {
   const c8Items = [...itemsOf(items, "12b"), ...itemsOf(items, "12c")];
   const c9Items = ["11a", "11b", "11c"].flatMap((id) => itemsOf(items, id));
   const c10Prefix =
-    level === "unknown" || text(answers, "q13_level") === ""
+    level === "unknown" || rawLevel === "" || !recognizedLevel
       ? "The data level is Unknown (not assigned)."
       : "";
   const c4Prefix =
@@ -1047,7 +1051,7 @@ export function evaluate(file: AnswerFile): Evaluation {
       mitigationId: null,
     });
   }
-  if (text(answers, "q13_level") === "" || text(answers, "q13_level") === "unknown") {
+  if (level === "unknown") {
     extraFollow.push({
       q: 13,
       text: "Q13: What is the highest data level this AI system uses?",

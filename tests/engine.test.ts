@@ -3,19 +3,23 @@ import { describe, expect, it } from "vitest";
 import { FIXED, MITIGATIONS, PROHIBITED, PROPOSED_RULES } from "../src/content/rules";
 import { SECTIONS, countVisibleQuestions, visibleFields } from "../src/content/form";
 import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION, type AnswerFile } from "../src/content/types";
-import { findingTemplates } from "../src/engine/findings";
+import { findingTemplates, q13Lines } from "../src/engine/findings";
 import { STATEMENTS } from "../src/content/statements";
 import { BLUF_OUTCOME, buildBluf } from "../src/engine/bluf";
 import { evaluate } from "../src/engine/evaluate";
 import {
+  dataLevel,
   displayedSamePlace,
   priorAssessment,
   processingPlace,
   showProcessingPlace,
+  showStatement,
   statusConflict,
   threatApplies,
 } from "../src/engine/visibility";
-import { buildReport } from "../src/engine/report";
+import { appendixAnswer, buildReport } from "../src/engine/report";
+import { missing } from "../src/ui/app";
+import { normalizeFile } from "../src/ui/storage";
 import { buildScenario } from "../src/scenarios/build";
 import { SCENARIOS } from "../src/scenarios/catalog";
 import { compareScenario } from "../src/scenarios/compare";
@@ -709,6 +713,56 @@ describe("evaluation engine", () => {
     const clearedLead = cleared.blocks.find((block) => block.signId === "lead");
     expect(clearedLead?.fields?.find((field) => field.name === "lead_name")?.value).toBe("");
     expect(clearedLead?.fields?.find((field) => field.name === "lead_title")?.value).toBe("");
+  });
+});
+
+describe("non-catalog Q13 values", () => {
+  const evidence =
+    "Control file CF-14 records the procedure and the last test date for this safeguard.";
+  const planted = {
+    ...base,
+    q7b_prohibited: ["none"],
+    q8_areas: ["none"],
+    q10_role: "info_only",
+    q13_level: "not-a-level",
+    st15a: "everywhere",
+    st15a__evidence: evidence,
+    st15b: "controls",
+    st15b__evidence: evidence,
+    st15d: "on_schedule",
+    st16a: "banned",
+    st16a__evidence: evidence,
+  };
+
+  it("treats a dummy data-level token as unanswered, shows encryption, and keeps C10 at Gap", () => {
+    expect(dataLevel(planted)).toBe("unknown");
+    expect(showStatement("15a", planted)).toBe(true);
+    const result = evaluate(file(planted));
+    expect(result.criteria.find((item) => item.id === "C10")?.status).toBe("Gap");
+    expect(result.items.some((item) => item.statementId === "15a")).toBe(true);
+    expect(result.dataLevelLabel).toBe("Unknown");
+    expect(q13Lines(planted)[0]?.statement).toBe("Unknown.");
+    expect(appendixAnswer(planted, 13)).not.toContain("not-a-level");
+  });
+
+  it("drops the dummy token on load so Q13 is blank again", () => {
+    const loaded = normalizeFile({
+      schema_version: SCHEMA_VERSION,
+      answers: {
+        ...planted,
+        q8_areas: ["none", "bogus"],
+        q12_outside: "n/a",
+        q25_confirm: ["confirm"],
+      },
+    });
+    expect(loaded.answers.q13_level).toBeUndefined();
+    expect(loaded.answers.q12_outside).toBeUndefined();
+    expect(loaded.answers.q8_areas).toEqual(["none"]);
+    expect(loaded.answers.q25_confirm).toEqual(["confirm"]);
+    const data = SECTIONS.find((section) => section.id === "data");
+    expect(data).toBeDefined();
+    expect(missing(data!, loaded.answers)).toContain("Highest data level");
+    expect(evaluate(loaded).criteria.find((item) => item.id === "C10")?.status).toBe("Gap");
   });
 });
 

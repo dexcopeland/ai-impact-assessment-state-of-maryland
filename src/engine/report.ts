@@ -529,7 +529,10 @@ export function appendixAnswer(answers: Answers, n: number): string {
       lines.push(`People outside the agency are affected: ${outside === "yes" ? "Yes" : "No"}`);
     lines.push(...statementLines(answers, 12));
   }
-  if (n === 13) push("Data level", labelOf(LEVELS, text(answers, "q13_level")));
+  if (n === 13) {
+    const raw = text(answers, "q13_level");
+    if (LEVELS.some((item) => item.id === raw)) push("Data level", labelOf(LEVELS, raw));
+  }
   if (n === 14) {
     push("Data types", many(answers, "q14_data_types").join("; "));
     push("Overlays", many(answers, "q14_overlays").join("; "));
