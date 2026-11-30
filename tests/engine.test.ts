@@ -831,6 +831,68 @@ describe("hidden High-only answers on the General path", () => {
     expect(appendix).not.toContain("A set contact path");
     expect(appendix).not.toContain("challenge a result");
   });
+
+  it("does not attest to High-only controls or call a vendor system State-built", () => {
+    const result = evaluate(file(general));
+    expect(result.path).toBe("general");
+    const c9 = result.criteria.find((item) => item.id === "C9");
+    const c11 = result.criteria.find((item) => item.id === "C11");
+    const rp2 = result.rp.find((item) => item.id === "RP2");
+    expect(c9?.status).toBe("Met");
+    expect(c9?.found).toContain("reviews outputs before they take effect");
+    expect(c9?.found).toContain("does not ask about the power to change or stop");
+    expect(c9?.found).not.toContain("overrides are recorded");
+    expect(c11?.status).toBe("Met");
+    expect(c11?.found).toContain("set criteria");
+    expect(c11?.found).toContain("does not ask about monitoring after launch");
+    expect(c11?.found).not.toContain("tracked against a threshold");
+    expect(rp2?.status).toBe("Not applicable");
+    expect(rp2?.found).toContain("not on this assessment path");
+    expect(rp2?.found).toContain("does not mean the AI system was built by the State");
+    expect(rp2?.found).not.toContain("built by the State with no outside model or vendor");
+  });
+
+  it("keeps the full oversight, drift, and State-built sentences when those questions are on the path", () => {
+    const high = evaluate(
+      file({
+        ...general,
+        q8_areas: ["safety"],
+        st11b: "both",
+        st11b__evidence: evidence,
+        st11c: "every",
+        st11c__evidence: evidence,
+        st21c: "threshold",
+        st21c__evidence: evidence,
+        st16b__responsibilities: "signed",
+        st16b__model_change_notice: "signed",
+        st16b__incident_notice: "signed",
+      }),
+    );
+    expect(high.path).toBe("high");
+    expect(high.criteria.find((item) => item.id === "C9")?.found).toContain(
+      "overrides are recorded",
+    );
+    expect(high.criteria.find((item) => item.id === "C11")?.found).toContain(
+      "tracked against a threshold",
+    );
+    expect(high.rp.find((item) => item.id === "RP2")?.status).toBe("In place");
+    expect(high.rp.find((item) => item.id === "RP2")?.found).toContain(
+      "The contract splits responsibilities",
+    );
+    expect(high.rp.find((item) => item.id === "RP2")?.found).not.toContain("built by the State");
+
+    const stateBuilt = evaluate(
+      file({
+        ...general,
+        q5_builder: "state_built",
+        q8_areas: ["safety"],
+      }),
+    );
+    expect(stateBuilt.path).toBe("high");
+    const rp2 = stateBuilt.rp.find((item) => item.id === "RP2");
+    expect(rp2?.status).toBe("Not applicable");
+    expect(rp2?.found).toContain("built by the State with no outside model or vendor");
+  });
 });
 
 describe("scenario validation", () => {

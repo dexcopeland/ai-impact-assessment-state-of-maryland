@@ -834,6 +834,16 @@ export function evaluate(file: AnswerFile): Evaluation {
     !outsideYes(answers) && c7 === "Met" ? "no_outside" : c7 === "Met" ? "in_place" : undefined;
   const c8Phrase =
     !outsideYes(answers) && c8 === "Met" ? "no_outside" : c8 === "Met" ? "in_place" : undefined;
+  const c9Phrase =
+    c9 === "Met" && !(statementInAudience("11b", answers) && statementInAudience("11c", answers))
+      ? "review_only"
+      : undefined;
+  const c11Phrase =
+    c11 === "Met" && !statementInAudience("21c", answers) ? "testing_only" : undefined;
+  const rp2Phrase =
+    rp2 === "Not applicable" && vendorInvolved(answers) && !statementInAudience("16b", answers)
+      ? "contract_omitted"
+      : undefined;
   const c7Items = itemsOf(items, "12a");
   const c8Items = [...itemsOf(items, "12b"), ...itemsOf(items, "12c")];
   const c9Items = ["11a", "11b", "11c"].flatMap((id) => itemsOf(items, id));
@@ -986,7 +996,11 @@ export function evaluate(file: AnswerFile): Evaluation {
       qRefs: "Q12",
       keptIds: keptMitigationIds,
     }),
-    narrateTo("C9", c9, c9Items, { qRefs: "Q11", keptIds: keptMitigationIds }),
+    narrateTo("C9", c9, c9Items, {
+      phrase: c9Phrase,
+      qRefs: "Q11",
+      keptIds: keptMitigationIds,
+    }),
     narrateTo("C10", c10, c10Parts, {
       prefix: c10Prefix,
       lead: q13Lines(answers),
@@ -997,7 +1011,7 @@ export function evaluate(file: AnswerFile): Evaluation {
       "C11",
       c11,
       ["21a", "21c"].flatMap((id) => itemsOf(items, id)),
-      { qRefs: "Q21", keptIds: keptMitigationIds },
+      { phrase: c11Phrase, qRefs: "Q21", keptIds: keptMitigationIds },
     ),
     narrateTo("C12", c12, itemsOf(items, "23a"), { qRefs: "Q23", keptIds: keptMitigationIds }),
   ];
@@ -1011,7 +1025,11 @@ export function evaluate(file: AnswerFile): Evaluation {
       qRefs: "Q20",
       keptIds: keptMitigationIds,
     }),
-    narrateTo("RP2", rp2, itemsOf(items, "16b"), { qRefs: "Q16", keptIds: keptMitigationIds }),
+    narrateTo("RP2", rp2, itemsOf(items, "16b"), {
+      phrase: rp2Phrase,
+      qRefs: "Q16",
+      keptIds: keptMitigationIds,
+    }),
     narrateTo(
       "RP3",
       rp3,

@@ -1,5 +1,5 @@
 {
-  "findings_version": "1.1.0",
+  "findings_version": "1.2.0",
   "note": "One plain-language template per status. Slots: {{areas}}, {{detail}}, {{situation}}. Do not put the agency's verbatim answer in these templates. That text belongs in Answer relied on.",
   "criteria": {
     "C1": {
@@ -50,7 +50,10 @@
     "C9": {
       "Met": "Human oversight is in place. A person reviews outputs before they take effect, can change or stop the AI system, and overrides are recorded.",
       "Partial": "Human oversight is incomplete. {{detail}}",
-      "Gap": "Human oversight is absent or not determined. {{detail}}"
+      "Gap": "Human oversight is absent or not determined. {{detail}}",
+      "phrases": {
+        "review_only": "A person reviews outputs before they take effect. This path does not ask about the power to change or stop the AI system, or about a record of overrides."
+      }
     },
     "C10": {
       "Met": "Data protection for this level is in place, including access limits and any encryption or privacy review the level requires.",
@@ -60,7 +63,10 @@
     "C11": {
       "Met": "Accuracy testing and monitoring after launch are in place. Results are tested with set criteria and tracked against a threshold.",
       "Partial": "Accuracy testing or monitoring after launch is incomplete. {{detail}}",
-      "Gap": "Accuracy testing or monitoring after launch is absent or not determined. {{detail}}"
+      "Gap": "Accuracy testing or monitoring after launch is absent or not determined. {{detail}}",
+      "phrases": {
+        "testing_only": "Results were tested with set criteria, and those results are recorded. This path does not ask about monitoring after launch."
+      }
     },
     "C12": {
       "Met": "Accountability is in place. Named roles cover monitoring, incidents, and reassessment at least yearly.",
@@ -79,7 +85,10 @@
       "In place": "The contract splits responsibilities and requires notice of model changes and security incidents. A certificate alone does not make this in place.",
       "Partly in place": "Some contract terms are still draft, requested, or missing. {{detail}}",
       "Not yet": "The contract terms for responsibilities and notice are absent or not determined. {{detail}}",
-      "Not applicable": "This check does not apply. The AI system is built by the State with no outside model or vendor."
+      "Not applicable": "This check does not apply. The AI system is built by the State with no outside model or vendor.",
+      "phrases": {
+        "contract_omitted": "The contract questions are not on this assessment path, so this check is not scored. This does not mean the AI system was built by the State."
+      }
     },
     "RP3": {
       "In place": "Data sources are recorded, quality is checked, and training or reference data is protected from tampering.",
