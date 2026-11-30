@@ -1,5 +1,7 @@
+import { SECTIONS, type Field } from "../content/form";
 import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION, type AnswerFile } from "../content/types";
 import type { Answers } from "../engine/answers";
+import { many, text } from "../engine/answers";
 import { stampAssessment } from "../engine/draft-state";
 import { normalizeSignoff } from "../engine/signoff";
 
@@ -49,6 +51,30 @@ export function clearAutosave(): void {
   }
 }
 
+function optionIds(field: Field): Set<string> {
+  return new Set((field.options ?? []).map((option) => option.id));
+}
+
+/** Drop radio and check values that are not in the form catalog. */
+export function sanitizeCatalogAnswers(answers: Answers): Answers {
+  const next: Answers = { ...answers };
+  for (const section of SECTIONS) {
+    for (const field of section.fields) {
+      if (field.type !== "radio" && field.type !== "check") continue;
+      const allowed = optionIds(field);
+      if (allowed.size === 0) continue;
+      if (field.type === "radio") {
+        const value = text(next, field.id);
+        if (next[field.id] !== undefined && !allowed.has(value)) delete next[field.id];
+        continue;
+      }
+      if (next[field.id] === undefined) continue;
+      next[field.id] = many(next, field.id).filter((id) => allowed.has(id));
+    }
+  }
+  return next;
+}
+
 export function normalizeFile(value: unknown): AnswerFile {
   if (!value || typeof value !== "object") throw new Error("That file is not an answers file.");
   const record = value as Partial<AnswerFile>;
@@ -58,8 +84,9 @@ export function normalizeFile(value: unknown): AnswerFile {
       `This file uses schema ${schema || "unknown"}. This app reads schema ${SCHEMA_VERSION}.`,
     );
   }
-  const answers =
-    record.answers && typeof record.answers === "object" ? (record.answers as Answers) : {};
+  const answers = sanitizeCatalogAnswers(
+    record.answers && typeof record.answers === "object" ? { ...(record.answers as Answers) } : {},
+  );
   const signoff = normalizeSignoff(record.signoff);
   return stampAssessment({
     schema_version: SCHEMA_VERSION,
