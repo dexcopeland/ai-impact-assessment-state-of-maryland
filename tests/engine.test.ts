@@ -7,6 +7,7 @@ import { findingTemplates } from "../src/engine/findings";
 import { STATEMENTS } from "../src/content/statements";
 import { BLUF_OUTCOME, buildBluf } from "../src/engine/bluf";
 import { evaluate } from "../src/engine/evaluate";
+import { deriveAssessmentPath } from "../src/engine/path";
 import {
   displayedSamePlace,
   priorAssessment,
@@ -15,7 +16,7 @@ import {
   statusConflict,
   threatApplies,
 } from "../src/engine/visibility";
-import { buildReport } from "../src/engine/report";
+import { appendixAnswer, buildReport } from "../src/engine/report";
 import { buildScenario } from "../src/scenarios/build";
 import { SCENARIOS } from "../src/scenarios/catalog";
 import { compareScenario } from "../src/scenarios/compare";
@@ -709,6 +710,72 @@ describe("evaluation engine", () => {
     const clearedLead = cleared.blocks.find((block) => block.signId === "lead");
     expect(clearedLead?.fields?.find((field) => field.name === "lead_name")?.value).toBe("");
     expect(clearedLead?.fields?.find((field) => field.name === "lead_title")?.value).toBe("");
+  });
+});
+
+describe("hidden High-only answers on the General path", () => {
+  const evidence =
+    "Control file CF-14 records the procedure and the last test date for this safeguard.";
+  const general: AnswerFile["answers"] = {
+    q4_name: "Queue Helper",
+    q5_builder: "vendor_product",
+    q6_capabilities: ["classifies_scores"],
+    q7b_prohibited: ["none"],
+    q8_areas: ["none"],
+    q8_target: "neither",
+    q10_role: "recommends",
+    q9_groups: ["general_public"],
+    q12_outside: "yes",
+    q13_level: "L3",
+    q14_overlays: ["none"],
+    q25_confirm: ["confirm"],
+    st11a: "every_written",
+    st11a__evidence: evidence,
+    st12a: "at_decision",
+    st12a__evidence: evidence,
+    st15a: "everywhere",
+    st15a__evidence: evidence,
+    st15b: "controls",
+    st15b__evidence: evidence,
+    st16a: "banned",
+    st16a__evidence: evidence,
+    st21a: "recorded",
+    st21a__evidence: evidence,
+    st21b: "audited",
+    st21b__evidence: evidence,
+  };
+
+  it("does not let planted High-only contest, privacy, or drift answers change official results", () => {
+    const planted = file({
+      ...general,
+      st12b: "set_path",
+      st12b__evidence: evidence,
+      st12c: "reviewed",
+      st12c__evidence: evidence,
+      st15c: "done",
+      st15c__evidence: evidence,
+      st15d: "on_schedule",
+      st21c: "threshold",
+      st21c__evidence: evidence,
+    });
+    expect(deriveAssessmentPath(planted.answers).path).toBe("general");
+    const honest = evaluate(file(general));
+    const result = evaluate(planted);
+    expect(honest.criteria.find((item) => item.id === "C8")?.status).toBe("Gap");
+    expect(result.criteria.find((item) => item.id === "C8")?.status).toBe("Gap");
+    expect(result.criteria.find((item) => item.id === "C10")?.status).toBe(
+      honest.criteria.find((item) => item.id === "C10")?.status,
+    );
+    expect(result.criteria.find((item) => item.id === "C11")?.status).toBe(
+      honest.criteria.find((item) => item.id === "C11")?.status,
+    );
+    expect(result.items.some((item) => item.statementId === "12b")).toBe(false);
+    expect(result.items.some((item) => item.statementId === "12c")).toBe(false);
+    expect(result.items.some((item) => item.statementId === "15c")).toBe(false);
+    expect(result.items.some((item) => item.statementId === "21c")).toBe(false);
+    const appendix = appendixAnswer(planted.answers, 12);
+    expect(appendix).not.toContain("A set contact path");
+    expect(appendix).not.toContain("challenge a result");
   });
 });
 

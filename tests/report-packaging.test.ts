@@ -253,7 +253,7 @@ describe("report packaging", () => {
     const practice = blocks.find(
       (block) => block.type === "label" && block.text.startsWith("RP1 "),
     );
-    expect(practice?.text).toContain("Credited (in-scope AIUC-1)");
+    expect(practice?.text).toContain("Not applicable");
     expect(practice?.text).not.toContain("Met");
   });
 });

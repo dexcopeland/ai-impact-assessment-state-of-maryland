@@ -146,11 +146,9 @@ export const EXAMPLES: ExampleSpec[] = [
     },
     statements: {
       st21b: "none",
-      st21c: "none",
+      st21a: "informal",
       st15a: "one",
-      st22f: "none",
-      st23b: "none",
-      st24b: "none",
+      st23a: "named_only",
     },
   },
   {
@@ -444,11 +442,9 @@ export const EXAMPLES: ExampleSpec[] = [
     statements: {
       st21b: "none",
       st21a: "informal",
-      st21d: "none",
-      st22f: "none",
-      st24a: "yearly_only",
       st12a: "general",
-      st20a: "talked",
+      st15b: "practice",
+      st23a: "named_only",
     },
   },
   {

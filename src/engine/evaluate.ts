@@ -13,6 +13,7 @@ import {
   TARGETS,
   labelOf,
 } from "../content/catalog";
+import { statementInAudience } from "../content/form";
 import {
   CRITERIA_META,
   DATA_TYPES,
@@ -102,7 +103,7 @@ const TIMING_RANK: Record<Timing, number> = {
 function weakest(statuses: ItemStatus[], track: "C" | "RP"): ItemStatus {
   const order = track === "C" ? C_ORDER : RP_ORDER;
   const ranked = statuses.filter((status) => order.includes(status));
-  if (ranked.length === 0) return track === "C" ? "Gap" : "Not yet";
+  if (ranked.length === 0) return track === "C" ? "Gap" : "Not applicable";
   return ranked.reduce((low, status) =>
     order.indexOf(status) < order.indexOf(low) ? status : low,
   );
@@ -145,6 +146,7 @@ function instancesFor(answers: Answers): Instance[] {
   const list: Instance[] = [];
   const add = (id: string, extra?: Partial<Instance>) => {
     if (!showStatement(id, answers)) return;
+    if (!statementInAudience(id, answers)) return;
     list.push({
       statementId: id,
       instanceId: extra?.instanceId ?? id,
@@ -752,6 +754,7 @@ export function evaluate(file: AnswerFile): Evaluation {
   const langItems = itemsOf(items, "12d");
   let c5: ItemStatus;
   if (selectedGroups(answers).length === 0) c5 = "Gap";
+  else if (groupItems.length === 0 && langItems.length === 0) c5 = "Met";
   else
     c5 = weakest(
       [...groupItems, ...langItems].map((item) => item.status),
