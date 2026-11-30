@@ -176,6 +176,12 @@ function audienceVisible(audience: FieldAudience, answers: Answers): boolean {
   }
 }
 
+/** True when this statement's questions are on the current High/General path. */
+export function statementInAudience(statementId: string, answers: Answers): boolean {
+  const audience = FIELD_AUDIENCE[`st${statementId}`] ?? "high";
+  return audienceVisible(audience, answers);
+}
+
 export const SECTIONS: FormSection[] = [
   {
     id: "about",

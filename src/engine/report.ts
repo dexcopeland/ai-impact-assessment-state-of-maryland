@@ -14,6 +14,7 @@ import {
   TARGETS,
   labelOf,
 } from "../content/catalog";
+import { statementInAudience } from "../content/form";
 import { AREAS } from "../content/rules";
 import { APPROVAL_BANNED, BANNED, FIXED, RP_META, SOURCES } from "../content/rules";
 import { GROUPS, RELATIONS, STATEMENT_BY_ID, THREATS } from "../content/statements";
@@ -425,6 +426,7 @@ function statementLines(answers: Answers, legacyQ: number): string[] {
   const lines: string[] = [];
   for (const item of Object.values(STATEMENT_BY_ID)) {
     if (item.legacyQ !== legacyQ) continue;
+    if (!statementInAudience(item.id, answers)) continue;
     const keys = Object.keys(answers).filter(
       (key) => key === `st${item.id}` || key.startsWith(`st${item.id}__`),
     );
