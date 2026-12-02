@@ -43,7 +43,10 @@ describe("report packaging", () => {
     expect(FIXED.draftBanner).toBe(BANNER);
     const report = buildReport(example("path-high-benefits"));
     for (const part of report.documents) {
-      expect(part.blocks.find((block) => block.type === "note")?.text).toBe(BANNER);
+      const alerts = part.blocks.filter((block) => block.type === "alert");
+      expect(alerts[0]?.text).toBe(BANNER);
+      expect(alerts[0]?.variant).toBe("info");
+      expect(part.blocks.filter((block) => block.text === BANNER)).toHaveLength(1);
     }
     const sources = [
       "../src/ui/AssessmentApp.tsx",

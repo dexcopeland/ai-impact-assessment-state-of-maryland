@@ -39,4 +39,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the scripts, the generated content ch
 
 The code and documentation are released under the [MIT license](LICENSE).
 
-The report fonts in `src/fonts/` keep their own licenses: Liberation Serif under the SIL Open Font License (`LiberationSerif-LICENSE.txt`), and DejaVu Serif under the Bitstream Vera license (`DejaVu-LICENSE.txt`).
+The report fonts in `src/fonts/` keep their own licenses: Liberation Sans under the SIL Open Font License (`LiberationSans-LICENSE.txt`), and DejaVu Sans under the Bitstream Vera license (`DejaVu-LICENSE.txt`).

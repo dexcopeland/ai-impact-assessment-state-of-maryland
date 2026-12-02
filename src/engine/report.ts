@@ -76,7 +76,10 @@ export interface Block {
     | "sub"
     | "step"
     | "sign"
-    | "table";
+    | "table"
+    | "alert"
+    | "meta"
+    | "toc";
   text: string;
   source: "template" | "answer" | "slot";
   anchor?: string;
@@ -88,6 +91,10 @@ export interface Block {
   aside?: string;
   /** Two-column Field | Value rows. Used by the High inventory table. */
   rows?: TableRow[];
+  /** Info is the agency-draft banner. Warning is the fictional-data banner. */
+  variant?: "info" | "warning";
+  /** Label for a meta row. `text` stays the full "Label: value" line. */
+  label?: string;
 }
 
 export interface ReportDocument {
@@ -233,9 +240,34 @@ function block(
   type: Block["type"],
   text: string,
   source: Block["source"],
-  extra?: Pick<Block, "anchor" | "link" | "fields" | "signId" | "aside" | "rows">,
+  extra?: Pick<
+    Block,
+    "anchor" | "link" | "fields" | "signId" | "aside" | "rows" | "variant" | "label"
+  >,
 ): Block {
   return { type, text, source, ...extra };
+}
+
+/** Label and value of a meta row. The full line stays in `text` for plain-text export. */
+export function metaPair(item: Block): { label: string; value: string } {
+  const label = item.label ?? "";
+  if (label) {
+    const prefix = `${label}: `;
+    return {
+      label,
+      value: item.text.startsWith(prefix) ? item.text.slice(prefix.length) : item.text,
+    };
+  }
+  const splitAt = item.text.indexOf(": ");
+  if (splitAt < 0) return { label: item.text, value: "" };
+  return { label: item.text.slice(0, splitAt), value: item.text.slice(splitAt + 2) };
+}
+
+/** Headings a contents list links to, in document order. */
+export function contentsEntries(blocks: Block[]): Block[] {
+  return blocks.filter(
+    (item) => (item.type === "h2" || item.type === "h3") && Boolean(item.anchor),
+  );
 }
 
 function sectionAnchor(text: string): string | undefined {
@@ -251,6 +283,24 @@ function labelAnchor(text: string): string | undefined {
   const mitigation = /^M(\d+)\s/.exec(text);
   if (mitigation) return `mit_${mitigation[1]}`;
   return undefined;
+}
+
+function uniqueAnchor(text: string, used: Set<string>): string {
+  const slug = text
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+  const base = `h-${slug || "section"}`;
+  let id = base;
+  let n = 2;
+  while (used.has(id)) {
+    id = `${base}-${n}`;
+    n += 1;
+  }
+  used.add(id);
+  return id;
 }
 
 function mitigationSign(file: AnswerFile, mit: LiveMitigation, number: number): Block {
@@ -841,9 +891,13 @@ function statusSentence(item: { id: string; name: string; found: string }): stri
 }
 
 function banner(file: AnswerFile, blocks: Block[]): void {
-  blocks.push(block("note", FIXED.draftBanner, "template"));
+  blocks.push(block("alert", FIXED.draftBanner, "template", { variant: "info" }));
   if (file.example)
-    blocks.push(block("note", "Example data. Fictional agency and system.", "template"));
+    blocks.push(
+      block("alert", "Example data. Fictional agency and system.", "template", {
+        variant: "warning",
+      }),
+    );
 }
 
 function buildExecutive(
@@ -855,8 +909,13 @@ function buildExecutive(
   const blocks: Block[] = [];
   blocks.push(block("h1", `Executive Summary: ${system}`, "template"));
   banner(file, blocks);
-  blocks.push(block("p", `Response ID: ${result.responseId}`, "slot"));
-  blocks.push(block("p", `Report date: ${reportDateFromSaved(file.saved_at).label}.`, "slot"));
+  blocks.push(block("meta", `Response ID: ${result.responseId}`, "slot", { label: "Response ID" }));
+  blocks.push(
+    block("meta", `Report date: ${reportDateFromSaved(file.saved_at).label}.`, "slot", {
+      label: "Report date",
+    }),
+  );
+  blocks.push(block("toc", "Contents", "template"));
   blocks.push(block("h2", "About this summary", "template"));
   for (const paragraph of FIXED.purpose) blocks.push(block("p", paragraph, "template"));
   blocks.push(block("h2", "The AI system", "template", { anchor: "sec_1" }));
@@ -1018,6 +1077,7 @@ function buildEvidence(
       "template",
     ),
   );
+  blocks.push(block("toc", "Contents", "template"));
   blocks.push(block("h2", "Gates", "template", { anchor: "sec_4" }));
   for (const gate of GATE_CHECKS) {
     const hit = result.gates.find((item) => item.id === gate.id);
@@ -1271,9 +1331,15 @@ export function buildReport(file: AnswerFile): ReportDoc {
     },
   ];
   const blocks = documents.flatMap((part) => part.blocks);
+  const usedAnchors = new Set<string>();
   for (const item of blocks) {
     if (item.type === "h2" && !item.anchor) item.anchor = sectionAnchor(item.text);
     if (item.type === "label" && !item.anchor) item.anchor = labelAnchor(item.text);
+    if (item.anchor) usedAnchors.add(item.anchor);
+  }
+  for (const item of blocks) {
+    if ((item.type === "h1" || item.type === "h2" || item.type === "h3") && !item.anchor)
+      item.anchor = uniqueAnchor(item.text, usedAnchors);
   }
   return {
     blocks,

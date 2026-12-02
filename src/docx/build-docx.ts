@@ -7,6 +7,7 @@ import {
   Footer,
   Header,
   HeadingLevel,
+  ImageRun,
   InternalHyperlink,
   LevelFormat,
   Packer,
@@ -17,20 +18,30 @@ import {
   Table,
   TableCell,
   TableRow,
+  TabStopType,
   TextRun,
   UnderlineType,
   WidthType,
   type FileChild,
 } from "docx";
 import { formatIsoDate } from "../engine/dates";
-import type { Block, ReportView, SignField } from "../engine/report";
-import { REPORT_STYLE } from "../report/style";
+import {
+  contentsEntries,
+  metaPair,
+  type Block,
+  type ReportView,
+  type SignField,
+} from "../engine/report";
+import { loadReportAsset } from "../report/assets";
+import { letterheadPixels, REPORT_AGENCY, REPORT_HALF, REPORT_STYLE } from "../report/style";
 import { applyContentControls } from "./content-controls";
 
 const NAVY = REPORT_STYLE.navy;
 const BODY = REPORT_STYLE.body;
 const MUTED = REPORT_STYLE.muted;
 const FONT = REPORT_STYLE.font;
+const BODY_HALF = REPORT_HALF.body;
+const CONTENT_DXA = 9360;
 
 function run(
   text: string,
@@ -57,7 +68,10 @@ function childrenOf(
 const openBorder = { style: BorderStyle.NIL, size: 0, color: "FFFFFF" };
 const openBorders = { top: openBorder, bottom: openBorder, left: openBorder, right: openBorder };
 const lineBorder = { style: BorderStyle.SINGLE, size: 6, color: NAVY };
-const boxBorders = { top: lineBorder, bottom: lineBorder, left: lineBorder, right: lineBorder };
+const hairline = { style: BorderStyle.SINGLE, size: 4, color: REPORT_STYLE.hairline };
+const hairlineBorders = { top: hairline, bottom: hairline, left: hairline, right: hairline };
+const signBorder = { style: BorderStyle.SINGLE, size: 8, color: REPORT_STYLE.hairline };
+const signBorders = { top: signBorder, bottom: signBorder, left: signBorder, right: signBorder };
 
 function markerValue(field: SignField): string {
   const raw = field.value ?? "";
@@ -68,7 +82,7 @@ function markerValue(field: SignField): string {
 function fieldMarker(field: SignField): TextRun {
   return run(
     `{{cc|${field.name}|${field.lines}|${field.label}|${encodeURIComponent(markerValue(field))}}}`,
-    { size: 22 },
+    { size: BODY_HALF },
   );
 }
 
@@ -87,13 +101,13 @@ function acknowledgmentTable(block: Block): Table {
           spacing: { before: 20, after: 20 },
           children: field
             ? [
-                run(`${field.label} `, { size: 22 }),
+                run(`${field.label} `, { size: BODY_HALF }),
                 new CheckBox({
                   alias: `${field.label} ${field.group ?? field.name}`,
                   checked: Boolean(field.selected),
                 }),
               ]
-            : [run(" ", { size: 22 })],
+            : [run(" ", { size: BODY_HALF })],
         }),
       ],
     });
@@ -111,7 +125,7 @@ function acknowledgmentTable(block: Block): Table {
             children: [
               new Paragraph({
                 spacing: { before: 20, after: 20 },
-                children: [run(block.text, { size: 22 })],
+                children: [run(block.text, { size: BODY_HALF })],
               }),
             ],
           }),
@@ -125,8 +139,8 @@ function acknowledgmentTable(block: Block): Table {
               new Paragraph({
                 spacing: { before: 20, after: 20 },
                 children: date
-                  ? [run("Date ", { size: 22, bold: true, color: NAVY }), fieldMarker(date)]
-                  : [run(" ", { size: 22 })],
+                  ? [run("Date ", { size: BODY_HALF, bold: true, color: NAVY }), fieldMarker(date)]
+                  : [run(" ", { size: BODY_HALF })],
               }),
             ],
           }),
@@ -146,13 +160,13 @@ function commentTable(field: SignField): Table {
         children: [
           new TableCell({
             width: { size: 9360, type: WidthType.DXA },
-            borders: boxBorders,
+            borders: signBorders,
             shading: { type: ShadingType.CLEAR, fill: REPORT_STYLE.shade },
             margins: { top: 40, bottom: 40, left: 80, right: 80 },
             children: [
               new Paragraph({
                 spacing: { after: 20 },
-                children: [run(field.label, { size: 22, bold: true, color: NAVY })],
+                children: [run(field.label, { size: BODY_HALF, bold: true, color: NAVY })],
               }),
               new Paragraph({ spacing: { before: 0, after: 0 }, children: [fieldMarker(field)] }),
             ],
@@ -170,7 +184,7 @@ function leadLabel(field: SignField): string {
 function leadLineCell(field: SignField, width: number): TableCell {
   return new TableCell({
     width: { size: width, type: WidthType.DXA },
-    borders: boxBorders,
+    borders: signBorders,
     shading: { type: ShadingType.CLEAR, fill: REPORT_STYLE.shade },
     margins: { top: 30, bottom: 30, left: 60, right: 60 },
     children: [
@@ -178,7 +192,7 @@ function leadLineCell(field: SignField, width: number): TableCell {
         spacing: { before: 20, after: 20 },
         border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: NAVY, space: 1 } },
         children: [
-          run(`${leadLabel(field)} `, { size: 22, bold: true, color: NAVY }),
+          run(`${leadLabel(field)} `, { size: BODY_HALF, bold: true, color: NAVY }),
           fieldMarker(field),
         ],
       }),
@@ -214,18 +228,18 @@ function leadTable(fields: SignField[]): Table {
         new TableCell({
           columnSpan: columns,
           width: { size: total, type: WidthType.DXA },
-          borders: boxBorders,
+          borders: signBorders,
           shading: { type: ShadingType.CLEAR, fill: REPORT_STYLE.shade },
           margins: { top: 30, bottom: 40, left: 60, right: 60 },
           children: [
             new Paragraph({
               spacing: { after: 20 },
               children: [
-                run(signature?.label ?? "Signature", { size: 22, bold: true, color: NAVY }),
+                run(signature?.label ?? "Signature", { size: BODY_HALF, bold: true, color: NAVY }),
               ],
             }),
             new Paragraph({
-              children: signature ? [fieldMarker(signature)] : [run(" ", { size: 22 })],
+              children: signature ? [fieldMarker(signature)] : [run(" ", { size: BODY_HALF })],
             }),
           ],
         }),
@@ -249,7 +263,7 @@ function signTable(block: Block): FileChild[] {
     new Paragraph({
       spacing: { before: 120, after: 40 },
       keepNext: true,
-      children: [run(block.text, { size: 22, bold: true, color: NAVY })],
+      children: [run(block.text, { size: BODY_HALF, bold: true, color: NAVY })],
     }),
     leadTable(fields),
   ];
@@ -260,21 +274,22 @@ function inventoryTable(block: Block): Table {
   const headerCell = (label: string, width: number) =>
     new TableCell({
       width: { size: width, type: WidthType.DXA },
-      borders: boxBorders,
+      borders: hairlineBorders,
       shading: { type: ShadingType.CLEAR, fill: NAVY },
       margins: { top: 60, bottom: 60, left: 100, right: 100 },
       children: [
-        new Paragraph({ children: [run(label, { size: 22, bold: true, color: "FFFFFF" })] }),
+        new Paragraph({ children: [run(label, { size: BODY_HALF, bold: true, color: "FFFFFF" })] }),
       ],
     });
-  const bodyCell = (label: string, width: number, bold = false) =>
+  const bodyCell = (label: string, width: number, bold: boolean, banded: boolean) =>
     new TableCell({
       width: { size: width, type: WidthType.DXA },
-      borders: boxBorders,
+      borders: hairlineBorders,
+      shading: banded ? { type: ShadingType.CLEAR, fill: REPORT_STYLE.shade } : undefined,
       margins: { top: 40, bottom: 40, left: 80, right: 80 },
       children: [
         new Paragraph({
-          children: [run(label || " ", { size: 22, bold, color: bold ? NAVY : BODY })],
+          children: [run(label || " ", { size: BODY_HALF, bold, color: bold ? NAVY : BODY })],
         }),
       ],
     });
@@ -288,17 +303,141 @@ function inventoryTable(block: Block): Table {
         children: [headerCell("Field", widths[0]), headerCell("Value", widths[1])],
       }),
       ...(block.rows ?? []).map(
-        (row) =>
+        (row, index) =>
           new TableRow({
             cantSplit: true,
-            children: [bodyCell(row.field, widths[0], true), bodyCell(row.value, widths[1])],
+            children: [
+              bodyCell(row.field, widths[0], true, index % 2 === 1),
+              bodyCell(row.value, widths[1], false, index % 2 === 1),
+            ],
           }),
       ),
     ],
   });
 }
 
-function paragraphFrom(block: Block, anchors: Set<string>): FileChild[] {
+function alertColors(variant: Block["variant"]): { edge: string; fill: string; bold: boolean } {
+  switch (variant) {
+    case "warning":
+      return { edge: REPORT_STYLE.warningEdge, fill: REPORT_STYLE.warningFill, bold: false };
+    case "info":
+    case undefined:
+      return { edge: REPORT_STYLE.primary, fill: REPORT_STYLE.tint, bold: true };
+    default: {
+      const unexpected: never = variant;
+      return unexpected;
+    }
+  }
+}
+
+function alertTable(block: Block): Table {
+  const colors = alertColors(block.variant);
+  const edge = 80;
+  const textWidth = CONTENT_DXA - edge;
+  return new Table({
+    width: { size: CONTENT_DXA, type: WidthType.DXA },
+    columnWidths: [edge, textWidth],
+    rows: [
+      new TableRow({
+        cantSplit: true,
+        children: [
+          new TableCell({
+            width: { size: edge, type: WidthType.DXA },
+            borders: openBorders,
+            shading: { type: ShadingType.CLEAR, fill: colors.edge },
+            children: [new Paragraph({ children: [run(" ", { size: BODY_HALF })] })],
+          }),
+          new TableCell({
+            width: { size: textWidth, type: WidthType.DXA },
+            borders: openBorders,
+            shading: { type: ShadingType.CLEAR, fill: colors.fill },
+            margins: { top: 80, bottom: 80, left: 140, right: 140 },
+            children: [
+              new Paragraph({
+                children: [run(block.text, { size: BODY_HALF, bold: colors.bold, color: BODY })],
+              }),
+            ],
+          }),
+        ],
+      }),
+    ],
+  });
+}
+
+function metaTable(rows: Block[]): Table {
+  const labelWidth = 1800;
+  const valueWidth = CONTENT_DXA - labelWidth;
+  return new Table({
+    width: { size: CONTENT_DXA, type: WidthType.DXA },
+    columnWidths: [labelWidth, valueWidth],
+    rows: rows.map((item, index) => {
+      const pair = metaPair(item);
+      const last = index === rows.length - 1;
+      const bottom = last
+        ? { style: BorderStyle.SINGLE, size: 12, color: REPORT_STYLE.primary }
+        : openBorder;
+      const borders = { top: openBorder, left: openBorder, right: openBorder, bottom };
+      return new TableRow({
+        cantSplit: true,
+        children: [
+          new TableCell({
+            width: { size: labelWidth, type: WidthType.DXA },
+            borders,
+            margins: { top: 40, bottom: last ? 80 : 20, left: 0, right: 120 },
+            children: [
+              new Paragraph({
+                children: [run(pair.label, { size: BODY_HALF, bold: true, color: NAVY })],
+              }),
+            ],
+          }),
+          new TableCell({
+            width: { size: valueWidth, type: WidthType.DXA },
+            borders,
+            margins: { top: 40, bottom: last ? 80 : 20, left: 0, right: 0 },
+            children: [new Paragraph({ children: [run(pair.value, { size: BODY_HALF })] })],
+          }),
+        ],
+      });
+    }),
+  });
+}
+
+function contentsParagraphs(blocks: Block[]): FileChild[] {
+  const title = blocks.find((item) => item.type === "toc")?.text ?? "Contents";
+  const entries = contentsEntries(blocks);
+  return [
+    new Paragraph({
+      spacing: { before: 200, after: 80 },
+      children: [
+        run(title, { size: REPORT_HALF.heading, bold: true, color: REPORT_STYLE.primary }),
+      ],
+    }),
+    ...entries.map(
+      (entry) =>
+        new Paragraph({
+          spacing: { before: 40, after: 20 },
+          indent: entry.type === "h3" ? { left: 360 } : undefined,
+          children: [
+            new InternalHyperlink({
+              anchor: entry.anchor ?? "",
+              children: [
+                new TextRun({
+                  text: entry.text,
+                  font: FONT,
+                  size: BODY_HALF,
+                  style: "Hyperlink",
+                  color: REPORT_STYLE.primary,
+                  underline: { type: UnderlineType.SINGLE, color: REPORT_STYLE.primary },
+                }),
+              ],
+            }),
+          ],
+        }),
+    ),
+  ];
+}
+
+function paragraphFrom(block: Block, anchors: Set<string>, blocks: Block[]): FileChild[] {
   if (block.type === "break") return [new Paragraph({ children: [new PageBreak()] })];
   if (block.type === "table") return [inventoryTable(block)];
   if (block.type === "h1") {
@@ -344,7 +483,7 @@ function paragraphFrom(block: Block, anchors: Set<string>): FileChild[] {
       new Paragraph({
         spacing: { before: 160, after: 40 },
         keepNext: true,
-        children: childrenOf(block, { size: 24, bold: true, color: NAVY }),
+        children: childrenOf(block, { size: BODY_HALF, bold: true, color: NAVY }),
       }),
     ];
   }
@@ -357,7 +496,7 @@ function paragraphFrom(block: Block, anchors: Set<string>): FileChild[] {
           new Paragraph({
             indent: { left: 720 },
             spacing: { before: 0, after: 40 },
-            children: [run(line, { size: 24 })],
+            children: [run(line, { size: BODY_HALF })],
           }),
       );
     return [
@@ -373,7 +512,7 @@ function paragraphFrom(block: Block, anchors: Set<string>): FileChild[] {
                     new TextRun({
                       text: block.text,
                       font: FONT,
-                      size: 24,
+                      size: BODY_HALF,
                       style: "Hyperlink",
                       color: REPORT_STYLE.rule,
                       underline: { type: UnderlineType.SINGLE, color: REPORT_STYLE.rule },
@@ -381,7 +520,7 @@ function paragraphFrom(block: Block, anchors: Set<string>): FileChild[] {
                   ],
                 }),
               ]
-            : [run(block.text, { size: 24 })],
+            : [run(block.text, { size: BODY_HALF })],
       }),
       ...aside,
     ];
@@ -392,7 +531,7 @@ function paragraphFrom(block: Block, anchors: Set<string>): FileChild[] {
       new Paragraph({
         numbering: { reference: "answer-relied-on", level: 0 },
         spacing: { before: 40, after: 20 },
-        children: [run(block.text, { size: 24 })],
+        children: [run(block.text, { size: BODY_HALF })],
       }),
     ];
   }
@@ -401,38 +540,18 @@ function paragraphFrom(block: Block, anchors: Set<string>): FileChild[] {
       new Paragraph({
         spacing: { before: 0, after: 60 },
         indent: { left: 1080 },
-        children: [run(block.text, { size: 24 })],
+        children: [run(block.text, { size: BODY_HALF })],
       }),
     ];
   }
+  if (block.type === "alert") return [alertTable(block)];
+  if (block.type === "meta") return [metaTable([block])];
+  if (block.type === "toc") return contentsParagraphs(blocks);
   if (block.type === "note") {
-    const banner = block.text.startsWith("Agency draft");
-    const example = block.text.startsWith("Example data");
     return [
       new Paragraph({
-        shading:
-          banner || example
-            ? { type: ShadingType.CLEAR, fill: banner ? REPORT_STYLE.tint : "FAF3D1" }
-            : undefined,
-        border:
-          banner || example
-            ? {
-                left: {
-                  color: banner ? REPORT_STYLE.primary : "E5A000",
-                  space: 8,
-                  style: BorderStyle.SINGLE,
-                  size: 24,
-                },
-              }
-            : undefined,
         spacing: { after: 80 },
-        children: [
-          run(block.text, {
-            size: 22,
-            bold: banner,
-            color: banner || example ? BODY : MUTED,
-          }),
-        ],
+        children: [run(block.text, { size: REPORT_HALF.note, color: MUTED })],
       }),
     ];
   }
@@ -454,7 +573,7 @@ function paragraphFrom(block: Block, anchors: Set<string>): FileChild[] {
                 }
               : undefined,
           spacing: { after: index === lines.length - 1 ? 160 : 40 },
-          children: [run(line || " ", { size: 24 })],
+          children: [run(line || " ", { size: BODY_HALF })],
         }),
     );
   }
@@ -463,33 +582,97 @@ function paragraphFrom(block: Block, anchors: Set<string>): FileChild[] {
   return [
     new Paragraph({
       spacing: { before: aligned ? 240 : 0, after: answerLead ? 80 : 120 },
-      children: [run(block.text, { size: 24 })],
+      children: [run(block.text, { size: BODY_HALF })],
     }),
   ];
 }
 
-export async function reportToDocxBlob(doc: ReportView): Promise<Blob> {
-  const anchors = new Set(doc.blocks.flatMap((item) => (item.anchor ? [item.anchor] : [])));
-  const children = doc.blocks.flatMap((item) => paragraphFrom(item, anchors));
-  const header = new Header({
+function pageHeader(doc: ReportView): Header {
+  return new Header({
     children: [
       new Paragraph({
-        children: [run(`${doc.systemName} · ${doc.documentTitle}`, { size: 18, color: MUTED })],
-      }),
-    ],
-  });
-  const footer = new Footer({
-    children: [
-      new Paragraph({
+        border: {
+          bottom: { color: REPORT_STYLE.primary, space: 1, style: BorderStyle.SINGLE, size: 8 },
+        },
+        spacing: { after: 60 },
         children: [
-          run(`${doc.reportDate} · Page `, { size: 18, color: MUTED }),
-          new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 18, color: MUTED }),
-          run(" of ", { size: 18, color: MUTED }),
-          new TextRun({ children: [PageNumber.TOTAL_PAGES], font: FONT, size: 18, color: MUTED }),
+          run(`${doc.systemName} · ${doc.documentTitle}`, {
+            size: REPORT_HALF.footer,
+            color: MUTED,
+          }),
         ],
       }),
     ],
   });
+}
+
+function pageFooter(doc: ReportView): Footer {
+  return new Footer({
+    children: [
+      new Paragraph({
+        tabStops: [{ type: TabStopType.RIGHT, position: CONTENT_DXA }],
+        children: [
+          run(`${REPORT_AGENCY}    ${doc.reportDate}`, { size: REPORT_HALF.footer, color: MUTED }),
+          new TextRun({ text: "\t", font: FONT, size: REPORT_HALF.footer, color: MUTED }),
+          run("Page ", { size: REPORT_HALF.footer, color: MUTED }),
+          new TextRun({
+            children: [PageNumber.CURRENT],
+            font: FONT,
+            size: REPORT_HALF.footer,
+            color: MUTED,
+          }),
+          run(" of ", { size: REPORT_HALF.footer, color: MUTED }),
+          new TextRun({
+            children: [PageNumber.TOTAL_PAGES],
+            font: FONT,
+            size: REPORT_HALF.footer,
+            color: MUTED,
+          }),
+        ],
+      }),
+    ],
+  });
+}
+
+function letterheadParagraph(bytes: Uint8Array): Paragraph {
+  const picture = letterheadPixels();
+  return new Paragraph({
+    spacing: { after: 160 },
+    children: [
+      new ImageRun({
+        type: "jpg",
+        data: bytes,
+        transformation: { width: picture.width, height: picture.height },
+        altText: {
+          title: REPORT_AGENCY,
+          description: "Maryland Department of Information Technology letterhead",
+          name: "DoIT letterhead",
+        },
+      }),
+    ],
+  });
+}
+
+export async function reportToDocxBlob(doc: ReportView): Promise<Blob> {
+  const anchors = new Set(doc.blocks.flatMap((item) => (item.anchor ? [item.anchor] : [])));
+  const logo = await loadReportAsset("doit-header.jpg");
+  const children: FileChild[] = [letterheadParagraph(logo)];
+  for (let index = 0; index < doc.blocks.length; index += 1) {
+    const block = doc.blocks[index];
+    if (block.type === "meta") {
+      const rows: Block[] = [];
+      while (doc.blocks[index]?.type === "meta") {
+        rows.push(doc.blocks[index]);
+        index += 1;
+      }
+      index -= 1;
+      children.push(metaTable(rows));
+      continue;
+    }
+    children.push(...paragraphFrom(block, anchors, doc.blocks));
+  }
+  const header = pageHeader(doc);
+  const footer = pageFooter(doc);
   const document = new Document({
     numbering: {
       config: [
@@ -503,7 +686,7 @@ export async function reportToDocxBlob(doc: ReportView): Promise<Blob> {
               alignment: AlignmentType.LEFT,
               style: {
                 paragraph: { indent: { left: 720, hanging: 360 } },
-                run: { font: FONT, size: 24 },
+                run: { font: FONT, size: BODY_HALF },
               },
             },
           ],
@@ -522,7 +705,7 @@ export async function reportToDocxBlob(doc: ReportView): Promise<Blob> {
                 },
                 run: {
                   font: FONT,
-                  size: 24,
+                  size: BODY_HALF,
                 },
               },
             },
@@ -533,7 +716,7 @@ export async function reportToDocxBlob(doc: ReportView): Promise<Blob> {
     styles: {
       default: {
         document: {
-          run: { font: FONT, size: 24, color: BODY },
+          run: { font: FONT, size: BODY_HALF, color: BODY },
         },
       },
       characterStyles: [
@@ -551,13 +734,17 @@ export async function reportToDocxBlob(doc: ReportView): Promise<Blob> {
     sections: [
       {
         properties: {
+          titlePage: true,
           page: {
             size: { width: 12240, height: 15840 },
             margin: { top: 1440, right: 1440, bottom: 1440, left: 1440, header: 720, footer: 720 },
           },
         },
-        headers: { default: header },
-        footers: { default: footer },
+        headers: {
+          first: new Header({ children: [new Paragraph({ children: [] })] }),
+          default: header,
+        },
+        footers: { first: footer, default: pageFooter(doc) },
         children,
       },
     ],

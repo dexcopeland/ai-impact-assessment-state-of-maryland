@@ -1,8 +1,9 @@
 import pdfMake from "pdfmake/build/pdfmake.js";
 import pdfFonts from "pdfmake/build/vfs_fonts.js";
 import { formatIsoDate } from "../engine/dates";
-import type { Block, ReportView, SignField } from "../engine/report";
-import { REPORT_OPTIONS, REPORT_STYLE } from "../report/style";
+import { metaPair, type Block, type ReportView, type SignField } from "../engine/report";
+import { loadReportAsset } from "../report/assets";
+import { CONTENT_WIDTH_PT, REPORT_AGENCY, REPORT_STYLE } from "../report/style";
 import { addAcroFormFields, collectPdf } from "./form-fields";
 import {
   familyCoverage,
@@ -42,15 +43,8 @@ const FONT_FILES = [
   "doit-header.jpg",
 ] as const;
 
-async function fontBytes(filename: string): Promise<Uint8Array> {
-  const url = new URL(`../fonts/${filename}`, import.meta.url);
-  if (url.protocol === "file:") {
-    const { readFile } = await import("node:fs/promises");
-    return new Uint8Array(await readFile(url));
-  }
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Could not load ${filename}`);
-  return new Uint8Array(await response.arrayBuffer());
+async function fontBytes(filename: Parameters<typeof loadReportAsset>[0]): Promise<Uint8Array> {
+  return loadReportAsset(filename);
 }
 
 function ensureFonts(): Promise<LoadedFaces> {
@@ -436,27 +430,39 @@ function inventoryTable(block: Block, faces: LoadedFaces, missing: Set<string>):
   };
 }
 
-/** MDWDS-style alert: tinted background, 4 pt colored edge, ink text. Meaning stays in the words. */
-function alertBox(
-  text: string,
-  kind: "info" | "warning",
-  faces: LoadedFaces,
-  missing: Set<string>,
-): PdfContent {
-  const edge = kind === "info" ? `#${REPORT_STYLE.primary}` : "#E5A000";
-  const fill = kind === "info" ? `#${REPORT_STYLE.tint}` : "#FAF3D1";
+function alertColors(variant: Block["variant"]): { edge: string; fill: string; bold: boolean } {
+  switch (variant) {
+    case "warning":
+      return {
+        edge: `#${REPORT_STYLE.warningEdge}`,
+        fill: `#${REPORT_STYLE.warningFill}`,
+        bold: false,
+      };
+    case "info":
+    case undefined:
+      return { edge: `#${REPORT_STYLE.primary}`, fill: `#${REPORT_STYLE.tint}`, bold: true };
+    default: {
+      const unexpected: never = variant;
+      return unexpected;
+    }
+  }
+}
+
+/** Tinted background, 4 pt colored edge, ink text. The edge color is a fill, not text. */
+function alertBox(block: Block, faces: LoadedFaces, missing: Set<string>): PdfContent {
+  const colors = alertColors(block.variant);
   return {
     table: {
       widths: [4, "*"],
       body: [
         [
-          { text: "", fillColor: edge },
+          { text: "", fillColor: colors.edge },
           {
-            text: paint(text, faces, missing),
-            bold: kind === "info",
+            text: paint(block.text, faces, missing),
+            bold: colors.bold,
             fontSize: REPORT_STYLE.bodyPt,
             color: `#${REPORT_STYLE.body}`,
-            fillColor: fill,
+            fillColor: colors.fill,
             margin: [8, 6, 8, 6],
           },
         ],
@@ -464,6 +470,47 @@ function alertBox(
     },
     layout: "noBorders",
     margin: [0, 2, 0, 6],
+  };
+}
+
+function contentsNode(title: string): PdfContent {
+  return {
+    toc: {
+      title: {
+        text: title,
+        fontSize: REPORT_STYLE.headingPt,
+        bold: true,
+        color: `#${REPORT_STYLE.primary}`,
+        margin: [0, 8, 0, 4],
+      },
+      textStyle: {
+        fontSize: REPORT_STYLE.bodyPt,
+        color: `#${REPORT_STYLE.primary}`,
+        decoration: "underline",
+      },
+      numberStyle: {
+        fontSize: REPORT_STYLE.bodyPt,
+        color: `#${REPORT_STYLE.muted}`,
+      },
+    },
+    margin: [0, 2, 0, 8],
+  };
+}
+
+function markHeading(
+  node: PdfContent,
+  block: Block,
+  parentId: string | undefined,
+  inContents: boolean,
+): PdfContent {
+  return {
+    ...node,
+    ...(inContents
+      ? { tocItem: true, tocMargin: block.type === "h3" ? [14, 1, 0, 1] : [0, 3, 0, 1] }
+      : {}),
+    outline: true,
+    outlineText: block.text,
+    ...(parentId ? { outlineParentId: parentId } : {}),
   };
 }
 
@@ -478,6 +525,7 @@ function blockContent(
     return [
       {
         text: paint(block.text, faces, missing),
+        id: block.anchor,
         fontSize: REPORT_STYLE.titlePt,
         bold: true,
         color: `#${REPORT_STYLE.navy}`,
@@ -489,7 +537,7 @@ function blockContent(
             type: "line",
             x1: 0,
             y1: 0,
-            x2: 468,
+            x2: CONTENT_WIDTH_PT,
             y2: 0,
             lineWidth: 2,
             lineColor: `#${REPORT_STYLE.primary}`,
@@ -536,10 +584,9 @@ function blockContent(
     );
   }
   if (block.type === "sign") return signBox(block, faces, missing);
+  if (block.type === "alert") return alertBox(block, faces, missing);
+  if (block.type === "toc") return contentsNode(block.text);
   if (block.type === "note") {
-    if (block.text.startsWith("Agency draft")) return alertBox(block.text, "info", faces, missing);
-    if (block.text.startsWith("Example data"))
-      return alertBox(block.text, "warning", faces, missing);
     return {
       text: paint(block.text, faces, missing),
       fontSize: REPORT_STYLE.notePt,
@@ -577,7 +624,10 @@ function blockContent(
 
 function blocksToPdf(blocks: Block[], faces: LoadedFaces, missing: Set<string>): PdfContent[] {
   const anchors = new Set(blocks.flatMap((block) => (block.anchor ? [block.anchor] : [])));
+  const hasToc = blocks.some((block) => block.type === "toc");
   const content: PdfContent[] = [];
+  let titleId: string | undefined;
+  let sectionId: string | undefined;
   for (let index = 0; index < blocks.length; index += 1) {
     const block = blocks[index];
     if (block.type === "step") {
@@ -599,22 +649,19 @@ function blocksToPdf(blocks: Block[], faces: LoadedFaces, missing: Set<string>):
       content.push({ ol: items, margin: [0, 2, 0, 6] });
       continue;
     }
-    if (block.type === "p" && /^(Response ID|Report date): /.test(block.text)) {
+    if (block.type === "meta") {
       const rows: PdfContent[][] = [];
-      while (
-        blocks[index]?.type === "p" &&
-        /^(Response ID|Report date): /.test(blocks[index].text)
-      ) {
-        const [label, ...rest] = blocks[index].text.split(": ");
+      while (blocks[index]?.type === "meta") {
+        const pair = metaPair(blocks[index]);
         rows.push([
-          { text: label, bold: true, color: `#${REPORT_STYLE.navy}`, margin: [0, 2, 0, 2] },
-          { text: paint(rest.join(": "), faces, missing), margin: [0, 2, 0, 2] },
+          { text: pair.label, bold: true, color: `#${REPORT_STYLE.navy}`, margin: [0, 2, 8, 2] },
+          { text: paint(pair.value, faces, missing), margin: [0, 2, 0, 2] },
         ]);
         index += 1;
       }
       index -= 1;
       content.push({
-        table: { widths: [80, "*"], body: rows },
+        table: { widths: [88, "*"], body: rows },
         layout: {
           hLineWidth: (i: number, node: { table: { body: unknown[] } }) =>
             i === node.table.body.length ? 1 : 0,
@@ -626,6 +673,23 @@ function blocksToPdf(blocks: Block[], faces: LoadedFaces, missing: Set<string>):
         },
         margin: [0, 2, 0, 6],
       });
+      continue;
+    }
+    if (block.type === "h1" || block.type === "h2" || block.type === "h3") {
+      const parent =
+        block.type === "h1" ? undefined : block.type === "h2" ? titleId : (sectionId ?? titleId);
+      const piece = blockContent(block, faces, missing);
+      const marked = Array.isArray(piece)
+        ? piece.map((node, nodeIndex) =>
+            nodeIndex === 0
+              ? markHeading(node, block, parent, hasToc && block.type !== "h1")
+              : node,
+          )
+        : markHeading(piece, block, parent, hasToc && block.type !== "h1");
+      if (block.type === "h1") titleId = block.anchor;
+      if (block.type === "h2") sectionId = block.anchor;
+      if (Array.isArray(marked)) content.push(...marked);
+      else content.push(marked);
       continue;
     }
     if (block.type !== "bullet") {
@@ -671,7 +735,7 @@ export function reportDefinition(
       lineHeight: 1.25,
     },
     header: (currentPage: number) =>
-      REPORT_OPTIONS.doitIdentity && currentPage === 1
+      currentPage === 1
         ? { text: "" }
         : {
             stack: [
@@ -686,7 +750,7 @@ export function reportDefinition(
                     type: "line",
                     x1: 0,
                     y1: 3,
-                    x2: 468,
+                    x2: CONTENT_WIDTH_PT,
                     y2: 3,
                     lineWidth: 0.75,
                     lineColor: `#${REPORT_STYLE.primary}`,
@@ -700,35 +764,22 @@ export function reportDefinition(
       columns: [
         {
           width: "*",
-          text: paint(
-            REPORT_OPTIONS.doitIdentity
-              ? "Maryland Department of Information Technology"
-              : doc.reportDate,
-            faces,
-            missing,
-          ),
+          text: paint(`${REPORT_AGENCY}    ${doc.reportDate}`, faces, missing),
           alignment: "left",
         },
         {
           width: "auto",
-          text: paint(
-            REPORT_OPTIONS.doitIdentity
-              ? `${doc.reportDate} · Page ${currentPage} of ${pageCount}`
-              : `Page ${currentPage} of ${pageCount}`,
-            faces,
-            missing,
-          ),
+          text: paint(`Page ${currentPage} of ${pageCount}`, faces, missing),
         },
       ],
+      columnGap: 12,
       fontSize: REPORT_STYLE.footerPt,
       color: `#${REPORT_STYLE.muted}`,
       margin: [REPORT_STYLE.marginPt, 8, REPORT_STYLE.marginPt, 0],
     }),
     images: { doitHeader: logoDataUrl },
     content: [
-      ...(REPORT_OPTIONS.doitIdentity
-        ? [{ image: "doitHeader", width: 468, margin: [0, -52, 0, 6] }]
-        : []),
+      { image: "doitHeader", width: CONTENT_WIDTH_PT, margin: [0, -16, 0, 10] },
       ...blocksToPdf(doc.blocks, faces, missing),
     ],
   };
