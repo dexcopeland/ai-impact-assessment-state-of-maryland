@@ -1,23 +1,30 @@
 /**
  * Shared layout tokens for the Word file and the PDF.
- * The Word file asks for Times New Roman by name. The PDF embeds Liberation Serif,
- * which is metric-compatible and licensed under the SIL Open Font License.
- * Characters Liberation Serif lacks are drawn from DejaVu Serif when it has them.
+ * TEST PATCH: Maryland docs style (Arial + MDWDS colors, per maryland-docs-design skill).
+ * The Word file asks for Arial by name. The PDF embeds Liberation Sans, which is
+ * metric-compatible with Arial and licensed under the SIL Open Font License.
+ * Characters Liberation Sans lacks are drawn from DejaVu Sans when it has them.
  */
 export const REPORT_STYLE = {
-  font: "Times New Roman",
-  pdfFamily: "LiberationSerif",
-  fallbackFamily: "DejaVuSerif",
-  navy: "0A3161",
-  body: "1A1A1A",
-  muted: "4A5562",
-  shade: "F4F7FB",
-  rule: "1B4F8A",
-  titlePt: 22,
-  headingPt: 16,
-  subheadPt: 13.5,
-  bodyPt: 12,
-  notePt: 11,
+  font: "Arial",
+  pdfFamily: "LiberationSans",
+  fallbackFamily: "DejaVuSans",
+  navy: "162E51", // primary-darker: title, table header fill, labels
+  primary: "005EA2", // headings, rules, links
+  body: "1B1B1B", // ink
+  muted: "565C65", // subtitle, header, footer
+  shade: "F4F4F4", // alert / sign-box background
+  tint: "EFF6FB", // primary-lightest
+  hairline: "A9AEB1",
+  rule: "005EA2",
+  titlePt: 20,
+  headingPt: 13,
+  subheadPt: 11,
+  bodyPt: 11,
+  notePt: 10,
   footerPt: 9,
   marginPt: 72,
 } as const;
+
+/** TEST ONLY: switch on the DoIT logo header and DoIT footer text from the memo template. */
+export const REPORT_OPTIONS = { doitIdentity: false };

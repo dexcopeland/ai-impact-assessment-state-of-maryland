@@ -261,9 +261,11 @@ function inventoryTable(block: Block): Table {
     new TableCell({
       width: { size: width, type: WidthType.DXA },
       borders: boxBorders,
-      shading: { type: ShadingType.CLEAR, fill: REPORT_STYLE.shade },
-      margins: { top: 40, bottom: 40, left: 80, right: 80 },
-      children: [new Paragraph({ children: [run(label, { size: 22, bold: true, color: NAVY })] })],
+      shading: { type: ShadingType.CLEAR, fill: NAVY },
+      margins: { top: 60, bottom: 60, left: 100, right: 100 },
+      children: [
+        new Paragraph({ children: [run(label, { size: 22, bold: true, color: "FFFFFF" })] }),
+      ],
     });
   const bodyCell = (label: string, width: number, bold = false) =>
     new TableCell({
@@ -303,7 +305,9 @@ function paragraphFrom(block: Block, anchors: Set<string>): FileChild[] {
     return [
       new Paragraph({
         heading: HeadingLevel.TITLE,
-        border: { bottom: { color: NAVY, space: 1, style: BorderStyle.SINGLE, size: 12 } },
+        border: {
+          bottom: { color: REPORT_STYLE.primary, space: 1, style: BorderStyle.SINGLE, size: 12 },
+        },
         spacing: { after: 200 },
         children: childrenOf(block, { size: REPORT_STYLE.titlePt * 2, bold: true, color: NAVY }),
       }),
@@ -314,7 +318,11 @@ function paragraphFrom(block: Block, anchors: Set<string>): FileChild[] {
       new Paragraph({
         heading: HeadingLevel.HEADING_1,
         spacing: { before: 280, after: 120 },
-        children: childrenOf(block, { size: REPORT_STYLE.headingPt * 2, bold: true, color: NAVY }),
+        children: childrenOf(block, {
+          size: REPORT_STYLE.headingPt * 2,
+          bold: true,
+          color: REPORT_STYLE.primary,
+        }),
       }),
     ];
   }
@@ -398,10 +406,33 @@ function paragraphFrom(block: Block, anchors: Set<string>): FileChild[] {
     ];
   }
   if (block.type === "note") {
+    const banner = block.text.startsWith("Agency draft");
+    const example = block.text.startsWith("Example data");
     return [
       new Paragraph({
+        shading:
+          banner || example
+            ? { type: ShadingType.CLEAR, fill: banner ? REPORT_STYLE.tint : "FAF3D1" }
+            : undefined,
+        border:
+          banner || example
+            ? {
+                left: {
+                  color: banner ? REPORT_STYLE.primary : "E5A000",
+                  space: 8,
+                  style: BorderStyle.SINGLE,
+                  size: 24,
+                },
+              }
+            : undefined,
         spacing: { after: 80 },
-        children: [run(block.text, { size: 22, color: MUTED })],
+        children: [
+          run(block.text, {
+            size: 22,
+            bold: banner,
+            color: banner || example ? BODY : MUTED,
+          }),
+        ],
       }),
     ];
   }
@@ -410,10 +441,17 @@ function paragraphFrom(block: Block, anchors: Set<string>): FileChild[] {
     return lines.map(
       (line, index) =>
         new Paragraph({
-          shading: { type: ShadingType.CLEAR, fill: "F4F7FB" },
+          shading: { type: ShadingType.CLEAR, fill: REPORT_STYLE.shade },
           border:
             index === 0
-              ? { left: { color: "1B4F8A", space: 8, style: BorderStyle.SINGLE, size: 16 } }
+              ? {
+                  left: {
+                    color: REPORT_STYLE.primary,
+                    space: 8,
+                    style: BorderStyle.SINGLE,
+                    size: 16,
+                  },
+                }
               : undefined,
           spacing: { after: index === lines.length - 1 ? 160 : 40 },
           children: [run(line || " ", { size: 24 })],

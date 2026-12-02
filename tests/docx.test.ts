@@ -17,7 +17,7 @@ async function documentXml(scenarioId: string, key: ReportDocument["key"]): Prom
 }
 
 describe("Word report", () => {
-  it("keeps Times New Roman, real bullets, and boxed content controls for sign-off", async () => {
+  it("keeps Arial, real bullets, and boxed content controls for sign-off", async () => {
     const scenario = SCENARIOS.find((item) => item.id === "S01");
     expect(scenario).toBeTruthy();
     const report = buildReport(buildScenario(scenario!));
@@ -26,7 +26,7 @@ describe("Word report", () => {
     const blob = await reportToDocxBlob(documentView(report, part!));
     const xml = strFromU8(unzipSync(new Uint8Array(await blob.arrayBuffer()))["word/document.xml"]);
     const evidence = await documentXml("S01", "evidence");
-    expect(xml).toContain("Times New Roman");
+    expect(xml).toContain("Arial");
     expect(xml).toContain("Bottom line up front");
     expect(xml).toContain("No follow-up step is open.");
     expect(evidence).toContain("w:numPr");
