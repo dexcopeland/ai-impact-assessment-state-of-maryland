@@ -50,9 +50,15 @@ describe("PDF report", () => {
       expect(Buffer.from(file.bytes.subarray(0, 5)).toString("utf8")).toBe("%PDF-");
       expect(file.info.total).toBeGreaterThan(0);
       expect(file.flat).toContain("Page 1 of");
+      expect(file.flat).toContain("Maryland Department of Information Technology");
       expect(file.flat).toContain(report.systemName);
       expect(file.flat).toContain(report.reportDate);
+      expect(file.raw).toContain("LiberationSans");
+      expect(file.raw).not.toContain("LiberationSerif");
+      expect(file.raw).toContain("/Outlines");
     }
+    expect(executive.flat).toContain("Contents");
+    expect(evidence.flat).toContain("Contents");
     expect(executive.flat).toContain("Executive Summary:");
     expect(executive.flat).toContain("Bottom line up front");
     expect(executive.flat).toContain("What the agency is doing well");
@@ -93,7 +99,7 @@ describe("PDF report", () => {
     expect(scenario).toBeTruthy();
     const answers = buildScenario(scenario!);
     answers.answers.q20_harm = "Example: accuracy ≥ 95% for ∀ groups on the fictional holdout set.";
-    answers.answers.q8_how = "Example effect ✓ for this fictional system.";
+    answers.answers.q8_how = "Example effect 🧠 for this fictional system.";
     const report = buildReport(answers);
     const files = await Promise.all(report.documents.map((part) => pdfOf(report, part.key)));
     const warnings = files.flatMap((file) => file.warnings);
@@ -102,7 +108,7 @@ describe("PDF report", () => {
     expect(flat).toContain("∀");
     expect(warnings.some((warning) => warning.character === "≥")).toBe(false);
     expect(warnings.some((warning) => warning.character === "∀")).toBe(false);
-    const missing = warnings.find((warning) => warning.character === "✓");
+    const missing = warnings.find((warning) => warning.character === "🧠");
     expect(missing?.questions).toContain("Q8");
   });
 

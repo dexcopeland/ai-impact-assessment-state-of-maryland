@@ -96,7 +96,7 @@ Unknown counts as a gap for a criterion, and as not yet for recommended practice
 
 ## Report stack
 
-Word files ask for Times New Roman. That font is not in this repository. PDFs embed Liberation Serif, under the SIL Open Font License, from `src/fonts/`. Characters that font lacks are drawn from DejaVu Serif, under the Bitstream Vera license in the same folder. The zip is built in the browser with `fflate`, loaded only when someone downloads a package.
+Word files ask for Arial. That font is not in this repository. PDFs embed Liberation Sans, under the SIL Open Font License, from `src/fonts/`. Characters that font lacks are drawn from DejaVu Sans, under the Bitstream Vera license in the same folder. The zip is built in the browser with `fflate`, loaded only when someone downloads a package.
 
 ## Screens
 
@@ -135,5 +135,5 @@ Asset paths are relative (`base: "./"` in `vite.config.ts`), so the same build w
 
 - The code, documentation, and generated content in this repository are released under the [MIT license](LICENSE). You may use, copy, modify, and redistribute the tool, including in your own agency's copy or fork.
 - Contributions are accepted under the same MIT license. By opening a pull request, you agree that your contribution is licensed to this project and to anyone who uses it under those terms.
-- The fonts in `src/fonts/` are third-party assets under their own licenses: Liberation Serif under the SIL Open Font License (`LiberationSerif-LICENSE.txt`) and DejaVu Serif under the Bitstream Vera license (`DejaVu-LICENSE.txt`). Keep those license files with the fonts when you copy or redistribute them.
+- The fonts in `src/fonts/` are third-party assets under their own licenses: Liberation Sans under the SIL Open Font License (`LiberationSans-LICENSE.txt`) and DejaVu Sans under the Bitstream Vera license (`DejaVu-LICENSE.txt`). Keep those license files with the fonts when you copy or redistribute them.
 - The rules the tool applies reference Maryland statutes and DoIT policy. Those sources remain the property of the State of Maryland; this repository only describes and implements checks against them.

@@ -2,7 +2,13 @@ import type { ReactNode } from "react";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import type { Block, ReportDoc, SignField } from "../engine/report";
+import {
+  contentsEntries,
+  metaPair,
+  type Block,
+  type ReportDoc,
+  type SignField,
+} from "../engine/report";
 import { DatePicker } from "./DatePicker";
 import { GrowingTextarea } from "./GrowingTextarea";
 
@@ -232,11 +238,63 @@ function InventoryTable({ rows }: { rows: { field: string; value: string }[] }) 
   );
 }
 
-function BlockNode({ block, onEdit }: { block: Block; onEdit: SignoffEdit }) {
+function AlertBlock({ block }: { block: Block }) {
+  const variant = block.variant === "warning" ? "warning" : "info";
+  return (
+    <p className={`r-alert r-alert-${variant}`} role="note">
+      {block.text}
+    </p>
+  );
+}
+
+function MetaList({ rows }: { rows: Block[] }) {
+  return (
+    <dl className="r-meta">
+      {rows.map((row) => {
+        const pair = metaPair(row);
+        return (
+          <div key={pair.label}>
+            <dt>{pair.label}</dt>
+            <dd>{pair.value}</dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+function ContentsList({ title, blocks }: { title: string; blocks: Block[] }) {
+  const entries = contentsEntries(blocks);
+  return (
+    <nav className="r-toc" aria-label={title}>
+      <p className="r-toc-title">{title}</p>
+      <ol>
+        {entries.map((entry) => (
+          <li key={entry.anchor} className={entry.type === "h3" ? "r-toc-sub" : undefined}>
+            <a href={`#${entry.anchor}`}>{entry.text}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+function BlockNode({
+  block,
+  blocks,
+  onEdit,
+}: {
+  block: Block;
+  blocks: Block[];
+  onEdit: SignoffEdit;
+}) {
   if (block.type === "sign") return <SignBlock block={block} onEdit={onEdit} />;
   if (block.type === "step") return null;
   if (block.type === "break") return <div className="sheet-break" />;
   if (block.type === "table") return <InventoryTable rows={block.rows ?? []} />;
+  if (block.type === "alert") return <AlertBlock block={block} />;
+  if (block.type === "meta") return <MetaList rows={[block]} />;
+  if (block.type === "toc") return <ContentsList title={block.text} blocks={blocks} />;
   const className = block.text.startsWith("Aligned to:")
     ? `r-${block.type} r-aligned`
     : `r-${block.type}`;
@@ -303,14 +361,26 @@ function Blocks({ blocks, onEdit }: { blocks: Block[]; onEdit: SignoffEdit }) {
       </ol>,
     );
   };
-  blocks.forEach((block, index) => {
+  for (let index = 0; index < blocks.length; index += 1) {
+    const block = blocks[index];
     if (block.type === "step") {
       steps.push(block);
-      return;
+      continue;
     }
     flush();
-    nodes.push(<BlockNode key={`${block.type}-${index}`} block={block} onEdit={onEdit} />);
-  });
+    if (block.type === "meta") {
+      const rows = [block];
+      while (blocks[index + 1]?.type === "meta") {
+        index += 1;
+        rows.push(blocks[index]);
+      }
+      nodes.push(<MetaList key={`meta-${index}`} rows={rows} />);
+      continue;
+    }
+    nodes.push(
+      <BlockNode key={`${block.type}-${index}`} block={block} blocks={blocks} onEdit={onEdit} />,
+    );
+  }
   flush();
   return <>{nodes}</>;
 }

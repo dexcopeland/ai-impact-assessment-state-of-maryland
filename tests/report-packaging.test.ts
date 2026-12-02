@@ -43,7 +43,10 @@ describe("report packaging", () => {
     expect(FIXED.draftBanner).toBe(BANNER);
     const report = buildReport(example("path-high-benefits"));
     for (const part of report.documents) {
-      expect(part.blocks.find((block) => block.type === "note")?.text).toBe(BANNER);
+      const alerts = part.blocks.filter((block) => block.type === "alert");
+      expect(alerts[0]?.text).toBe(BANNER);
+      expect(alerts[0]?.variant).toBe("info");
+      expect(part.blocks.filter((block) => block.text === BANNER)).toHaveLength(1);
     }
     const sources = [
       "../src/ui/AssessmentApp.tsx",
@@ -209,6 +212,38 @@ describe("report packaging", () => {
     expect(xml).toContain("Value");
     expect(xml).toContain("Name of the system");
     expect(xml).toContain("<w:tbl>");
+  });
+
+  it("continues an inventory answer that is taller than one page", async () => {
+    const file = example("path-high-benefits");
+    const start = "INVENTORY-START";
+    const end = "INVENTORY-END";
+    const filler = "The fictional purpose sentence stays on the record. ";
+    file.answers.q7_purpose = `${start} ${filler.repeat(400)} ${end}`;
+    const report = buildReport(file);
+    const part = report.documents.find((item) => item.key === "executive");
+    expect(part).toBeTruthy();
+    const view = documentView(report, part!);
+    const { bytes, warnings } = await reportToPdfBytes(view);
+    expect(warnings).toEqual([]);
+    const parser = new PDFParse({ data: Uint8Array.from(bytes) });
+    const text = await parser.getText();
+    await parser.destroy();
+    const startPage = text.pages.find((page) => page.text.includes(start))?.num;
+    const endPage = text.pages.find((page) => page.text.includes(end))?.num;
+    expect(startPage).toBeGreaterThan(0);
+    expect(endPage).toBeGreaterThan(startPage ?? 0);
+
+    const blob = await reportToDocxBlob(view);
+    const xml = strFromU8(unzipSync(new Uint8Array(await blob.arrayBuffer()))["word/document.xml"]);
+    const inventory = xml
+      .split("<w:tbl>")
+      .slice(1)
+      .map((tableXml) => tableXml.split("</w:tbl>")[0])
+      .find((tableXml) => tableXml.includes(start));
+    expect(inventory).toBeTruthy();
+    expect(inventory).toContain(end);
+    expect(inventory!.match(/<w:cantSplit/g) ?? []).toHaveLength(1);
   });
 
   it("shows Credited (in-scope certificate) in Evidence and does not call a certificate Met by the agency", () => {

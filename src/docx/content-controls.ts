@@ -9,7 +9,7 @@ function xmlEscape(value: string): string {
 }
 
 const RUN_PROPS =
-  '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>';
+  '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>';
 
 function controlStart(name: string, label: string, id: number): string {
   return `<w:sdt><w:sdtPr><w:alias w:val="${xmlEscape(label)}"/><w:tag w:val="${xmlEscape(name)}"/><w:id w:val="${id}"/></w:sdtPr><w:sdtContent>`;

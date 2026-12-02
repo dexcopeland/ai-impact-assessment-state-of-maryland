@@ -17,16 +17,32 @@ async function documentXml(scenarioId: string, key: ReportDocument["key"]): Prom
 }
 
 describe("Word report", () => {
-  it("keeps Times New Roman, real bullets, and boxed content controls for sign-off", async () => {
+  it("keeps Arial, real bullets, and boxed content controls for sign-off", async () => {
     const scenario = SCENARIOS.find((item) => item.id === "S01");
     expect(scenario).toBeTruthy();
     const report = buildReport(buildScenario(scenario!));
     const part = report.documents.find((item) => item.key === "executive");
     expect(part).toBeTruthy();
     const blob = await reportToDocxBlob(documentView(report, part!));
-    const xml = strFromU8(unzipSync(new Uint8Array(await blob.arrayBuffer()))["word/document.xml"]);
+    const packed = unzipSync(new Uint8Array(await blob.arrayBuffer()));
+    const xml = strFromU8(packed["word/document.xml"]);
+    const footer = Object.entries(packed)
+      .filter(([name]) => name.startsWith("word/footer"))
+      .map(([, bytes]) => strFromU8(bytes))
+      .join("\n");
+    expect(footer).toContain("Maryland Department of Information Technology");
+    expect(footer).toContain("PAGE");
+    expect(footer).toContain("NUMPAGES");
+    expect(Object.keys(packed).some((name) => name.startsWith("word/media/"))).toBe(true);
+    expect(xml).toContain("a:blip");
     const evidence = await documentXml("S01", "evidence");
-    expect(xml).toContain("Times New Roman");
+    expect(xml).toContain("Arial");
+    expect(xml).not.toContain('w:sz w:val="24"');
+    expect(xml).toContain("w:hyperlink");
+    expect(xml).toContain('w:anchor="sec_bluf"');
+    expect(xml).toContain("Contents");
+    expect(xml).toContain("EFF6FB");
+    expect(xml).toContain("162E51");
     expect(xml).toContain("Bottom line up front");
     expect(xml).toContain("No follow-up step is open.");
     expect(evidence).toContain("w:numPr");
