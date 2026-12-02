@@ -305,7 +305,6 @@ function inventoryTable(block: Block): Table {
       ...(block.rows ?? []).map(
         (row, index) =>
           new TableRow({
-            cantSplit: true,
             children: [
               bodyCell(row.field, widths[0], true, index % 2 === 1),
               bodyCell(row.value, widths[1], false, index % 2 === 1),

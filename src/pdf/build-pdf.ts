@@ -410,7 +410,6 @@ function inventoryTable(block: Block, faces: LoadedFaces, missing: Set<string>):
   return {
     table: {
       headerRows: 1,
-      dontBreakRows: true,
       widths: ["32%", "*"],
       body: [
         [header("Field"), header("Value")],
