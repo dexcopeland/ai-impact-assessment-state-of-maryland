@@ -24,7 +24,7 @@ Every row in `content/RULES.md` is in force in v1 and still marked proposed. Tha
 
 **Suggested label:** `content`
 
-v1 uses a small set of slot paragraphs (what we found, risk line, action, follow-up). The feasibility note estimated a much larger approved paragraph library, with a distinct sentence for each status and statement. Replace the generic sentences in `src/engine/report.ts` as those paragraphs are approved. Keep ISO citations to clause numbers only.
+v1 uses a small set of slot paragraphs (what we found, risk line, action, follow-up). The feasibility note estimated a much larger approved paragraph library, with a distinct sentence for each status and statement. Replace the generic sentences in `src/engine/report.ts` as those paragraphs are approved. Cite MD-AIRF control IDs from the pinned catalog. Do not add ISO or IEEE clause numbers.
 
 ## Intake and submission path to DoIT
 

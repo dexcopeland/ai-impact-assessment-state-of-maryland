@@ -280,7 +280,7 @@ The statute text is [SF&P § 3.5-803](https://mgaleg.maryland.gov/mgawebsite/Law
 
 Evidence is the reference for the Executive Summary. For each gate and criteria check, it records what was checked, the result, and the answers that drove it. It also records prohibited use, data level, and the recommended-practice checks.
 
-Recommended-practice checks draw on ISO/IEC 42001 and ISO/IEC 27090. DoIT has not adopted those standards as policy. Those findings are recommendations.
+Recommended-practice checks cite controls from the Maryland AI Risk Framework (MD-AIRF), draft 0.3.1. That catalog is not adopted State policy. Those findings are recommendations. The draft line at the top of each document names the catalog version and commit.
 
 When an in-scope certificate covers a line, Evidence marks it credited. See [Vendor certificates](#vendor-certificates).
 

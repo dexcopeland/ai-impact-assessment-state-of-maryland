@@ -1,4 +1,5 @@
 import { writeFileSync } from "node:fs";
+import { MdAirfAudit } from "../src/content/md-airf/audit";
 import { SCENARIOS } from "../src/scenarios/catalog";
 import { compareScenario } from "../src/scenarios/compare";
 
@@ -39,4 +40,9 @@ if (matched !== rows.length) {
   for (const row of rows.filter((item) => !item.result.match)) {
     console.log(`${row.result.id}: ${row.result.lines.join(" | ")}`);
   }
+}
+const citationProblems = MdAirfAudit.problems();
+if (citationProblems.length > 0) {
+  for (const problem of citationProblems) console.error(problem);
+  process.exit(1);
 }

@@ -6,7 +6,7 @@ Versions in `src/content/types.ts`:
 
 - Schema version `1.0.0` (answers files)
 - Form version `v2-structured-1.0.0`
-- Rules version `1.2.1`
+- Rules version `1.3.0`
 
 The engine reads the TypeScript modules in `src/content/`. Those modules are the versioned questions, statement sets, mitigations and fixed report paragraphs. Change them in git. The report footer records the rules version and a content fingerprint of the answers.
 
@@ -36,7 +36,7 @@ These are marked `proposed: true` in the content modules. They need DoIT sign-of
 | statement-wording       | All 32 statement sets, and the status and mitigation on each line, are proposals.                                                                                                                    |
 | evidence-check          | Blank or token evidence on a strongest line (under 5 words, or a token such as yes, done, or see above) drops that item to Partial or Partly in place. This is not a fact check.                     |
 | evidence-required-split | Evidence is required for a Met criterion item and optional for an In place recommended-practice item.                                                                                                |
-| retention               | Retention (15d) is a proposed data item. Unknown raises a follow-up and does not by itself add a mitigation.                                                                                         |
+| retention               | Retention (15d) is a proposed data item. Unknown raises a follow-up and names the privacy mitigation (AIRF-IMP-08, AIRF-DAT-04).                                                                     |
 | q18-unknown             | Q18 includes Unknown. Blank or Unknown uses the no-date sentence and a Q18 follow-up.                                                                                                                |
 | g4-decides              | G4 applies when Q10 is decides, unless every output is reviewed before it takes effect. Sample review, late review and no review also set G4.                                                        |
 | g4-cross-check          | Q6 "sends output to other systems" plus Q10 "information only" sets G4 when every output is not reviewed first.                                                                                      |

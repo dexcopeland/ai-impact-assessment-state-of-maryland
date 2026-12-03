@@ -1,14 +1,21 @@
 import { writeFileSync } from "node:fs";
+import { MdAirfCatalog } from "../src/content/md-airf/catalog";
 import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION } from "../src/content/types";
-import { PROPOSED_RULES, MITIGATIONS } from "../src/content/rules";
+import { CRITERIA_META, FIXED, MITIGATIONS, PROPOSED_RULES, RP_META } from "../src/content/rules";
 import { STATEMENTS } from "../src/content/statements";
-import { FIXED } from "../src/content/rules";
 import { FINDINGS_VERSION } from "../src/engine/findings";
 
 const index = {
   schema_version: SCHEMA_VERSION,
   form_version: FORM_VERSION,
   rules_version: RULES_VERSION,
+  md_airf: {
+    name: "MD-AIRF",
+    version: MdAirfCatalog.version(),
+    commit: MdAirfCatalog.COMMIT,
+    status: "draft",
+    released: MdAirfCatalog.released(),
+  },
   statement_count: STATEMENTS.length,
   statements: STATEMENTS.map((item) => ({
     id: item.id,
@@ -31,6 +38,18 @@ const index = {
     title: item.title,
     timing: item.timing,
     rp_only: item.rpOnly,
+    controls: item.sources,
+  })),
+  criteria: CRITERIA_META.map((item) => ({
+    id: item.id,
+    name: item.name,
+    controls: item.controls,
+  })),
+  recommended_practice: RP_META.map((item) => ({
+    id: item.id,
+    name: item.name,
+    controls: item.controls,
+    aligned: MdAirfCatalog.alignment(item.controls),
   })),
   proposed_rules: PROPOSED_RULES,
   fixed_paragraphs: FIXED.purpose.length,

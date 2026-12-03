@@ -15,8 +15,16 @@ import {
   labelOf,
 } from "../content/catalog";
 import { statementInAudience } from "../content/form";
-import { AREAS } from "../content/rules";
-import { APPROVAL_BANNED, BANNED, FIXED, RP_META, SOURCES } from "../content/rules";
+import { MdAirfCatalog } from "../content/md-airf/catalog";
+import {
+  APPROVAL_BANNED,
+  AREAS,
+  BANNED,
+  CRITERIA_META,
+  FIXED,
+  RP_META,
+  SOURCES,
+} from "../content/rules";
 import { GROUPS, RELATIONS, STATEMENT_BY_ID, THREATS } from "../content/statements";
 import type { AnswerFile } from "../content/types";
 import type { Answers } from "./answers";
@@ -842,6 +850,12 @@ const GATE_CHECKS: { id: string; name: string; checked: string }[] = [
   { id: "G7", name: "decision role or impact unknown", checked: "Whether Q8 or Q10 is unknown." },
 ];
 
+function alignmentBlock(id: string): Block {
+  const row =
+    CRITERIA_META.find((item) => item.id === id) ?? RP_META.find((item) => item.id === id);
+  return block("field", `Aligned to: ${MdAirfCatalog.alignment(row?.controls ?? [])}`, "template");
+}
+
 function findingBlocks(
   item: {
     id: string;
@@ -892,6 +906,7 @@ function statusSentence(item: { id: string; name: string; found: string }): stri
 
 function banner(file: AnswerFile, blocks: Block[]): void {
   blocks.push(block("alert", FIXED.draftBanner, "template", { variant: "info" }));
+  blocks.push(block("p", MdAirfCatalog.pinLine(), "template"));
   if (file.example)
     blocks.push(
       block("alert", "Example data. Fictional agency and system.", "template", {
@@ -1027,10 +1042,11 @@ function buildExecutive(
       const pointer = pointerForMitigation(mit);
       blocks.push(block("label", `M${number} – ${mit.title}`, "template"));
       const action = /[.!?]$/.test(mit.action.trim()) ? mit.action.trim() : `${mit.action.trim()}.`;
+      const controls = mit.sources.map((id) => MdAirfCatalog.label(id)).join("; ");
       blocks.push(
         block(
           "p",
-          `${riskLine(mit)} The recommended mitigation is: ${action} The owner is ${mit.owner}. See ${pointer}.`,
+          `${riskLine(mit)} The recommended mitigation is: ${action} MD-AIRF: ${controls}. The owner is ${mit.owner}. See ${pointer}.`,
           "slot",
         ),
       );
@@ -1162,10 +1178,9 @@ function buildEvidence(
         ? "whether this impact is present"
         : "the safeguard statements and evidence for this criterion";
     blocks.push(...findingBlocks(item, `${item.name}: ${kind}.`));
+    blocks.push(alignmentBlock(item.id));
   }
-  blocks.push(
-    block("h3", "Recommended practice checks (ISO/IEC 42001 and ISO/IEC 27090)", "template"),
-  );
+  blocks.push(block("h3", MdAirfCatalog.practiceHeading(), "template"));
   blocks.push(
     block(
       "p",
@@ -1174,14 +1189,13 @@ function buildEvidence(
     ),
   );
   for (const item of result.rp) {
-    const aligned = RP_META.find((row) => row.id === item.id)?.aligned ?? "";
     blocks.push(
       ...findingBlocks(
         item,
         `${item.name}: the recommended-practice statements and any evidence the agency gave.`,
       ),
     );
-    blocks.push(block("field", `Aligned to: ${aligned}`, "template"));
+    blocks.push(alignmentBlock(item.id));
   }
   blocks.push(...sourceBlocks(blocks));
   return blocks;
