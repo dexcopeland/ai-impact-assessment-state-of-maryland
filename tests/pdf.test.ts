@@ -69,9 +69,7 @@ describe("PDF report", () => {
     expect(evidence.flat).toContain("Gates");
     expect(evidence.flat).toContain("What was checked:");
     expect(evidence.flat).toContain("Human oversight is in place");
-    expect(evidence.flat).toContain(
-      "Recommended practice checks (ISO/IEC 42001 and ISO/IEC 27090)",
-    );
+    expect(evidence.flat).toContain("Recommended practice checks (MD-AIRF draft 0.3.1)");
     expect(submission.flat).toContain("Assessment Submission Record:");
     expect(submission.flat).toContain("Submission date:");
     expect(submission.flat).toContain("Q1. Intake reference number");

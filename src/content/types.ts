@@ -1,6 +1,6 @@
 export const SCHEMA_VERSION = "1.0.0";
 export const FORM_VERSION = "v2-structured-1.0.0";
-export const RULES_VERSION = "1.2.1";
+export const RULES_VERSION = "1.3.0";
 
 export type CriterionStatus = "Met" | "Partial" | "Gap";
 export type RpStatus = "In place" | "Partly in place" | "Not yet" | "Not applicable";
@@ -40,6 +40,7 @@ export interface MitigationDef {
   title: string;
   action: string;
   owner: string;
+  /** MD-AIRF control IDs. The action text is those controls' statements. */
   sources: string[];
   remaining: string;
   /** True when this mitigation exists only because of recommended-practice items. */

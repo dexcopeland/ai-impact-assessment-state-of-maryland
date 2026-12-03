@@ -10,29 +10,29 @@ The coded answers are a conversion of the prose scenarios. Where a key says a ga
 | Scenario | Gates | Deadline | Mitigations | Result |
 | --- | --- | --- | --- | --- |
 | S01 | G1, G5 | 1 July 2027 | 1 | Match |
-| S02 | G4 | 1 July 2027 | 9 | Match |
+| S02 | G4 | 1 July 2027 | 19 | Match |
 | S03 | G2 | No date | 1 | Match |
-| S04 | G2, G4 | 31 December 2026 | 7 | Match |
+| S04 | G2, G4 | 31 December 2026 | 16 | Match |
 | S05 | G1, G2, G5 | 31 December 2026 | 1 | Match |
-| S06 | G1, G2, G5, G7 | 31 December 2026 | 9 | Match |
+| S06 | G1, G2, G5, G7 | 31 December 2026 | 18 | Match |
 | S07 | G1 | 31 December 2026 | 1 | Match |
-| S08 | G1, G4 | 1 July 2027 | 7 | Match |
+| S08 | G1, G4 | 1 July 2027 | 17 | Match |
 | S09 | G2 | No date | 1 | Match |
-| S10 | G2 | 1 July 2027 | 7 | Match |
+| S10 | G2 | 1 July 2027 | 17 | Match |
 | S11 | G1, G2 | 31 December 2026 | 1 | Match |
-| S12 | G1, G2, G3, G4, G5 | 31 December 2026 | 9 | Match |
+| S12 | G1, G2, G3, G4, G5 | 31 December 2026 | 18 | Match |
 | S13 | G1 | 31 December 2026 | 2 | Match |
-| S14 | G1, G4 | 31 December 2026 | 10 | Match |
+| S14 | G1, G4 | 31 December 2026 | 19 | Match |
 | S15 | G1, G2 | 31 December 2026 | 1 | Match |
-| S16 | G2, G5 | No date | 8 | Match |
+| S16 | G2, G5 | No date | 16 | Match |
 | S17 | G1, G2 | 31 December 2026 | 1 | Match |
-| S18 | G1, G2, G7 | 31 December 2026 | 10 | Match |
+| S18 | G1, G2, G7 | 31 December 2026 | 20 | Match |
 | S19 | G1, G6 | 1 July 2027 | 1 | Match |
-| S20 | G1, G3, G4 | 1 July 2027 | 11 | Match |
+| S20 | G1, G3, G4 | 1 July 2027 | 20 | Match |
 | S21 | G2, G3 | No date | 1 | Match |
-| S22 | G2, G3, G4 | 31 December 2026 | 8 | Match |
+| S22 | G2, G3, G4 | 31 December 2026 | 17 | Match |
 | S23 | G1, G2, G3 | No date | 1 | Match |
-| S24 | G1, G2, G4, G6 | 1 July 2027 | 10 | Match |
+| S24 | G1, G2, G4, G6 | 1 July 2027 | 19 | Match |
 
 ## Notes and divergences
 

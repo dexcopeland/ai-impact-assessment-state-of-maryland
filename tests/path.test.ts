@@ -505,7 +505,8 @@ describe("vendor certificate credit", () => {
     expect(review?.status).toBe("Gap");
     const mitigation = result.mitigations.find((item) => item.id === "M-ENCRYPT");
     expect(mitigation?.softened).toBe(true);
-    expect(mitigation?.action).toContain("Encrypt the data");
+    expect(mitigation?.sources).toContain("AIRF-DAT-04");
+    expect(mitigation?.action).toContain("Use encryption");
     expect(mitigation?.remaining).toContain("does not close the item by itself");
     expect(result.mitigations.find((item) => item.id === "M-REVIEW")?.softened).toBeUndefined();
     expect(result.mitigations.find((item) => item.id === "M-NOTRAIN")?.softened).toBeUndefined();

@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { MdAirfCatalog } from "../src/content/md-airf/catalog";
 import { buildBluf } from "../src/engine/bluf";
 import { evaluate } from "../src/engine/evaluate";
 import { EXAMPLES, EXAMPLE_GROUP_LABELS } from "../src/examples/catalog";
@@ -30,7 +31,23 @@ async function main(): Promise<void> {
       file: `${spec.id}.json`,
     })),
   }));
-  await writeFile(join(root, "index.json"), `${JSON.stringify({ groups }, null, 2)}\n`);
+  await writeFile(
+    join(root, "index.json"),
+    `${JSON.stringify(
+      {
+        md_airf: {
+          name: "MD-AIRF",
+          version: MdAirfCatalog.version(),
+          commit: MdAirfCatalog.COMMIT,
+          status: "draft",
+          released: MdAirfCatalog.released(),
+        },
+        groups,
+      },
+      null,
+      2,
+    )}\n`,
+  );
   for (const spec of EXAMPLES) {
     const file = buildExample(spec);
     await writeFile(join(root, `${spec.id}.json`), `${JSON.stringify(file, null, 2)}\n`);

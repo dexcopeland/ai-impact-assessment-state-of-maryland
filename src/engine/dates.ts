@@ -13,7 +13,7 @@ const MONTHS = [
   "December",
 ];
 
-/** Readable calendar date. An empty or non-ISO value is returned unchanged. */
+/** Readable calendar date. An empty or non-calendar value is returned unchanged. */
 export function formatIsoDate(value: string | undefined): string {
   const iso = (value ?? "").trim();
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);

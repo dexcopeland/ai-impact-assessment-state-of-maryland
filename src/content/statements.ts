@@ -170,7 +170,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TW",
     track: "RP",
     unknownStatus: notYet,
-    unknownMitigation: null,
+    unknownMitigation: "M-TRAIN",
     rows: [
       choice(
         "none",
@@ -296,7 +296,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TN",
     track: "C",
     unknownStatus: partial,
-    unknownMitigation: null,
+    unknownMitigation: "M-LANG",
     rows: [
       choice("english_only", "Notices and contact are in English only.", gap, "M-LANG"),
       choice(
@@ -328,7 +328,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TN",
     track: "C",
     unknownStatus: partial,
-    unknownMitigation: null,
+    unknownMitigation: "M-ACCESS",
     rows: [
       choice(
         "shut_out",
@@ -386,7 +386,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TW",
     track: "RP",
     unknownStatus: notYet,
-    unknownMitigation: null,
+    unknownMitigation: "M-DATAQ",
     rows: [
       choice("none", "Sources are not recorded, and quality is not checked.", notYet, "M-DATAQ"),
       choice(
@@ -419,7 +419,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TW",
     track: "RP",
     unknownStatus: notYet,
-    unknownMitigation: null,
+    unknownMitigation: "M-DATAQ",
     rows: [
       choice("none", "Nothing protects the data from being changed.", notYet, "M-DATAQ"),
       choice(
@@ -446,7 +446,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TW",
     track: "RP",
     unknownStatus: notYet,
-    unknownMitigation: null,
+    unknownMitigation: "M-DATAQ",
     rows: [
       choice(
         "too_wide",
@@ -560,7 +560,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TN",
     track: "C",
     unknownStatus: gap,
-    unknownMitigation: null,
+    unknownMitigation: "M-PRIVACY",
     rows: [
       choice("none", "No retention period is set.", partial, "M-PRIVACY"),
       choice(
@@ -612,7 +612,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TC",
     track: "RP",
     unknownStatus: notYet,
-    unknownMitigation: null,
+    unknownMitigation: "M-CONTRACT",
     rows: [
       choice(
         "absent",
@@ -638,7 +638,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TW",
     track: "RP",
     unknownStatus: notYet,
-    unknownMitigation: null,
+    unknownMitigation: "M-IMPACT",
     rows: [
       choice("none", "Risks have not been looked at.", notYet, "M-IMPACT"),
       choice(
@@ -773,7 +773,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TW",
     track: "RP",
     unknownStatus: notYet,
-    unknownMitigation: null,
+    unknownMitigation: "M-LOG",
     rows: [
       choice("none", "Uses are not logged.", notYet, "M-LOG"),
       choice(
@@ -800,7 +800,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TW",
     track: "RP",
     unknownStatus: notYet,
-    unknownMitigation: null,
+    unknownMitigation: "M-LOG",
     rows: [
       choice("never", "It is never re-tested.", notYet, "M-LOG"),
       choice("on_problem", "It is re-tested only when a problem is reported.", partly, "M-LOG"),
@@ -827,7 +827,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TW",
     track: "RP",
     unknownStatus: notYet,
-    unknownMitigation: null,
+    unknownMitigation: "M-SEC",
     rows: [
       choice("none", "There is no protection, and none is planned.", notYet, "M-SEC"),
       choice("planned", "Protection is planned, with a date.", partly, "M-SEC", "date"),
@@ -849,7 +849,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TW",
     track: "RP",
     unknownStatus: notYet,
-    unknownMitigation: null,
+    unknownMitigation: "M-SEC",
     rows: [
       choice("none", "There is no threat model or security testing.", notYet, "M-SEC"),
       choice("planned", "Testing is planned, with a date.", partly, "M-SEC", "date"),
@@ -893,7 +893,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TW",
     track: "RP",
     unknownStatus: notYet,
-    unknownMitigation: null,
+    unknownMitigation: "M-INCIDENT",
     rows: [
       choice("none", "There is no plan to tell affected people.", notYet, "M-INCIDENT"),
       choice(
@@ -920,7 +920,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TW",
     track: "RP",
     unknownStatus: notYet,
-    unknownMitigation: null,
+    unknownMitigation: "M-INCIDENT",
     rows: [
       choice(
         "inside",
@@ -951,7 +951,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TW",
     track: "RP",
     unknownStatus: notYet,
-    unknownMitigation: null,
+    unknownMitigation: "M-CHANGE",
     rows: [
       choice("none", "Nothing triggers a re-check.", notYet, "M-CHANGE"),
       choice(
@@ -982,7 +982,7 @@ export const STATEMENTS: StatementDef[] = [
     timing: "TW",
     track: "RP",
     unknownStatus: notYet,
-    unknownMitigation: null,
+    unknownMitigation: "M-CHANGE",
     rows: [
       choice("none", "There is no retirement plan.", notYet, "M-CHANGE"),
       choice("draft", "A plan is drafted, with a date.", partly, "M-CHANGE", "date"),

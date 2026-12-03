@@ -4,3 +4,4 @@ coverage/
 docs/scenario-validation.md
 content/rules-index.json
 examples/*.json
+src/content/md-airf/md-airf-catalog.json

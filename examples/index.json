@@ -1,4 +1,11 @@
 {
+  "md_airf": {
+    "name": "MD-AIRF",
+    "version": "0.3.1",
+    "commit": "ef41f53bf877cd9835522c9e2385d68a558cd2b1",
+    "status": "draft",
+    "released": null
+  },
   "groups": [
     {
       "id": "state",
