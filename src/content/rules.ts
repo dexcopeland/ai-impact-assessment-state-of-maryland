@@ -259,7 +259,7 @@ export const MITIGATIONS: MitigationDef[] = [
     id: "M-DATAQ",
     title: "Record sources, check quality and limit retrieval",
     action:
-      "Your agency must map every data flow in the AI system. Include prompts, outputs, logs, retrieval sources, and training data. Your agency must make sure the AI only uses data the current user is allowed to see. Apply this to search and retrieval sources.",
+      "Your agency must map every data flow in the AI system. Include prompts, outputs, logs, retrieval sources, and training data. Your agency must make sure the AI only uses data the current user is allowed to see. Apply this to search and retrieval sources. Also record those sources, check quality on a set schedule, and let only named roles change training or reference data.",
     owner: "Business owner",
     sources: ["AIRF-DAT-01", "AIRF-DAT-05"],
     remaining: "Bad or changed source data can still flow into outputs between checks.",

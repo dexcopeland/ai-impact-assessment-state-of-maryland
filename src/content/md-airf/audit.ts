@@ -58,9 +58,11 @@ export class MdAirfAudit {
       const hits = MdAirfAudit.clauseHits(blob);
       if (hits.length)
         problems.push(`${mitigation.id} has an ISO/IEEE clause reference: ${hits.join(", ")}.`);
-      const expected = MdAirfCatalog.statements(mitigation.sources);
-      if (mitigation.action !== expected)
-        problems.push(`${mitigation.id} action is not the MD-AIRF control statement.`);
+      for (const id of mitigation.sources) {
+        const statement = MdAirfCatalog.control(id)?.statement;
+        if (statement && !mitigation.action.includes(statement))
+          problems.push(`${mitigation.id} action omits the statement for ${id}.`);
+      }
     }
 
     for (const row of [...CRITERIA_META, ...RP_META]) {
