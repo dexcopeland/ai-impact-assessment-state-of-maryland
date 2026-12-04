@@ -1,6 +1,7 @@
 import { many, text } from "../engine/answers";
 import { buildReport } from "../engine/report";
 import type { AnswerFile } from "../content/types";
+import { downloadBlob } from "./download";
 
 export const ATTESTATION_BLOCK = "The report package stays off until the attestation is confirmed.";
 
@@ -20,10 +21,7 @@ export async function downloadReportPackage(file: AnswerFile): Promise<string> {
   }
   try {
     // Loaded on demand so the Word, PDF, and zip libraries stay out of the first paint.
-    const [{ downloadBlob }, zip] = await Promise.all([
-      import("../docx/build-docx"),
-      import("../report/zip"),
-    ]);
+    const zip = await import("../report/zip");
     const current = buildReport(file);
     const { blob, warnings } = await zip.reportPackageZip(current);
     downloadBlob(blob, zip.packageZipName(current.systemName));

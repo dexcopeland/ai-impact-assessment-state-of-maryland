@@ -20,9 +20,9 @@ import {
   type GlyphWarning,
 } from "./glyphs";
 
-type PdfContent = Record<string, unknown>;
+export type PdfContent = Record<string, unknown>;
 
-interface LoadedFaces {
+export interface LoadedFaces {
   primary: GlyphFont;
   fallback: GlyphFont;
 }
@@ -30,7 +30,7 @@ interface LoadedFaces {
 let fontsReady: Promise<LoadedFaces> | null = null;
 let logoDataUrl = "";
 
-function bytesToBase64(bytes: Uint8Array): string {
+export function bytesToBase64(bytes: Uint8Array): string {
   let binary = "";
   const chunk = 0x8000;
   for (let index = 0; index < bytes.length; index += chunk) {
@@ -51,7 +51,7 @@ async function fontBytes(filename: Parameters<typeof loadReportAsset>[0]): Promi
   return loadReportAsset(filename);
 }
 
-function ensureFonts(): Promise<LoadedFaces> {
+export function ensureFonts(): Promise<LoadedFaces> {
   fontsReady ??= (async () => {
     const loaded = await Promise.all(
       FONT_FILES.map(async (filename) => [filename, await fontBytes(filename)] as const),
@@ -88,7 +88,7 @@ function ensureFonts(): Promise<LoadedFaces> {
   return fontsReady;
 }
 
-function paint(
+export function paint(
   text: string,
   faces: LoadedFaces,
   missing: Set<string>,
@@ -234,7 +234,7 @@ function signBox(block: Block, faces: LoadedFaces, missing: Set<string>): PdfCon
   return [{ ...part, margin: [0, 2, 0, 1] }];
 }
 
-function pdfColumnWidths(columns: string[]): string[] {
+export function pdfColumnWidths(columns: string[]): string[] {
   if (columns.length <= 1) return ["*"];
   if (columns.length === 2) return ["32%", "*"];
   if (columns[0] === "Priority") return ["13%", "29%", "36%", "*"];
@@ -242,49 +242,59 @@ function pdfColumnWidths(columns: string[]): string[] {
   return columns.map((_, index) => (index === columns.length - 1 ? "*" : share));
 }
 
-function dataTable(block: Block, faces: LoadedFaces, missing: Set<string>): PdfContent {
-  const columns = block.columns ?? [];
-  const header = (label: string): PdfContent => ({
-    text: paint(label, faces, missing),
+type PdfText = PdfContent["text"];
+
+export function tableHeaderCell(text: PdfText): PdfContent {
+  return {
+    text,
     bold: true,
     color: "#FFFFFF",
     fillColor: `#${REPORT_STYLE.navy}`,
     margin: [4, 4, 4, 4],
-  });
-  const cell = (label: string, rowHeader: boolean, odd: boolean, anchor?: string): PdfContent => ({
-    text: paint(label, faces, missing),
+  };
+}
+
+export function tableBodyCell(text: PdfText, rowHeader: boolean, odd: boolean): PdfContent {
+  return {
+    text,
     bold: rowHeader,
     color: rowHeader ? `#${REPORT_STYLE.navy}` : `#${REPORT_STYLE.body}`,
     fillColor: odd ? `#${REPORT_STYLE.shade}` : undefined,
     margin: [4, 4, 4, 4],
-    ...(anchor ? { id: anchor } : {}),
-  });
-  const table: PdfContent = {
-    table: {
-      headerRows: 1,
-      widths: pdfColumnWidths(columns),
-      body: [
-        columns.map((label) => header(label)),
-        ...(block.rows ?? []).map((row, index) =>
-          row.cells.map((item, cellIndex) =>
-            cell(
-              item.text,
-              item.scope === "row",
-              index % 2 === 1,
-              cellIndex === 0 ? row.anchor : undefined,
-            ),
-          ),
-        ),
-      ],
-    },
-    layout: {
-      hLineColor: () => `#${REPORT_STYLE.hairline}`,
-      vLineColor: () => `#${REPORT_STYLE.hairline}`,
-      hLineWidth: () => 0.5,
-      vLineWidth: () => 0.5,
-    },
+  };
+}
+
+export const TABLE_LAYOUT = {
+  hLineColor: () => `#${REPORT_STYLE.hairline}`,
+  vLineColor: () => `#${REPORT_STYLE.hairline}`,
+  hLineWidth: () => 0.5,
+  vLineWidth: () => 0.5,
+};
+
+export function tableNode(widths: string[], header: PdfContent[], rows: PdfContent[][]) {
+  return {
+    table: { headerRows: 1, widths, body: [header, ...rows] },
+    layout: TABLE_LAYOUT,
     margin: [0, 0, 0, 8],
   };
+}
+
+function dataTable(block: Block, faces: LoadedFaces, missing: Set<string>): PdfContent {
+  const columns = block.columns ?? [];
+  const table = tableNode(
+    pdfColumnWidths(columns),
+    columns.map((label) => tableHeaderCell(paint(label, faces, missing))),
+    (block.rows ?? []).map((row, index) =>
+      row.cells.map((item, cellIndex) => {
+        const cell = tableBodyCell(
+          paint(item.text, faces, missing),
+          item.scope === "row",
+          index % 2 === 1,
+        );
+        return cellIndex === 0 ? withId(cell, row.anchor) : cell;
+      }),
+    ),
+  );
   if (!block.text) return table;
   return {
     stack: [
@@ -342,7 +352,7 @@ function alertBox(block: Block, faces: LoadedFaces, missing: Set<string>): PdfCo
   };
 }
 
-function contentsNode(title: string): PdfContent {
+export function contentsNode(title: string): PdfContent {
   return {
     toc: {
       title: {
@@ -366,40 +376,28 @@ function contentsNode(title: string): PdfContent {
   };
 }
 
-function markHeading(
-  node: PdfContent,
-  block: Block,
-  parentId: string | undefined,
-  inContents: boolean,
-): PdfContent {
-  return {
-    ...node,
-    ...(inContents
-      ? { tocItem: true, tocMargin: block.type === "h3" ? [14, 1, 0, 1] : [0, 3, 0, 1] }
-      : {}),
-    outline: true,
-    outlineText: block.text,
-    ...(parentId ? { outlineParentId: parentId } : {}),
-  };
-}
+export type HeadingLevel = "h1" | "h2" | "h3";
 
-function blockContent(
-  block: Block,
+/** Title, section, and subsection headings, as every package PDF draws them. */
+export function headingContent(
+  level: HeadingLevel,
+  text: string,
+  anchor: string | undefined,
   faces: LoadedFaces,
   missing: Set<string>,
-): PdfContent | PdfContent[] {
-  if (block.type === "break") return { text: "", pageBreak: "before" };
-  if (block.type === "table") return dataTable(block, faces, missing);
-  if (block.type === "h1") {
+): PdfContent[] {
+  if (level === "h1") {
     return [
-      {
-        text: paint(block.text, faces, missing),
-        id: block.anchor,
-        fontSize: REPORT_STYLE.titlePt,
-        bold: true,
-        color: `#${REPORT_STYLE.navy}`,
-        margin: [0, 0, 0, 4],
-      },
+      withId(
+        {
+          text: paint(text, faces, missing),
+          fontSize: REPORT_STYLE.titlePt,
+          bold: true,
+          color: `#${REPORT_STYLE.navy}`,
+          margin: [0, 0, 0, 4],
+        },
+        anchor,
+      ),
       {
         canvas: [
           {
@@ -416,29 +414,56 @@ function blockContent(
       },
     ];
   }
-  if (block.type === "h2") {
-    return withId(
+  const section = level === "h2";
+  return [
+    withId(
       {
-        text: paint(block.text, faces, missing),
-        fontSize: REPORT_STYLE.headingPt,
+        text: paint(text, faces, missing),
+        fontSize: section ? REPORT_STYLE.headingPt : REPORT_STYLE.subheadPt,
         bold: true,
-        color: `#${REPORT_STYLE.primary}`,
-        margin: [0, 14, 0, 6],
+        color: `#${section ? REPORT_STYLE.primary : REPORT_STYLE.navy}`,
+        margin: section ? [0, 14, 0, 6] : [0, 10, 0, 4],
       },
-      block.anchor,
-    );
-  }
-  if (block.type === "h3") {
-    return withId(
-      {
-        text: paint(block.text, faces, missing),
-        fontSize: REPORT_STYLE.subheadPt,
-        bold: true,
-        color: `#${REPORT_STYLE.navy}`,
-        margin: [0, 10, 0, 4],
-      },
-      block.anchor,
-    );
+      anchor,
+    ),
+  ];
+}
+
+/** A heading with its bookmark, and its contents entry when the document has one. */
+export function outlinedHeading(
+  level: HeadingLevel,
+  text: string,
+  anchor: string | undefined,
+  parentId: string | undefined,
+  inContents: boolean,
+  faces: LoadedFaces,
+  missing: Set<string>,
+): PdfContent[] {
+  const [first, ...rest] = headingContent(level, text, anchor, faces, missing);
+  const listed = inContents && level !== "h1";
+  return [
+    {
+      ...first,
+      ...(listed
+        ? { tocItem: true, tocMargin: level === "h3" ? [14, 1, 0, 1] : [0, 3, 0, 1] }
+        : {}),
+      outline: true,
+      outlineText: text,
+      ...(parentId ? { outlineParentId: parentId } : {}),
+    },
+    ...rest,
+  ];
+}
+
+function blockContent(
+  block: Block,
+  faces: LoadedFaces,
+  missing: Set<string>,
+): PdfContent | PdfContent[] {
+  if (block.type === "break") return { text: "", pageBreak: "before" };
+  if (block.type === "table") return dataTable(block, faces, missing);
+  if (block.type === "h1" || block.type === "h2" || block.type === "h3") {
+    return headingContent(block.type, block.text, block.anchor, faces, missing);
   }
   if (block.type === "label") {
     return withId(
@@ -547,18 +572,11 @@ function blocksToPdf(blocks: Block[], faces: LoadedFaces, missing: Set<string>):
     if (block.type === "h1" || block.type === "h2" || block.type === "h3") {
       const parent =
         block.type === "h1" ? undefined : block.type === "h2" ? titleId : (sectionId ?? titleId);
-      const piece = blockContent(block, faces, missing);
-      const marked = Array.isArray(piece)
-        ? piece.map((node, nodeIndex) =>
-            nodeIndex === 0
-              ? markHeading(node, block, parent, hasToc && block.type !== "h1")
-              : node,
-          )
-        : markHeading(piece, block, parent, hasToc && block.type !== "h1");
+      content.push(
+        ...outlinedHeading(block.type, block.text, block.anchor, parent, hasToc, faces, missing),
+      );
       if (block.type === "h1") titleId = block.anchor;
       if (block.type === "h2") sectionId = block.anchor;
-      if (Array.isArray(marked)) content.push(...marked);
-      else content.push(marked);
       continue;
     }
     if (block.type !== "bullet") {
@@ -572,22 +590,32 @@ function blocksToPdf(blocks: Block[], faces: LoadedFaces, missing: Set<string>):
       index += 1;
       stack.push({ text: paint(blocks[index].text, faces, missing), margin: [14, 1, 0, 0] });
     }
-    content.push({
-      columns: [
-        { width: 12, text: "•", font: REPORT_STYLE.pdfFamily, fontSize: REPORT_STYLE.bodyPt },
-        { width: "*", stack },
-      ],
-      columnGap: 4,
-      margin: [2, 3, 0, 2],
-    });
+    content.push(bulletItem(stack));
   }
   return content;
 }
 
-export function reportDefinition(
-  doc: ReportView,
+export function bulletItem(stack: PdfContent[]): PdfContent {
+  return {
+    columns: [
+      { width: 12, text: "•", font: REPORT_STYLE.pdfFamily, fontSize: REPORT_STYLE.bodyPt },
+      { width: "*", stack },
+    ],
+    columnGap: 4,
+    margin: [2, 3, 0, 2],
+  };
+}
+
+/** The running header and footer fields every package PDF prints. */
+export type PageFrame = Pick<ReportView, "systemName" | "documentTitle" | "reportDate">;
+
+/** Letter page, letterhead, running header, and footer around a document body. */
+export function pageDefinition(
+  doc: PageFrame,
+  body: PdfContent[],
   faces: LoadedFaces,
   missing: Set<string>,
+  images: Record<string, string> = {},
 ): Record<string, unknown> {
   return {
     pageSize: "LETTER",
@@ -646,12 +674,28 @@ export function reportDefinition(
       color: `#${REPORT_STYLE.muted}`,
       margin: [REPORT_STYLE.marginPt, 8, REPORT_STYLE.marginPt, 0],
     }),
-    images: { doitHeader: logoDataUrl },
-    content: [
-      { image: "doitHeader", width: CONTENT_WIDTH_PT, margin: [0, -16, 0, 10] },
-      ...blocksToPdf(doc.blocks, faces, missing),
-    ],
+    images: { ...images, doitHeader: logoDataUrl },
+    content: [{ image: "doitHeader", width: CONTENT_WIDTH_PT, margin: [0, -16, 0, 10] }, ...body],
   };
+}
+
+export function reportDefinition(
+  doc: ReportView,
+  faces: LoadedFaces,
+  missing: Set<string>,
+): Record<string, unknown> {
+  return pageDefinition(doc, blocksToPdf(doc.blocks, faces, missing), faces, missing);
+}
+
+/** Lay out a definition and return the file bytes, with blank sign-off widgets added. */
+export async function renderPdf(
+  definition: Record<string, unknown>,
+  fields: SignField[] = [],
+): Promise<Uint8Array> {
+  const pdf = pdfMake.createPdf(definition, { bufferPages: true });
+  const kit = (await pdf.getStream()) as Parameters<typeof addAcroFormFields>[0];
+  addAcroFormFields(kit, fields);
+  return collectPdf(kit);
 }
 
 export interface PdfResult {
@@ -662,10 +706,7 @@ export interface PdfResult {
 export async function reportToPdfBytes(doc: ReportView): Promise<PdfResult> {
   const faces = await ensureFonts();
   const missing = new Set<string>();
-  const pdf = pdfMake.createPdf(reportDefinition(doc, faces, missing), { bufferPages: true });
-  const kit = (await pdf.getStream()) as Parameters<typeof addAcroFormFields>[0];
   const fields = doc.blocks.flatMap((block) => block.fields ?? []).filter(keepsWidget);
-  addAcroFormFields(kit, fields);
-  const bytes = await collectPdf(kit);
+  const bytes = await renderPdf(reportDefinition(doc, faces, missing), fields);
   return { bytes, warnings: glyphWarnings(doc.blocks, [...missing]) };
 }
