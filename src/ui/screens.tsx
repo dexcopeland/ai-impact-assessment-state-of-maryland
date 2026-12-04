@@ -27,7 +27,7 @@ import type { Answers } from "../engine/answers";
 import { exampleIndex } from "../examples/load";
 import { FieldControl } from "./fields";
 import { touchTarget } from "./form-model";
-import { clusterUsesColumns, questionClusters } from "./shell";
+import { clusterUsesColumns, displayedQuestionNumbers, questionClusters } from "./shell";
 
 const exampleItems = [
   { value: null, label: "Choose an example" },
@@ -165,20 +165,21 @@ export function LoadFileCard({
 }
 
 function QuestionCard({
+  number,
   fields,
   answers,
   onAnswer,
 }: {
+  number: number;
   fields: FormField[];
   answers: Answers;
   onAnswer: (key: string, value: AnswerValue) => void;
 }) {
-  const question = fields[0]?.legacyQ;
   const columns = clusterUsesColumns(fields);
   return (
-    <Card data-question={question}>
+    <Card data-question={number}>
       <CardHeader className="border-b">
-        <CardTitle>Question {question}</CardTitle>
+        <CardTitle>Question {number}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className={columns ? "grid grid-cols-1 gap-4 md:grid-cols-2" : "flex flex-col gap-4"}>
@@ -213,6 +214,9 @@ export function FormScreen({
   if (!section) return null;
   const last = sectionIndex === sections.length - 1;
   const clusters = questionClusters(visibleFields(section, file.answers));
+  const numbers = displayedQuestionNumbers(
+    sections.map((item) => ({ fields: visibleFields(item, file.answers) })),
+  );
   const path = deriveAssessmentPath(file.answers);
   return (
     <div className="flex flex-col gap-4">
@@ -248,6 +252,7 @@ export function FormScreen({
           {clusters.map((cluster) => (
             <QuestionCard
               key={cluster[0]?.id ?? "question"}
+              number={numbers.get(cluster[0]!.id)!}
               fields={cluster}
               answers={file.answers}
               onAnswer={onAnswer}

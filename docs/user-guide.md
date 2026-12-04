@@ -184,7 +184,7 @@ The path is **Prohibited** when you select a use on the prohibited list. See [Pr
 
 ## Prohibited uses
 
-Question 7 lists the five Prohibited Uses from the Responsible AI Policy, Version 1.0, issued 23 May 2025, plus **None of these** and **Unknown**. The form shows the policy's sentences. The five uses are:
+The prohibited-use question lists the five Prohibited Uses from the Responsible AI Policy, Version 1.0, issued 23 May 2025, plus **None of these** and **Unknown**. The form shows the policy's sentences. The five uses are:
 
 1. Real-time and covert biometric identification of a person, including facial recognition and iris scanning, without that person's knowledge or meaningful consent.
 2. Emotion analysis that classifies facial expressions, body movements, or language into emotions or sentiments.
@@ -198,7 +198,7 @@ The policy page is [Maryland's Responsible AI Policy](https://doit.maryland.gov/
 
 ## Vendor certifications
 
-Certification questions appear only when question 5 says the system is a vendor product, including a vendor product the agency changed. A system built by the State, with or without an outside model, does not show them and gets no credit.
+Certification questions appear only when the answer for who built the system is a vendor product, including a vendor product the agency changed. A system built by the State, with or without an outside model, does not show them and gets no credit.
 
 The form asks you to name the certifications, write that this product is within their scope, and check that the results are available and will be provided to DoIT on request. It does not ask you to upload or paste the certificate or the report.
 

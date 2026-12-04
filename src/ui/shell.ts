@@ -13,6 +13,26 @@ export function questionClusters<T extends { legacyQ: number }>(fields: T[]): T[
   return clusters;
 }
 
+/**
+ * Card numbers for the questions a person can see, starting at 1 and continuing
+ * through later sections. `legacyQ` stays the stored question number.
+ */
+export function displayedQuestionNumbers<T extends { id: string; legacyQ: number }>(
+  sections: { fields: T[] }[],
+): Map<string, number> {
+  const numbers = new Map<string, number>();
+  let number = 0;
+  for (const section of sections) {
+    for (const cluster of questionClusters(section.fields)) {
+      const id = cluster[0]?.id;
+      if (!id) continue;
+      number += 1;
+      numbers.set(id, number);
+    }
+  }
+  return numbers;
+}
+
 export function clusterUsesColumns(fields: { type: string }[]): boolean {
   return fields.length > 1 && fields.every((field) => COLUMN_TYPES.has(field.type));
 }

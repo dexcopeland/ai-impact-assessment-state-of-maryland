@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { SECTIONS, visibleFields } from "../src/content/form";
+import { SECTIONS, activeSections, visibleFields } from "../src/content/form";
 import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION, type AnswerFile } from "../src/content/types";
 import {
   clusterUsesColumns,
+  displayedQuestionNumbers,
   initialMaxReached,
   persistAdvance,
   reachedAfterOpen,
@@ -54,7 +55,43 @@ describe("question cards", () => {
     }
   });
 
-  it("puts the High-path effect line inside Question 8, then Question 9, then Question 10", () => {
+  it("numbers visible cards from 1 in the order shown, and keeps the stored question numbers", () => {
+    const intake = SECTIONS.find((section) => section.id === "intake");
+    expect(intake?.fields.map((field) => [field.id, field.legacyQ])).toEqual([
+      ["q1_intake", 1],
+      ["q5_builder", 5],
+      ["q6_method", 6],
+      ["q13_level", 13],
+    ]);
+
+    function numbersFor(builder: string) {
+      const answers = { q5_builder: builder };
+      return displayedQuestionNumbers(
+        activeSections(answers).map((section) => ({
+          fields: visibleFields(section, answers),
+        })),
+      );
+    }
+
+    const open = numbersFor("");
+    const intakeCards = questionClusters(visibleFields(intake!, {})).map(
+      (cluster) => cluster[0]?.id ?? "",
+    );
+    expect(intakeCards.map((id) => open.get(id))).toEqual([1, 2, 3, 4]);
+    const about = SECTIONS.find((section) => section.id === "about");
+    const aboutFirst = visibleFields(about!, {})[0]?.id ?? "";
+    expect(open.get(aboutFirst)).toBe(5);
+    expect([...open.values()]).toEqual([...open.values()].map((_, index) => index + 1));
+
+    const vendor = numbersFor("vendor_product");
+    const state = numbersFor("state_built");
+    expect(vendor.get("q17_status")).toBeGreaterThan(state.get("q17_status") ?? 0);
+    expect(state.has("q16_assurances")).toBe(false);
+    expect(vendor.get("q1_intake")).toBe(1);
+    expect(state.get("q1_intake")).toBe(1);
+  });
+
+  it("keeps the system fields grouped by their stored question numbers", () => {
     const section = SECTIONS.find((item) => item.id === "system");
     expect(section).toBeDefined();
     const clusters = questionClusters(visibleFields(section!, { q8_areas: ["safety"] }));

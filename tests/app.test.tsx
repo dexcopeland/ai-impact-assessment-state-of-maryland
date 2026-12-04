@@ -171,7 +171,12 @@ describe("AssessmentApp", () => {
 
     await user.click(screen.getByRole("button", { name: "Start a new assessment" }));
     const cardHeadings = screen.getAllByRole("heading", { level: 3, name: /Question \d+/ });
-    expect(cardHeadings.length).toBeGreaterThan(0);
+    expect(cardHeadings.map((heading) => heading.textContent)).toEqual([
+      "Question 1",
+      "Question 2",
+      "Question 3",
+      "Question 4",
+    ]);
   });
 
   it("warns once with Still blank, then continues to the next section on the second Continue", async () => {
