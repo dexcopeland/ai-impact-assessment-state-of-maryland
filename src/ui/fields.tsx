@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { cn } from "cn";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -23,6 +24,7 @@ function raw(answers: Answers, key: string): string {
 import { Ritm } from "../engine/ritm";
 import { displayedSamePlace } from "../engine/visibility";
 import { DatePicker } from "./DatePicker";
+import { FieldGrid } from "./shell";
 import { GrowingTextarea } from "./GrowingTextarea";
 import { HelpTip } from "./HelpTip";
 import {
@@ -37,10 +39,13 @@ export function FieldControl({
   field,
   answers,
   onAnswer,
+  column,
 }: {
   field: FormField;
   answers: Answers;
   onAnswer: (key: string, value: AnswerValue) => void;
+  /** Set on a two-column row so this field occupies that column. */
+  column?: number;
 }) {
   if (field.type === "info") {
     return <p className="text-sm text-muted-foreground">{`${field.label}. ${field.help ?? ""}`}</p>;
@@ -59,7 +64,7 @@ export function FieldControl({
     field.type === "date" ||
     field.type === "paragraph"
   ) {
-    return <TextField field={field} answers={answers} onAnswer={onAnswer} />;
+    return <TextField field={field} answers={answers} onAnswer={onAnswer} column={column} />;
   }
   const unexpected: never = field.type;
   return unexpected;
@@ -99,10 +104,12 @@ function TextField({
   field,
   answers,
   onAnswer,
+  column,
 }: {
   field: FormField;
   answers: Answers;
   onAnswer: (key: string, value: AnswerValue) => void;
+  column?: number;
 }) {
   const helpId = `${field.id}-help`;
   const value = raw(answers, field.id);
@@ -116,56 +123,72 @@ function TextField({
     if (field.role) setWarning(roleWarning(next));
     else if (field.id === "q1_intake") setWarning(Ritm.problem(next));
   };
+  const align = column !== undefined;
+  const slot = align ? FieldGrid.cell(column, 1) : undefined;
+  const helpSlot = align ? FieldGrid.cell(column, 2) : undefined;
+  const controlSlot = align ? FieldGrid.cell(column, 3) : undefined;
   return (
-    <Field>
-      <div className="flex items-center gap-1">
+    <Field className={align ? "md:contents" : undefined}>
+      <div className={cn("flex gap-1", align ? "items-start" : "items-center", slot)}>
         <FieldLabel htmlFor={field.id} className="text-base font-semibold">
           {label}
         </FieldLabel>
         {field.help ? <HelpTip label={field.label} text={field.help} /> : null}
       </div>
-      {field.help ? <FieldDescription id={helpId}>{field.help}</FieldDescription> : null}
-      {field.type === "paragraph" ? (
-        <GrowingTextarea
-          id={field.id}
-          name={field.id}
-          value={value}
-          aria-describedby={describedBy}
-          aria-invalid={warning ? true : undefined}
-          className="min-h-32"
-          onChange={(event) => onAnswer(field.id, event.target.value)}
-          onBlur={(event) => noteFormat(event.target.value)}
+      {field.help ? (
+        <FieldDescription id={helpId} data-field-slot="help" className={cn(helpSlot, "md:mt-0!")}>
+          {field.help}
+        </FieldDescription>
+      ) : align ? (
+        <div
+          aria-hidden="true"
+          data-field-slot="help"
+          className={cn("hidden md:block", helpSlot)}
         />
       ) : null}
-      {field.type === "date" ? (
-        <DatePicker
-          id={field.id}
-          value={value}
-          describedBy={field.help ? helpId : undefined}
-          onChange={(next) => onAnswer(field.id, next)}
-        />
-      ) : null}
-      {field.type === "short" || field.type === "email" ? (
-        <Input
-          id={field.id}
-          name={field.id}
-          type={field.type === "email" ? "email" : "text"}
-          value={value}
-          autoComplete={field.autocomplete}
-          spellCheck={field.spellcheck === false ? false : undefined}
-          autoCapitalize={field.spellcheck === false ? "off" : undefined}
-          autoCorrect={field.spellcheck === false ? "off" : undefined}
-          aria-describedby={describedBy}
-          aria-invalid={warning ? true : undefined}
-          onChange={(event) => onAnswer(field.id, event.target.value)}
-          onBlur={(event) => noteFormat(event.target.value)}
-        />
-      ) : null}
-      {warning ? (
-        <Alert>
-          <AlertDescription id={`${field.id}-warning`}>{warning}</AlertDescription>
-        </Alert>
-      ) : null}
+      <div className={cn("flex flex-col gap-2", controlSlot)}>
+        {field.type === "paragraph" ? (
+          <GrowingTextarea
+            id={field.id}
+            name={field.id}
+            value={value}
+            aria-describedby={describedBy}
+            aria-invalid={warning ? true : undefined}
+            className="min-h-32"
+            onChange={(event) => onAnswer(field.id, event.target.value)}
+            onBlur={(event) => noteFormat(event.target.value)}
+          />
+        ) : null}
+        {field.type === "date" ? (
+          <DatePicker
+            id={field.id}
+            value={value}
+            describedBy={field.help ? helpId : undefined}
+            onChange={(next) => onAnswer(field.id, next)}
+          />
+        ) : null}
+        {field.type === "short" || field.type === "email" ? (
+          <Input
+            id={field.id}
+            name={field.id}
+            type={field.type === "email" ? "email" : "text"}
+            value={value}
+            autoComplete={field.autocomplete}
+            spellCheck={field.spellcheck === false ? false : undefined}
+            autoCapitalize={field.spellcheck === false ? "off" : undefined}
+            autoCorrect={field.spellcheck === false ? "off" : undefined}
+            aria-describedby={describedBy}
+            aria-invalid={warning ? true : undefined}
+            onChange={(event) => onAnswer(field.id, event.target.value)}
+            onBlur={(event) => noteFormat(event.target.value)}
+          />
+        ) : null}
+        {warning ? (
+          <Alert>
+            <AlertDescription id={`${field.id}-warning`}>{warning}</AlertDescription>
+          </Alert>
+        ) : null}
+      </div>
     </Field>
   );
 }

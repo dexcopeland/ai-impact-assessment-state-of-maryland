@@ -3,6 +3,7 @@ import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION, type AnswerFile } from "..
 import type { Answers } from "../engine/answers";
 import { many, text } from "../engine/answers";
 import { dropLegacyScopeAnswer } from "../engine/credits";
+import { RecheckAcknowledgement } from "../engine/recheck";
 import { stampAssessment } from "../engine/draft-state";
 import { normalizeSignoff } from "../engine/signoff";
 
@@ -88,6 +89,7 @@ export function normalizeFile(value: unknown): AnswerFile {
   const answers = sanitizeCatalogAnswers(
     record.answers && typeof record.answers === "object" ? { ...(record.answers as Answers) } : {},
   );
+  RecheckAcknowledgement.migrate(answers);
   dropLegacyScopeAnswer(answers);
   const signoff = normalizeSignoff(record.signoff);
   return stampAssessment({

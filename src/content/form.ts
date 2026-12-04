@@ -20,6 +20,7 @@ import { CONTRACT_TERMS, GROUPS, THREATS } from "./statements";
 import type { Answers } from "../engine/answers";
 import { text } from "../engine/answers";
 import { assuranceSelected, certCreditActive, shortenedFieldIds } from "../engine/credits";
+import { RecheckAcknowledgement } from "../engine/recheck";
 import { Ritm } from "../engine/ritm";
 import {
   selectedGroups,
@@ -767,12 +768,17 @@ export const SECTIONS: FormSection[] = [
         required: true,
       },
       {
-        id: "st24a",
+        id: RecheckAcknowledgement.fieldId,
         legacyQ: 24,
-        type: "statement",
-        statementId: "24a",
+        type: "check",
         label: "Re-check triggers",
         required: true,
+        options: [
+          {
+            id: RecheckAcknowledgement.optionId,
+            label: RecheckAcknowledgement.wording,
+          },
+        ],
         help: "Recommended practice (RP8).",
       },
       {

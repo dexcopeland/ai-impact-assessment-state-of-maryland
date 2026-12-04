@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "form_version": "v2-structured-1.0.0",
-  "rules_version": "1.4.0",
+  "rules_version": "1.5.0",
   "saved_at": "2026-11-02T00:00:00.000Z",
   "example": true,
   "example_label": "Example data. Fictional agency and AI system. Not a real assessment.",
@@ -135,7 +135,9 @@
     "st23a__evidence": "Injury agreement IH-11 record for 23a, tested 12 March 2026, owner: safety supervisor. The record supports the selected statement.",
     "st23b": "ad_hoc",
     "st23c": "told",
-    "st24a": "all_four",
+    "st24a": [
+      "ack"
+    ],
     "st24b": "full"
   },
   "assessment_path": "high",

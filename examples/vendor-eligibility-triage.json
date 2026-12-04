@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "form_version": "v2-structured-1.0.0",
-  "rules_version": "1.4.0",
+  "rules_version": "1.5.0",
   "saved_at": "2026-11-02T00:00:00.000Z",
   "example": true,
   "example_label": "Example data. Fictional agency and AI system. Not a real assessment.",
@@ -146,7 +146,9 @@
     "st23b": "set",
     "st23b__evidence": "Eligibility agreement EQ-22 record for 23b, tested 12 March 2026, owner: eligibility supervisor. The record supports the selected statement.",
     "st23c": "told",
-    "st24a": "all_four",
+    "st24a": [
+      "ack"
+    ],
     "st24b": "full"
   },
   "assessment_path": "high",

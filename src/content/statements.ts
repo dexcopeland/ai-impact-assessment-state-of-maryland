@@ -1,3 +1,4 @@
+import { RecheckAcknowledgement } from "../engine/recheck";
 import type { ChoiceDef, ItemStatus, StatementDef } from "./types";
 
 type Flag = "gate" | "date" | "ev" | "evopt";
@@ -853,37 +854,20 @@ export const STATEMENTS: StatementDef[] = [
       ),
     ],
   }),
-  define({
+  {
     id: "24a",
     legacyQ: 24,
     title: "Re-check triggers",
     feeds: ["RP8"],
     timing: "TW",
     track: "RP",
+    proposed: true,
     unknownStatus: notYet,
     unknownMitigation: "M-CHANGE",
-    rows: [
-      choice("none", "Nothing triggers a re-check.", notYet, "M-CHANGE"),
-      choice(
-        "yearly_only",
-        "It is re-checked only at the yearly reassessment.",
-        partly,
-        "M-CHANGE",
-      ),
-      choice(
-        "some",
-        "Some changes trigger a re-check, but not all of: new model version, new data, new tools or permissions, new use.",
-        partly,
-        "M-CHANGE",
-      ),
-      choice(
-        "all_four",
-        "All four changes trigger a re-check, and this is written into procedure.",
-        inPlace,
-        null,
-      ),
+    choices: [
+      choice(RecheckAcknowledgement.optionId, RecheckAcknowledgement.wording, inPlace, null),
     ],
-  }),
+  },
   define({
     id: "24b",
     legacyQ: 24,

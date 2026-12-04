@@ -6,7 +6,7 @@ Versions in `src/content/types.ts`:
 
 - Schema version `1.0.0` (answers files)
 - Form version `v2-structured-1.0.0`
-- Rules version `1.4.0`
+- Rules version `1.5.0`
 
 The engine reads the TypeScript modules in `src/content/`. Those modules are the versioned questions, statement sets, mitigations and fixed report paragraphs. Change them in git. The report footer records the rules version and a content fingerprint of the answers.
 
@@ -71,6 +71,10 @@ A start date saved on an older file while Q17 is Planning or Procuring still set
 Q15 starts as a yes/no question: "Is the data processed in the same place it runs (the Q6 hosting answer)?" The control defaults to Yes. Yes uses the Q6 value. No shows the hosting radio, and the engine uses that answer.
 
 An older file that has `q15_where` and no `q15_same_place` still loads. The saved place is kept and used until the person answers the new question. If that place differs from Q6, the yes/no is left unanswered and the saved place stays on screen, so choosing Yes is a real change.
+
+### Q24 re-check acknowledgement
+
+The re-check question is one required checkbox, not a scale. Checked means that practice is in place and does not add the change mitigation. Unchecked is Not yet and adds it. A saved radio answer from an older draft (`none`, `yearly_only`, `some`, `all_four`, or `unknown`) is dropped on load. It is not treated as checked. The retirement-plan question is unchanged. MD-AIRF IDs for this practice stay AIRF-INC-04, AIRF-GOV-07, and AIRF-MDL-07.
 
 ### Q22 threat fit (proposed)
 

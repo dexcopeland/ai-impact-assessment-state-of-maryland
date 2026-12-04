@@ -100,7 +100,7 @@ The rail lists these sections. It numbers only the sections that apply to your a
 
 Vendor terms stay on the list until you say the State built the system with no vendor and no outside model. Vendor certifications stay off the list unless the system is a vendor product. A certification with an in-scope statement and the DoIT attestation can hide questions its controls cover. See [Vendor certifications](#vendor-certifications). The data level hides encryption at Level 1, and it shows the privacy review at Level 3, Level 4, or Unknown.
 
-Each question sits on its own card. Short fields in the same question can sit side by side on a wide screen.
+Each question sits on its own card. Short fields in the same question can sit side by side on a wide screen. Labels, helper text, and inputs line up across the two columns, including when only one field has helper text. On a narrow screen those fields stack in one column.
 
 ![The assessment form, with the section list in the left rail. Save draft and the zip download are at the bottom of the rail.](images/section-and-rail.png)
 
@@ -109,6 +109,8 @@ The first section is High-risk intake. It asks for the ServiceNow request number
 The screenshot uses the fictional example "Benefits Eligibility Triage." Your assessment will show your own answers.
 
 Many safeguard questions are a set of statements. The lines run from a weaker practice to a stronger one, and the last line is "We don't know / not determined yet." Some lines ask for a target date. The strongest line can ask for one short line of evidence.
+
+The re-check question is one required checkbox. You acknowledge that you must complete a reassessment when the model version, data, tools or permissions, or use changes. If none of those changes happen, you must still complete one at least once a year, within 12 months of the last assessment. That section stays incomplete until you check it.
 
 Choose **Save and continue** to move ahead. The browser saves when you continue. If a required answer is still blank, the page lists it. You can continue. A blank answer counts as a gap. On the last section, the button says **Review and create draft**.
 

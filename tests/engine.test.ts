@@ -18,6 +18,7 @@ import {
   threatApplies,
 } from "../src/engine/visibility";
 import { QUESTIONS, appendixAnswer, buildReport } from "../src/engine/report";
+import { RecheckAcknowledgement } from "../src/engine/recheck";
 import { missing } from "../src/ui/app";
 import { normalizeFile } from "../src/ui/storage";
 import { buildScenario } from "../src/scenarios/build";
@@ -67,7 +68,6 @@ const base = {
   st23a: "unknown",
   st23b: "unknown",
   st23c: "unknown",
-  st24a: "unknown",
   st24b: "unknown",
 };
 
@@ -105,10 +105,69 @@ describe("evaluation engine", () => {
     expect(index.proposed_rules.map((item) => item.id)).not.toContain("biometric-combo");
   });
 
+  it("scores the re-check acknowledgement and ignores a saved radio answer", () => {
+    const open = evaluate(file({ ...base, st24b: "full" }));
+    const unanswered = open.items.find((row) => row.statementId === "24a");
+    expect(unanswered?.status).toBe("Not yet");
+    expect(unanswered?.mitigation).toBe("M-CHANGE");
+    expect(unanswered?.choiceValue).toBe("");
+    expect(open.rp.find((row) => row.id === "RP8")?.status).toBe("Not yet");
+    const change = open.mitigations.find((row) => row.id === "M-CHANGE");
+    expect(change?.covers).toContain("RP8");
+    expect(change?.sources).toEqual(["AIRF-INC-04", "AIRF-GOV-07", "AIRF-MDL-07"]);
+    expect(open.followups.some((row) => row.text.includes(RecheckAcknowledgement.followup))).toBe(
+      true,
+    );
+
+    const checkedAnswers = { ...base, st24a: [RecheckAcknowledgement.optionId], st24b: "full" };
+    const checked = evaluate(file(checkedAnswers));
+    const ack = checked.items.find((row) => row.statementId === "24a");
+    expect(ack?.status).toBe("In place");
+    expect(ack?.mitigation).toBeNull();
+    expect(ack?.choiceText).toBe(RecheckAcknowledgement.wording);
+    expect(checked.rp.find((row) => row.id === "RP8")?.status).toBe("In place");
+    expect(checked.mitigations.some((row) => row.id === "M-CHANGE")).toBe(false);
+    expect(appendixAnswer(checkedAnswers, 24)).toContain("Re-check triggers: Acknowledged.");
+
+    for (const legacy of ["none", "yearly_only", "some", "all_four", "unknown"]) {
+      const raw = evaluate(file({ ...base, st24a: legacy, st24b: "full" }));
+      expect(raw.items.find((row) => row.statementId === "24a")?.status, legacy).toBe("Not yet");
+      const loaded = normalizeFile({
+        schema_version: SCHEMA_VERSION,
+        answers: { st24a: legacy, st24b: "full" },
+      });
+      expect(loaded.answers.st24a, legacy).toBeUndefined();
+      expect(appendixAnswer(loaded.answers, 24)).toContain("Not acknowledged.");
+      expect(appendixAnswer(loaded.answers, 24)).not.toMatch(/yearly_only|all_four/);
+    }
+
+    const section = SECTIONS.find((item) => item.fields.some((field) => field.id === "st24a"));
+    expect(section).toBeTruthy();
+    expect(missing(section!, {})).toContain("Re-check triggers");
+    expect(missing(section!, { st24a: [RecheckAcknowledgement.optionId] })).not.toContain(
+      "Re-check triggers",
+    );
+
+    const report = buildReport(file({ ...base, st24b: "full" }));
+    const table = report.documents
+      .find((item) => item.key === "executive")
+      ?.blocks.find((block) => block.columns?.[0] === "Priority");
+    const row = table?.rows?.find((item) => item.cells[1]?.text.includes("RP8"));
+    expect(row?.cells[0]?.text).toEqual(expect.any(String));
+    expect(row?.cells[2]?.text).toContain("reopen the assessment");
+    expect(row?.cells[3]?.text).toContain("AIRF-INC-04");
+    expect(row?.cells[3]?.text).toContain("AIRF-GOV-07");
+    expect(row?.cells[3]?.text).toContain("AIRF-MDL-07");
+  });
+
   it("maps every statement set, including the unknown choice", () => {
     expect(STATEMENTS).toHaveLength(29);
     for (const item of STATEMENTS) {
       expect(item.proposed).toBe(true);
+      if (item.id === "24a") {
+        expect(item.choices.map((choice) => choice.value)).toEqual(["ack"]);
+        continue;
+      }
       expect(item.choices.some((choice) => choice.value === "unknown")).toBe(true);
     }
   });

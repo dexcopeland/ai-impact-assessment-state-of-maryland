@@ -7,6 +7,7 @@ import {
 } from "../content/types";
 import { STATEMENT_BY_ID } from "../content/statements";
 import { stampAssessment } from "../engine/draft-state";
+import { RecheckAcknowledgement } from "../engine/recheck";
 import { Ritm } from "../engine/ritm";
 import type { Answers } from "../engine/answers";
 import { instanceKeys } from "../engine/evaluate";
@@ -99,6 +100,19 @@ export function buildExample(spec: ExampleSpec): AnswerFile {
   };
 
   for (const instance of instanceKeys(answers)) {
+    if (instance.statementId === RecheckAcknowledgement.statementId) {
+      const preset = Object.prototype.hasOwnProperty.call(spec.answers, instance.key);
+      if (!preset && spec.profile === "strong") {
+        answers[instance.key] = [RecheckAcknowledgement.optionId];
+      }
+      if (
+        Array.isArray(answers[instance.key]) &&
+        (answers[instance.key] as string[]).length === 0
+      ) {
+        delete answers[instance.key];
+      }
+      continue;
+    }
     const def = STATEMENT_BY_ID[instance.statementId];
     if (!def) throw new Error(`Missing statement ${instance.statementId}.`);
     const override = spec.statements?.[instance.key];
