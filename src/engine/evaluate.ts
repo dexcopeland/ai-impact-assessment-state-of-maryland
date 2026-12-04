@@ -47,6 +47,7 @@ import {
   areaLabels,
   buildDetail,
   q10Lines,
+  q9Lines,
   q12OutsideLines,
   q13Lines,
   q20Lines,
@@ -921,6 +922,7 @@ export function evaluate(file: AnswerFile): Evaluation {
       keptIds: keptMitigationIds,
     }),
     narrateTo("C5", c5, [], {
+      lead: q9Lines(answers),
       qRefs: "Q9",
       keptIds: keptMitigationIds,
     }),

@@ -606,7 +606,11 @@ describe("evaluation engine", () => {
         q12_outside: "yes",
       }),
     );
-    expect(named.criteria.find((item) => item.id === "C5")?.status).toBe("Met");
+    const c5 = named.criteria.find((item) => item.id === "C5");
+    expect(c5?.status).toBe("Met");
+    expect(c5?.answerLines.map((line) => line.label)).toContain("People with disabilities");
+    expect(c5?.quote).toContain("affected only in general");
+    expect(c5?.quote).not.toContain("No answer provided");
     expect(named.mitigations.some((item) => item.id === "M-ACCESS" || item.id === "M-LANG")).toBe(
       false,
     );

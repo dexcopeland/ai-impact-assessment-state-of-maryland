@@ -12,7 +12,7 @@ import {
 } from "../src/engine/credits";
 import { evaluate } from "../src/engine/evaluate";
 import { deriveAssessmentPath } from "../src/engine/path";
-import { buildReport } from "../src/engine/report";
+import { appendixAnswer, buildReport } from "../src/engine/report";
 import { buildExample } from "../src/examples/build";
 import { EXAMPLES } from "../src/examples/catalog";
 import { missing } from "../src/ui/app";
@@ -248,8 +248,14 @@ describe("vendor certification credit", () => {
     const result = evaluate(file(stateBuilt));
     expect(result.certCredits.active).toBe(false);
     expect(result.certCredits.certs).toEqual([]);
+    expect(result.certCredits.attested).toBe(false);
+    expect(result.certCredits.scope_statement).toBe("");
     expect(result.items.find((item) => item.statementId === "15a")?.credited).toBeUndefined();
     expect(result.items.find((item) => item.statementId === "15a")?.status).toBe("Gap");
+    const record = appendixAnswer(stateBuilt, 16);
+    expect(record).toContain("Not applicable");
+    expect(record).not.toContain(CERT_RESULTS_SENTENCE);
+    expect(record).not.toContain("within the scope");
   });
 });
 

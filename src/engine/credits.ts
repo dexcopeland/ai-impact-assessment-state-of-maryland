@@ -183,14 +183,16 @@ export function certCreditSnapshot(answers: Answers): CertCreditSnapshot {
   const certs = selectedCertIds(answers);
   const active = certCreditActive(answers);
   const covered = active ? controlsFor(certs) : new Set<string>();
+  const asked = certs.length > 0;
+  const statement = asked ? scopeStatement(answers) : "";
   return {
     active,
     certs,
-    product_in_scope: scopeStatement(answers).length > 0,
-    attested: certAttested(answers),
+    product_in_scope: statement.length > 0,
+    attested: asked && certAttested(answers),
     shortened: active ? questionsForControls(covered) : [],
     softened_mitigations: active ? mitigationsForControls(covered) : [],
-    scope_statement: scopeStatement(answers),
+    scope_statement: statement,
   };
 }
 

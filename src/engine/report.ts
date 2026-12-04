@@ -44,6 +44,7 @@ import {
   statusConflict,
   threatApplies,
   vendorInvolved,
+  vendorProduct,
 } from "./visibility";
 
 export interface SignField {
@@ -607,15 +608,17 @@ export function appendixAnswer(answers: Answers, n: number): string {
   if (n === 16) {
     if (!vendorInvolved(answers))
       lines.push("Not applicable. Built by the State with no outside model or vendor.");
-    push(
-      "Assurances",
-      many(answers, "q16_assurances")
-        .map((id) => labelOf(ASSURANCES, id))
-        .join("; "),
-    );
-    const credit = certCreditSnapshot(answers);
-    if (credit.scope_statement) push("Certification scope", credit.scope_statement);
-    if (credit.attested) push("Certification results", CERT_RESULTS_SENTENCE);
+    if (vendorProduct(answers)) {
+      push(
+        "Assurances",
+        many(answers, "q16_assurances")
+          .map((id) => labelOf(ASSURANCES, id))
+          .join("; "),
+      );
+      const credit = certCreditSnapshot(answers);
+      if (credit.scope_statement) push("Certification scope", credit.scope_statement);
+      if (credit.attested) push("Certification results", CERT_RESULTS_SENTENCE);
+    }
     lines.push(...statementLines(answers, 16));
   }
   if (n === 17) push("Deployment status", labelOf(DEPLOYMENT, text(answers, "q17_status")));
