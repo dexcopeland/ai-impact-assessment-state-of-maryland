@@ -225,6 +225,7 @@ A certification does not skip these questions:
 - Limits on documents the system pulls into its answers
 - Accuracy testing for this workflow
 - Deployment approval
+- The re-check acknowledgement
 
 A certification alone does not satisfy the contract-term statements.
 

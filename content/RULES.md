@@ -74,7 +74,7 @@ An older file that has `q15_where` and no `q15_same_place` still loads. The save
 
 ### Q24 re-check acknowledgement
 
-The re-check question is one required checkbox, not a scale. Checked means that practice is in place and does not add the change mitigation. Unchecked is Not yet and adds it. A saved radio answer from an older draft (`none`, `yearly_only`, `some`, `all_four`, or `unknown`) is dropped on load. It is not treated as checked. The retirement-plan question is unchanged. MD-AIRF IDs for this practice stay AIRF-INC-04, AIRF-GOV-07, and AIRF-MDL-07.
+The re-check question is one required checkbox, not a scale. Checked means that practice is in place and does not add the change mitigation. Unchecked is Not yet and adds it. A certificate that covers AIRF-INC-04 does not hide this checkbox, and it does not soften an unchecked answer. The section stays incomplete until the box is checked. A saved radio answer from an older draft (`none`, `yearly_only`, `some`, `all_four`, or `unknown`) is dropped on load. It is not treated as checked. The retirement-plan question is unchanged. MD-AIRF IDs for this practice stay AIRF-INC-04, AIRF-GOV-07, and AIRF-MDL-07.
 
 ### Q22 threat fit (proposed)
 

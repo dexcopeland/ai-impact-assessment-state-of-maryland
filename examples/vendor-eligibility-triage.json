@@ -174,8 +174,7 @@
       "st21d",
       "st21e",
       "st22",
-      "st22f",
-      "st24a"
+      "st22f"
     ],
     "softened_mitigations": [
       "M-ACCURACY",

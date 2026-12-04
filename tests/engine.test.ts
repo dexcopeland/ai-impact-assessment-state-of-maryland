@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FIXED, MITIGATIONS, PROHIBITED, PROPOSED_RULES } from "../src/content/rules";
-import { SECTIONS, countVisibleQuestions, visibleFields } from "../src/content/form";
+import {
+  SECTIONS,
+  countVisibleQuestions,
+  visibleFieldIds,
+  visibleFields,
+} from "../src/content/form";
 import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION, type AnswerFile } from "../src/content/types";
 import { findingTemplates, q13Lines } from "../src/engine/findings";
 import { STATEMENTS } from "../src/content/statements";
@@ -158,6 +163,39 @@ describe("evaluation engine", () => {
     expect(row?.cells[3]?.text).toContain("AIRF-INC-04");
     expect(row?.cells[3]?.text).toContain("AIRF-GOV-07");
     expect(row?.cells[3]?.text).toContain("AIRF-MDL-07");
+  });
+
+  it("keeps the re-check acknowledgement required when a certificate covers AIRF-INC-04", () => {
+    const credited = {
+      q5_builder: "vendor_product",
+      q16_assurances: ["iso42001", "aiuc1"],
+      q16_cert_scope: "This vendor product is within the scope of the named certifications.",
+      q16_cert_attest: ["attest"],
+      st24b: "full",
+    };
+    const section = SECTIONS.find((item) => item.fields.some((field) => field.id === "st24a"));
+    expect(section).toBeTruthy();
+    expect(visibleFieldIds(credited)).toContain("st24a");
+    expect(missing(section!, credited)).toContain("Re-check triggers");
+
+    const open = evaluate(file(credited));
+    const hidden = open.items.find((row) => row.statementId === "24a");
+    expect(hidden?.status).toBe("Not yet");
+    expect(hidden?.credited).toBeUndefined();
+    expect(hidden?.mitigation).toBe("M-CHANGE");
+    expect(open.followups.some((row) => row.text.includes(RecheckAcknowledgement.followup))).toBe(
+      true,
+    );
+    expect(open.rp.find((row) => row.id === "RP8")?.status).toBe("Not yet");
+
+    const checked = { ...credited, st24a: [RecheckAcknowledgement.optionId] };
+    expect(missing(section!, checked)).not.toContain("Re-check triggers");
+    const done = evaluate(file(checked));
+    const item = done.items.find((row) => row.statementId === "24a");
+    expect(item?.status).toBe("In place");
+    expect(item?.credited).toBeUndefined();
+    expect(done.rp.find((row) => row.id === "RP8")?.status).toBe("In place");
+    expect(done.mitigations.some((row) => row.id === "M-CHANGE")).toBe(false);
   });
 
   it("maps every statement set, including the unknown choice", () => {
