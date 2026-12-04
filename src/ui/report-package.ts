@@ -26,7 +26,7 @@ export async function downloadReportPackage(file: AnswerFile): Promise<string> {
     const { blob, warnings } = await zip.reportPackageZip(current);
     downloadBlob(blob, zip.packageZipName(current.systemName));
     if (warnings.length === 0) {
-      return "Report package downloaded. It contains four PDFs and the same four documents as Word files.";
+      return "Report package downloaded. It contains a What to Do Next PDF, four PDFs, and the same four documents as Word files.";
     }
     const listed = warnings
       .map((warning) => `${warning.character} (${warning.questions.join(", ")})`)

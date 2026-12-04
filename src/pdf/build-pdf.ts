@@ -238,6 +238,7 @@ export function pdfColumnWidths(columns: string[]): string[] {
   if (columns.length <= 1) return ["*"];
   if (columns.length === 2) return ["32%", "*"];
   if (columns[0] === "Priority") return ["13%", "29%", "36%", "*"];
+  if (columns[0] === "Document") return ["21%", "29%", "*"];
   const share = `${Math.floor(100 / columns.length)}%`;
   return columns.map((_, index) => (index === columns.length - 1 ? "*" : share));
 }

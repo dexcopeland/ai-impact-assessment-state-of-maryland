@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import puppeteer from "puppeteer-core";
+import { unzipSync } from "fflate";
 import { mkdir, readdir, readFile, stat } from "node:fs/promises";
 
 const require = createRequire(import.meta.url);
@@ -314,6 +315,15 @@ await page
   .catch(() => {
     failures.push("Report package download did not confirm.");
   });
+const zipPath = await downloaded(/-report-package\.zip$/);
+if (!zipPath) failures.push("Report package zip was not saved.");
+else {
+  const entries = Object.keys(unzipSync(new Uint8Array(await readFile(zipPath))));
+  if (!entries.some((name) => name.endsWith("-0-What-to-Do-Next.pdf")))
+    failures.push(`Report package is missing What to Do Next: ${entries.join(", ")}`);
+  if (entries.length !== 9)
+    failures.push(`Report package has ${entries.length} files, expected 9.`);
+}
 
 await page.setViewport({ width: 1280, height: 900 });
 await page.click("button::-p-text(Vendor certifications)");

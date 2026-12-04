@@ -170,7 +170,7 @@ Choose **Download report package (.zip)** at the bottom of the rail.
 
 Confirm the attestation first. Until you do, the zip stays off. The page says: "The report package stays off until the attestation is confirmed." You can still read the on-screen draft. The tool labels that block as a proposed rule.
 
-The zip is built in your browser. It holds four PDFs and the same four documents as Word files. The names come from the system name. A file looks like `Benefits-Eligibility-Triage-fictional-1-Executive-Summary.pdf`. The zip looks like `Benefits-Eligibility-Triage-fictional-report-package.zip`.
+The zip is built in your browser. It holds four PDFs and the same four documents as Word files. It also holds a short What to Do Next PDF. The names come from the system name. A file looks like `Benefits-Eligibility-Triage-fictional-1-Executive-Summary.pdf`. The zip looks like `Benefits-Eligibility-Triage-fictional-report-package.zip`.
 
 Each PDF is US Letter. The header names the system and the document. The footer shows the report date and the page number, in the form "Page 1 of 4."
 
@@ -237,7 +237,7 @@ A certification alone does not satisfy the contract-term statements.
 
 ## What you receive, and what to do with it
 
-The zip holds four documents. You get each one as a Word file and as a PDF. The on-screen draft shows the same four, one after another.
+The zip holds four documents. You get each one as a Word file and as a PDF. The on-screen draft shows the same four, one after another. The zip also holds a short What to Do Next PDF.
 
 Each document starts with the banner: **Agency draft — not approval. Send DoIT the signed Executive Summary.** An example also says the agency and system are fictional.
 
@@ -291,11 +291,17 @@ This document lists the follow-up steps, one sentence each. It shows the owner a
 
 **What to do with it.** Keep it in the agency's records. Use it to assign the open work. The owner and due date, when this assessment records them, are on each follow-up step.
 
+### What to Do Next
+
+This short PDF lists the files in the zip and what to do with each one. It also lists the steps after you download and when to reassess. Its words come from this guide.
+
+**What to do with it.** Read it first. Keep it with the rest of the package.
+
 ## After you download
 
 The zip is a draft for your agency's records. Work through this list once you have it:
 
-1. Read the on-screen draft before you download. Blank required answers count as gaps, or as not yet in place.
+1. Read the draft. Blank required answers count as gaps, or as not yet in place.
 2. Complete the sign-off in the Executive Summary. Check the Agency Lead's name, role, email, and date.
 3. Leave the signature blank in the file. Sign the printed copy by hand, or sign the signature field of the PDF. The signature is never stored.
 4. Keep the whole package — all four documents — in your agency's records. Keep the answers file too if you may need to resume later.
