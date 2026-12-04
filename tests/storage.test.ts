@@ -104,4 +104,32 @@ describe("draft storage", () => {
     expect(loaded.answers.q8_areas).toEqual(["none"]);
     expect(loaded.answers.q25_confirm).toEqual(["confirm"]);
   });
+
+  it("clears a saved yes, no, or unknown certificate scope before credit", () => {
+    for (const legacy of ["yes", "no", "unknown", " Yes "]) {
+      const loaded = normalizeFile({
+        schema_version: SCHEMA_VERSION,
+        answers: {
+          q5_builder: "vendor_product",
+          q16_assurances: ["soc2"],
+          q16_cert_scope: legacy,
+          q16_cert_attest: ["attest"],
+        },
+      });
+      expect(loaded.answers.q16_cert_scope, legacy).toBeUndefined();
+      expect(loaded.cert_credits?.active, legacy).toBe(false);
+      expect(loaded.cert_credits?.product_in_scope, legacy).toBe(false);
+    }
+    const written = normalizeFile({
+      schema_version: SCHEMA_VERSION,
+      answers: {
+        q5_builder: "vendor_product",
+        q16_assurances: ["soc2"],
+        q16_cert_scope: "CaseQueue is within the SOC 2 scope.",
+        q16_cert_attest: ["attest"],
+      },
+    });
+    expect(written.answers.q16_cert_scope).toContain("CaseQueue");
+    expect(written.cert_credits?.active).toBe(true);
+  });
 });

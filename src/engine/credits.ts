@@ -133,8 +133,20 @@ export function assuranceSelected(answers: Answers): boolean {
   return selectedCertIds(answers).length > 0;
 }
 
+/** Values from the old yes/no/unknown scope question. They are not a written statement. */
+const LEGACY_SCOPE_VALUES = new Set(["yes", "no", "unknown"]);
+
 export function scopeStatement(answers: Answers): string {
-  return text(answers, "q16_cert_scope").trim();
+  const value = text(answers, "q16_cert_scope").trim();
+  if (LEGACY_SCOPE_VALUES.has(value.toLowerCase())) return "";
+  return value;
+}
+
+/** Drop a saved radio answer so the agency must write a new in-scope statement. */
+export function dropLegacyScopeAnswer(answers: Answers): void {
+  if (text(answers, "q16_cert_scope").trim() && scopeStatement(answers) === "") {
+    delete answers.q16_cert_scope;
+  }
 }
 
 export function certAttested(answers: Answers): boolean {

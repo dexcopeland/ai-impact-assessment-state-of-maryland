@@ -197,6 +197,23 @@ describe("vendor certification credit", () => {
     expect(evidence).not.toMatch(/attachment/i);
   });
 
+  it("does not treat a saved yes, no, or unknown as the in-scope statement", () => {
+    for (const legacy of ["yes", "no", "unknown"]) {
+      const answers = {
+        ...vendor,
+        q16_assurances: ["soc2"],
+        q16_cert_scope: legacy,
+        q16_cert_attest: [CERT_ATTEST_ID],
+        st15a: "none",
+      };
+      const result = evaluate(file(answers));
+      expect(result.certCredits.active, legacy).toBe(false);
+      expect(result.certCredits.scope_statement, legacy).toBe("");
+      expect(result.items.find((item) => item.statementId === "15a")?.credited).toBeUndefined();
+      expect(visibleFieldIds(answers)).toContain("st15a");
+    }
+  });
+
   it("gives no credit when the attestation is missing", () => {
     const named = {
       ...vendor,
