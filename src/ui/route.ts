@@ -60,7 +60,8 @@ export class HashRoute {
     const node = document.getElementById(id);
     if (!(node instanceof HTMLElement)) return;
     event.preventDefault();
-    if (node.hasAttribute("tabindex")) node.focus();
+    if (!node.hasAttribute("tabindex")) node.tabIndex = -1;
+    node.focus();
     if (typeof node.scrollIntoView === "function") node.scrollIntoView();
   }
 }
