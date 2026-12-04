@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HashRoute } from "../src/ui/route";
 
 describe("HashRoute", () => {
-  it("reads the three pages and treats anything else as the landing page", () => {
+  it("reads the three pages and leaves in-page anchors alone", () => {
     expect(HashRoute.parse("")).toBe("landing");
     expect(HashRoute.parse("#")).toBe("landing");
     expect(HashRoute.parse("#/")).toBe("landing");
@@ -11,6 +11,9 @@ describe("HashRoute", () => {
     expect(HashRoute.parse("#/guide")).toBe("guide");
     expect(HashRoute.parse("#/guide/")).toBe("guide");
     expect(HashRoute.parse("#/other")).toBe("landing");
+    expect(HashRoute.parse("#main")).toBeNull();
+    expect(HashRoute.parse("#sec_1")).toBeNull();
+    expect(HashRoute.parse("#mit_1")).toBeNull();
   });
 
   it("builds a hash that GitHub Pages can host", () => {

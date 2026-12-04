@@ -252,6 +252,12 @@ describe("AssessmentApp", () => {
 
     await openStart(user);
     await user.click(screen.getByRole("button", { name: "Start a new assessment" }));
+    await user.click(screen.getByRole("link", { name: "Skip to content" }));
+    expect(window.location.hash).toBe("#main");
+    expect(screen.getByRole("heading", { level: 2, name: /Section 1/ })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { level: 2, name: "Maryland Algorithmic Impact Assessment" }),
+    ).not.toBeInTheDocument();
     const cardHeadings = screen.getAllByRole("heading", { level: 3, name: /Question \d+/ });
     expect(cardHeadings.map((heading) => heading.textContent)).toEqual([
       "Question 1",
@@ -325,6 +331,14 @@ describe("AssessmentApp", () => {
     await user.click(screen.getByRole("button", { name: "Review and create draft" }));
 
     expect(screen.getByRole("heading", { name: "Draft report" })).toBeInTheDocument();
+    const contents = screen.getByRole("link", { name: "The AI system" });
+    expect(contents).toHaveAttribute("href", "#sec_1");
+    await user.click(contents);
+    expect(screen.getByRole("heading", { name: "Draft report" })).toBeInTheDocument();
+    expect(document.getElementById("sec_1")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { level: 2, name: "Maryland Algorithmic Impact Assessment" }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole("radio", { name: "Yes" })).not.toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Priority" })).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Recommended Practice" })).toBeInTheDocument();

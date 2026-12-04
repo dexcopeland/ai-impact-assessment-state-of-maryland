@@ -46,7 +46,7 @@ export function AssessmentApp() {
   // The browser's copy, as of the last write that succeeded. Read once, then
   // updated wherever the browser's copy is replaced or cleared.
   const [saved, setSaved] = useState<AnswerFile | null>(() => autoload());
-  const [route, setRoute] = useState<AppRoute>(() => HashRoute.read());
+  const [route, setRoute] = useState<AppRoute>(() => HashRoute.read() ?? "landing");
   const [screen, setScreen] = useState<Screen>("home");
   const [sectionIndex, setSectionIndex] = useState(0);
   const [saveNote, setSaveNote] = useState("Nothing is stored on a server.");
@@ -65,7 +65,10 @@ export function AssessmentApp() {
 
   useEffect(() => {
     HashRoute.install();
-    const sync = () => setRoute(HashRoute.read());
+    const sync = () => {
+      const next = HashRoute.read();
+      if (next) setRoute(next);
+    };
     window.addEventListener("hashchange", sync);
     sync();
     return () => window.removeEventListener("hashchange", sync);
