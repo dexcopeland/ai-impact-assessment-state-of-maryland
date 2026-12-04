@@ -32,10 +32,9 @@ describe("report package", () => {
     const report = buildReport(saved);
     const executive = report.documents.find((item) => item.key === "executive");
     expect(executive).toBeTruthy();
-    const commentField = executive!.blocks
-      .flatMap((block) => block.fields ?? [])
-      .find((field) => field.kind === "multiline" && field.value === comment);
-    expect(commentField).toBeTruthy();
+    const fields = executive!.blocks.flatMap((block) => block.fields ?? []);
+    expect(fields.some((field) => field.value === comment)).toBe(false);
+    expect(fields.some((field) => field.name.startsWith("ack_"))).toBe(false);
     const name = executive!.blocks
       .flatMap((block) => block.fields ?? [])
       .find((field) => field.name === "lead_name");
@@ -53,13 +52,12 @@ describe("report package", () => {
     const flat = text.text.replace(/\s+/g, " ");
     expect(flat).toContain("Alex Example");
     expect(flat).toContain("Program director");
-    expect(flat).toContain("1 December 2026");
     expect(flat).toContain("2 December 2026");
-    expect(flat).toContain("End of the plan.");
-    expect(flat).toContain("The reviewer will check each output before it is used.");
+    expect(flat).not.toContain("End of the plan.");
+    expect(flat).not.toContain("The reviewer will check each output before it is used.");
     expect(raw).toContain("(lead_signature)");
     expect(raw).not.toContain("(lead_name)");
-    expect(raw).not.toContain(`(${commentField!.name})`);
+    expect(raw).not.toContain("(comment_1)");
   });
 
   it("zips four PDFs and four Word files named from the system", async () => {

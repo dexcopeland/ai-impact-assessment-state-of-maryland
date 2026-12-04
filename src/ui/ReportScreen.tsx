@@ -47,8 +47,8 @@ export function ReportScreen({
       {blocked ? <p className="no-print">{ATTESTATION_BLOCK}</p> : null}
       <p className="status min-h-6">{exportNote}</p>
       <p className="no-print">
-        The name, role, and email from the form appear in the Agency Lead acknowledgment. Fill the
-        dates and comments before you download. They are saved in this draft. The signature stays
+        The name, role, and email from the form appear in the Agency Lead acknowledgment. You can
+        correct them here, and pick the date. They are saved in this draft. The signature stays
         blank for a handwritten or PDF signature.
       </p>
       <details className="no-print">

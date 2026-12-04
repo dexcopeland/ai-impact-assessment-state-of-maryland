@@ -51,23 +51,26 @@ import {
 export interface SignField {
   name: string;
   label: string;
-  kind: "text" | "multiline" | "signature" | "choice" | "date";
+  kind: "text" | "signature" | "date";
   lines: number;
-  /** Radio group. Choice fields that share a group are mutually exclusive. */
-  group?: string;
   /** Widget width in points when the field should stay short. */
   width?: number;
-  /** Drawn inside a bordered box. Acknowledgments leave this unset. */
+  /** Drawn inside a bordered box. */
   boxed?: boolean;
   /** Prefilled text. Empty means the PDF and Word file keep a blank fillable field. */
   value?: string;
-  /** True when this Yes/No choice is the one the agency selected. */
-  selected?: boolean;
+}
+
+export interface TableCell {
+  text: string;
+  /** Body cell that names the row. Rendered as a row header. */
+  scope?: "row";
 }
 
 export interface TableRow {
-  field: string;
-  value: string;
+  cells: TableCell[];
+  /** Bookmark for this row, such as mit_1. */
+  anchor?: string;
 }
 
 export interface Block {
@@ -98,7 +101,9 @@ export interface Block {
   signId?: string;
   /** Owner and due date lines that sit under a follow-up step. */
   aside?: string;
-  /** Two-column Field | Value rows. Used by the High inventory table. */
+  /** Column headings for a table. `text` is the caption. */
+  columns?: string[];
+  /** Body rows for a table. */
   rows?: TableRow[];
   /** Info is the agency-draft banner. Warning is the fictional-data banner. */
   variant?: "info" | "warning";
@@ -255,7 +260,7 @@ function block(
   source: Block["source"],
   extra?: Pick<
     Block,
-    "anchor" | "link" | "fields" | "signId" | "aside" | "rows" | "variant" | "label"
+    "anchor" | "link" | "fields" | "signId" | "aside" | "columns" | "rows" | "variant" | "label"
   >,
 ): Block {
   return { type, text, source, ...extra };
@@ -281,6 +286,14 @@ export function contentsEntries(blocks: Block[]): Block[] {
   return blocks.filter(
     (item) => (item.type === "h2" || item.type === "h3") && Boolean(item.anchor),
   );
+}
+
+/** Bookmark ids on a block, including table-row anchors such as mit_1. */
+export function blockAnchors(item: Block): string[] {
+  const ids: string[] = [];
+  if (item.anchor) ids.push(item.anchor);
+  for (const row of item.rows ?? []) if (row.anchor) ids.push(row.anchor);
+  return ids;
 }
 
 function sectionAnchor(text: string): string | undefined {
@@ -314,48 +327,6 @@ function uniqueAnchor(text: string, used: Set<string>): string {
   }
   used.add(id);
   return id;
-}
-
-function mitigationSign(file: AnswerFile, mit: LiveMitigation, number: number): Block {
-  const ack = ackFor(file, mit.id);
-  const choice = ack?.choice === "yes" || ack?.choice === "no" ? ack.choice : "";
-  const fields: SignField[] = [
-    {
-      name: `ack_${number}_yes`,
-      label: "Yes",
-      kind: "choice",
-      lines: 1,
-      group: `ack_${number}`,
-      width: 12,
-      selected: choice === "yes",
-    },
-    {
-      name: `ack_${number}_no`,
-      label: "No",
-      kind: "choice",
-      lines: 1,
-      group: `ack_${number}`,
-      width: 12,
-      selected: choice === "no",
-    },
-    {
-      name: `date_${number}`,
-      label: "Date",
-      kind: "date",
-      lines: 1,
-      width: 72,
-      value: ack?.date ?? "",
-    },
-    {
-      name: `comment_${number}`,
-      label: "Comment",
-      kind: "multiline",
-      lines: 2,
-      boxed: true,
-      value: ack?.comment ?? "",
-    },
-  ];
-  return block("sign", `M${number} – ${mit.title}`, "template", { fields, signId: mit.id });
 }
 
 function filled(value: string | undefined): string {
@@ -726,21 +697,47 @@ function inventoryRows(answers: Answers, result: Evaluation): TableRow[] {
   const priorValue = priorAsked
     ? labelOf(PRIOR, priorAssessment(answers)) || "No answer provided"
     : "Not applicable. Use has not started.";
-  return [
-    { field: "Name of the system", value: text(answers, "q4_name") || "No answer provided" },
-    { field: "Vendor", value: vendorValue },
-    { field: "Capabilities", value: capabilityValue },
-    {
-      field: "Purpose and intended uses",
-      value: text(answers, "q7_purpose") || "No answer provided",
-    },
-    { field: "Impact assessment before deployment", value: priorValue },
-    {
-      field: "Decision role",
-      value: optionLabel("role", text(answers, "q10_role")) || "No answer provided",
-    },
-    { field: "Summary of this impact assessment", value: buildBluf(result).sentences.join(" ") },
+  const rows: [string, string][] = [
+    ["Name of the system", text(answers, "q4_name") || "No answer provided"],
+    ["Vendor", vendorValue],
+    ["Capabilities", capabilityValue],
+    ["Purpose and intended uses", text(answers, "q7_purpose") || "No answer provided"],
+    ["Impact assessment before deployment", priorValue],
+    ["Decision role", optionLabel("role", text(answers, "q10_role")) || "No answer provided"],
+    ["Summary of this impact assessment", buildBluf(result).sentences.join(" ")],
   ];
+  return rows.map(([field, value]) => ({
+    cells: [{ text: field, scope: "row" as const }, { text: value }],
+  }));
+}
+
+/** One executive-summary table. Priority 1 is result.mitigations[0]. */
+class ExecutiveRisks {
+  static readonly caption = "Open mitigations in priority order.";
+  static readonly columns = ["Priority", "Risk", "Recommended Practice", "MD-AIRF IDs"];
+
+  static block(result: Evaluation): Block {
+    return block("table", ExecutiveRisks.caption, "slot", {
+      columns: [...ExecutiveRisks.columns],
+      rows: result.mitigations.map((mitigation, index) =>
+        ExecutiveRisks.row(mitigation, index + 1),
+      ),
+    });
+  }
+
+  private static row(mitigation: LiveMitigation, priority: number): TableRow {
+    const trimmed = mitigation.action.trim();
+    const action = /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+    return {
+      anchor: `mit_${priority}`,
+      cells: [
+        { text: String(priority) },
+        { text: riskLine(mitigation) },
+        { text: action },
+        { text: mitigation.sources.map((id) => MdAirfCatalog.label(id)).join("; ") },
+      ],
+    };
+  }
 }
 
 function plainName(name: string): string {
@@ -1037,36 +1034,17 @@ function buildExecutive(
       "template",
     ),
   );
-  const timingGroups = ["Before purchase", "Before use", "Before deployment", "Ongoing"] as const;
-  for (const timing of timingGroups) {
-    const group = result.mitigations.filter((item) => item.timing === timing);
-    if (group.length === 0) continue;
-    blocks.push(block("h3", timing, "template"));
-    for (const mit of group) {
-      const number = result.mitigations.indexOf(mit) + 1;
-      const pointer = pointerForMitigation(mit);
-      blocks.push(block("label", `M${number} – ${mit.title}`, "template"));
-      const action = /[.!?]$/.test(mit.action.trim()) ? mit.action.trim() : `${mit.action.trim()}.`;
-      const controls = mit.sources.map((id) => MdAirfCatalog.label(id)).join("; ");
-      blocks.push(
-        block(
-          "p",
-          `${riskLine(mit)} The recommended mitigation is: ${action} MD-AIRF: ${controls}. The owner is ${mit.owner}. See ${pointer}.`,
-          "slot",
-        ),
-      );
-      if (mit.creditCerts && mit.creditCerts.length > 0) {
-        blocks.push(
-          block(
-            "p",
-            `Evidence: ${creditedStatus(mit.creditCerts)}. ${CERT_RESULTS_SENTENCE}`,
-            "slot",
-          ),
-        );
-      }
-      blocks.push(mitigationSign(file, mit, number));
-    }
-  }
+  blocks.push(ExecutiveRisks.block(result));
+  result.mitigations.forEach((mit, index) => {
+    if (!mit.creditCerts || mit.creditCerts.length === 0) return;
+    blocks.push(
+      block(
+        "p",
+        `M${index + 1}. Evidence: ${creditedStatus(mit.creditCerts)}. ${CERT_RESULTS_SENTENCE}`,
+        "slot",
+      ),
+    );
+  });
 
   blocks.push(block("h2", "Agency Lead acknowledgment", "template", { anchor: "sec_9" }));
   blocks.push(block("p", FIXED.accuracy, "template"));
@@ -1086,7 +1064,12 @@ function buildExecutive(
     blocks.push(
       block("h2", "Inventory under SF&P § 3.5-803(b)", "template", { anchor: "sec_inventory" }),
     );
-    blocks.push(block("table", "", "answer", { rows: inventoryRows(answers, result) }));
+    blocks.push(
+      block("table", "Inventory under SF&P § 3.5-803(b)", "answer", {
+        columns: ["Field", "Value"],
+        rows: inventoryRows(answers, result),
+      }),
+    );
   }
   return blocks;
 }
@@ -1363,7 +1346,7 @@ export function buildReport(file: AnswerFile): ReportDoc {
   for (const item of blocks) {
     if (item.type === "h2" && !item.anchor) item.anchor = sectionAnchor(item.text);
     if (item.type === "label" && !item.anchor) item.anchor = labelAnchor(item.text);
-    if (item.anchor) usedAnchors.add(item.anchor);
+    for (const id of blockAnchors(item)) usedAnchors.add(id);
   }
   for (const item of blocks) {
     if ((item.type === "h1" || item.type === "h2" || item.type === "h3") && !item.anchor)
@@ -1386,8 +1369,8 @@ function citedIds(blocks: Block[]): Set<string> {
 }
 
 function blockPlain(item: Block): string {
-  const rows = (item.rows ?? []).flatMap((row) => [row.field, row.value]);
-  return [item.text, ...rows].filter((part) => part !== "").join("\n");
+  const cells = (item.rows ?? []).flatMap((row) => row.cells.map((cell) => cell.text));
+  return [item.text, ...(item.columns ?? []), ...cells].filter((part) => part !== "").join("\n");
 }
 
 export function reportPlainText(doc: ReportDoc): string {
@@ -1443,7 +1426,7 @@ export function selfCheck(
   const takeawaySentences = takeawayText.split(/(?<=[.!?])\s+/).filter(Boolean);
   const stepBlocks = blufSlice.filter((item) => item.type === "step");
   const nothingOpen = blufSlice.some((item) => item.text === "No follow-up step is open.");
-  const anchors = new Set(blocks.flatMap((item) => (item.anchor ? [item.anchor] : [])));
+  const anchors = new Set(blocks.flatMap((item) => blockAnchors(item)));
   const everyStep = blocks.filter((item) => item.type === "step");
   const brokenLinks = everyStep.filter((item) => !item.link || !anchors.has(item.link));
   const stepPeriods = everyStep.filter((item) => (item.text.match(/[.!?]/g) ?? []).length !== 1);
@@ -1489,17 +1472,6 @@ export function selfCheck(
       id: "timing",
       ok: badTiming.length === 0,
       detail: badTiming.map((item) => item.id).join(", ") || "Timings match deployment status.",
-    },
-    {
-      id: "section9",
-      ok:
-        blocks.filter(
-          (item) =>
-            item.type === "sign" &&
-            item.fields?.some((field) => field.kind === "choice" && field.label === "Yes") &&
-            item.fields?.some((field) => field.kind === "choice" && field.label === "No"),
-        ).length === result.mitigations.length,
-      detail: "One Yes/No acknowledgment per mitigation.",
     },
     {
       id: "q25-followup",

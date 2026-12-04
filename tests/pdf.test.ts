@@ -2,6 +2,7 @@ import { PDFParse } from "pdf-parse";
 import { describe, expect, it } from "vitest";
 import { BLUF_OUTCOME } from "../src/engine/bluf";
 import {
+  blockAnchors,
   buildReport,
   documentView,
   type ReportDoc,
@@ -119,16 +120,14 @@ describe("PDF report", () => {
     const raw = executive.raw;
     expect(raw).toContain("/FT /Tx");
     expect(raw).toContain("/FT /Sig");
-    expect(raw).toContain("/FT /Btn");
+    expect(raw).not.toContain("/FT /Btn");
     expect(raw).toContain("(lead_signature)");
     expect(raw).not.toContain("(lead_name)");
     expect(raw).not.toContain("(lead_email)");
     expect(raw).toContain("(lead_date)");
-    expect(raw).toContain("(comment_1)");
-    expect(raw).toContain("(date_1)");
-    expect(raw).toContain("(ack_1)");
-    expect(raw).toContain("/Ff 4096");
-    expect(raw).toContain("/Ff 49152");
+    expect(raw).not.toContain("(comment_1)");
+    expect(raw).not.toContain("(date_1)");
+    expect(raw).not.toContain("(ack_1)");
     const flat = executive.flat;
     expect(flat).toContain("Bottom line up front");
     expect(flat).toContain(BLUF_OUTCOME.highGaps);
@@ -142,7 +141,7 @@ describe("PDF report", () => {
     expect(evidence.flat).toContain("C9 –");
     const steps = report.blocks.filter((block) => block.type === "step");
     expect(steps.length).toBeGreaterThan(0);
-    const anchors = new Set(report.blocks.flatMap((block) => (block.anchor ? [block.anchor] : [])));
+    const anchors = new Set(report.blocks.flatMap((block) => blockAnchors(block)));
     for (const step of steps) expect(step.link && anchors.has(step.link)).toBe(true);
   });
 });

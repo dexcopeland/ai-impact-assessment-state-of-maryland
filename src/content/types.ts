@@ -68,7 +68,10 @@ export interface CertCreditSnapshot {
   scope_statement: string;
 }
 
-/** One mitigation's acknowledgment, filled in the app before the report is generated. */
+/**
+ * One mitigation acknowledgment saved on an older draft.
+ * The report no longer asks for these. A saved date can still fill a follow-up due date.
+ */
 export interface MitigationAck {
   id: string;
   choice: "" | "yes" | "no";

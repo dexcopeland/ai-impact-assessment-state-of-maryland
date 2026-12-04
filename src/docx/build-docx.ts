@@ -2,7 +2,6 @@ import {
   AlignmentType,
   Bookmark,
   BorderStyle,
-  CheckBox,
   Document,
   Footer,
   Header,
@@ -26,6 +25,7 @@ import {
 } from "docx";
 import { formatIsoDate } from "../engine/dates";
 import {
+  blockAnchors,
   contentsEntries,
   metaPair,
   type Block,
@@ -67,7 +67,6 @@ function childrenOf(
 
 const openBorder = { style: BorderStyle.NIL, size: 0, color: "FFFFFF" };
 const openBorders = { top: openBorder, bottom: openBorder, left: openBorder, right: openBorder };
-const lineBorder = { style: BorderStyle.SINGLE, size: 6, color: NAVY };
 const hairline = { style: BorderStyle.SINGLE, size: 4, color: REPORT_STYLE.hairline };
 const hairlineBorders = { top: hairline, bottom: hairline, left: hairline, right: hairline };
 const signBorder = { style: BorderStyle.SINGLE, size: 8, color: REPORT_STYLE.hairline };
@@ -84,97 +83,6 @@ function fieldMarker(field: SignField): TextRun {
     `{{cc|${field.name}|${field.lines}|${field.label}|${encodeURIComponent(markerValue(field))}}}`,
     { size: BODY_HALF },
   );
-}
-
-function acknowledgmentTable(block: Block): Table {
-  const fields = block.fields ?? [];
-  const yes = fields.find((field) => field.kind === "choice" && field.label === "Yes");
-  const no = fields.find((field) => field.kind === "choice" && field.label === "No");
-  const date = fields.find((field) => field.kind === "date");
-  const choiceCell = (field: SignField | undefined, width: number) =>
-    new TableCell({
-      width: { size: width, type: WidthType.DXA },
-      borders: openBorders,
-      margins: { top: 20, bottom: 20, left: 40, right: 40 },
-      children: [
-        new Paragraph({
-          spacing: { before: 20, after: 20 },
-          children: field
-            ? [
-                run(`${field.label} `, { size: BODY_HALF }),
-                new CheckBox({
-                  alias: `${field.label} ${field.group ?? field.name}`,
-                  checked: Boolean(field.selected),
-                }),
-              ]
-            : [run(" ", { size: BODY_HALF })],
-        }),
-      ],
-    });
-  return new Table({
-    width: { size: 9360, type: WidthType.DXA },
-    columnWidths: [5460, 1100, 1000, 1800],
-    rows: [
-      new TableRow({
-        cantSplit: true,
-        children: [
-          new TableCell({
-            width: { size: 5460, type: WidthType.DXA },
-            borders: openBorders,
-            margins: { top: 20, bottom: 20, left: 0, right: 60 },
-            children: [
-              new Paragraph({
-                spacing: { before: 20, after: 20 },
-                children: [run(block.text, { size: BODY_HALF })],
-              }),
-            ],
-          }),
-          choiceCell(yes, 1100),
-          choiceCell(no, 1000),
-          new TableCell({
-            width: { size: 1800, type: WidthType.DXA },
-            borders: { ...openBorders, bottom: lineBorder },
-            margins: { top: 20, bottom: 20, left: 60, right: 0 },
-            children: [
-              new Paragraph({
-                spacing: { before: 20, after: 20 },
-                children: date
-                  ? [run("Date ", { size: BODY_HALF, bold: true, color: NAVY }), fieldMarker(date)]
-                  : [run(" ", { size: BODY_HALF })],
-              }),
-            ],
-          }),
-        ],
-      }),
-    ],
-  });
-}
-
-function commentTable(field: SignField): Table {
-  return new Table({
-    width: { size: 9360, type: WidthType.DXA },
-    columnWidths: [9360],
-    rows: [
-      new TableRow({
-        cantSplit: !(field.value ?? "").trim(),
-        children: [
-          new TableCell({
-            width: { size: 9360, type: WidthType.DXA },
-            borders: signBorders,
-            shading: { type: ShadingType.CLEAR, fill: REPORT_STYLE.shade },
-            margins: { top: 40, bottom: 40, left: 80, right: 80 },
-            children: [
-              new Paragraph({
-                spacing: { after: 20 },
-                children: [run(field.label, { size: BODY_HALF, bold: true, color: NAVY })],
-              }),
-              new Paragraph({ spacing: { before: 0, after: 0 }, children: [fieldMarker(field)] }),
-            ],
-          }),
-        ],
-      }),
-    ],
-  });
 }
 
 function leadLabel(field: SignField): string {
@@ -254,61 +162,85 @@ function leadTable(fields: SignField[]): Table {
 }
 
 function signTable(block: Block): FileChild[] {
-  const fields = block.fields ?? [];
-  if (fields.some((field) => field.kind === "choice")) {
-    const comment = fields.find((field) => field.boxed);
-    return [acknowledgmentTable(block), ...(comment ? [commentTable(comment)] : [])];
-  }
   return [
     new Paragraph({
       spacing: { before: 120, after: 40 },
       keepNext: true,
       children: [run(block.text, { size: BODY_HALF, bold: true, color: NAVY })],
     }),
-    leadTable(fields),
+    leadTable(block.fields ?? []),
   ];
 }
 
-function inventoryTable(block: Block): Table {
-  const widths = [2800, 6560];
+function docxColumnWidths(columns: string[], total = CONTENT_DXA): number[] {
+  if (columns.length <= 1) return [total];
+  if (columns.length === 2) return [2800, total - 2800];
+  if (columns[0] === "Priority" && columns.length === 4) {
+    const priority = 1400;
+    const risk = 2800;
+    const practice = 3400;
+    return [priority, risk, practice, total - priority - risk - practice];
+  }
+  const each = Math.floor(total / columns.length);
+  return columns.map((_, index) =>
+    index === columns.length - 1 ? total - each * (columns.length - 1) : each,
+  );
+}
+
+function dataTable(block: Block): Table {
+  const columns = block.columns ?? [];
+  const widths = docxColumnWidths(columns);
   const headerCell = (label: string, width: number) =>
     new TableCell({
       width: { size: width, type: WidthType.DXA },
       borders: hairlineBorders,
       shading: { type: ShadingType.CLEAR, fill: NAVY },
-      margins: { top: 60, bottom: 60, left: 100, right: 100 },
+      margins: { top: 60, bottom: 60, left: 80, right: 80 },
       children: [
         new Paragraph({ children: [run(label, { size: BODY_HALF, bold: true, color: "FFFFFF" })] }),
       ],
     });
-  const bodyCell = (label: string, width: number, bold: boolean, banded: boolean) =>
-    new TableCell({
+  const bodyCell = (
+    label: string,
+    width: number,
+    bold: boolean,
+    banded: boolean,
+    anchor?: string,
+  ) => {
+    const text = run(label || " ", { size: BODY_HALF, bold, color: bold ? NAVY : BODY });
+    return new TableCell({
       width: { size: width, type: WidthType.DXA },
       borders: hairlineBorders,
       shading: banded ? { type: ShadingType.CLEAR, fill: REPORT_STYLE.shade } : undefined,
       margins: { top: 40, bottom: 40, left: 80, right: 80 },
       children: [
         new Paragraph({
-          children: [run(label || " ", { size: BODY_HALF, bold, color: bold ? NAVY : BODY })],
+          children: anchor ? [new Bookmark({ id: anchor, children: [text] })] : [text],
         }),
       ],
     });
+  };
   return new Table({
-    width: { size: 9360, type: WidthType.DXA },
+    width: { size: CONTENT_DXA, type: WidthType.DXA },
     columnWidths: widths,
     rows: [
       new TableRow({
         tableHeader: true,
         cantSplit: true,
-        children: [headerCell("Field", widths[0]), headerCell("Value", widths[1])],
+        children: columns.map((label, index) => headerCell(label, widths[index] ?? 1000)),
       }),
       ...(block.rows ?? []).map(
         (row, index) =>
           new TableRow({
-            children: [
-              bodyCell(row.field, widths[0], true, index % 2 === 1),
-              bodyCell(row.value, widths[1], false, index % 2 === 1),
-            ],
+            children: row.cells.map((item, cellIndex) =>
+              bodyCell(
+                item.text,
+                widths[cellIndex] ?? 1000,
+                item.scope === "row",
+                index % 2 === 1,
+                cellIndex === 0 ? row.anchor : undefined,
+              ),
+            ),
           }),
       ),
     ],
@@ -438,7 +370,18 @@ function contentsParagraphs(blocks: Block[]): FileChild[] {
 
 function paragraphFrom(block: Block, anchors: Set<string>, blocks: Block[]): FileChild[] {
   if (block.type === "break") return [new Paragraph({ children: [new PageBreak()] })];
-  if (block.type === "table") return [inventoryTable(block)];
+  if (block.type === "table") {
+    const table = dataTable(block);
+    if (!block.text) return [table];
+    return [
+      new Paragraph({
+        spacing: { before: 160, after: 60 },
+        keepNext: true,
+        children: [run(block.text, { size: BODY_HALF, bold: true, color: NAVY })],
+      }),
+      table,
+    ];
+  }
   if (block.type === "h1") {
     return [
       new Paragraph({
@@ -653,7 +596,7 @@ function letterheadParagraph(bytes: Uint8Array): Paragraph {
 }
 
 export async function reportToDocxBlob(doc: ReportView): Promise<Blob> {
-  const anchors = new Set(doc.blocks.flatMap((item) => (item.anchor ? [item.anchor] : [])));
+  const anchors = new Set(doc.blocks.flatMap((item) => blockAnchors(item)));
   const logo = await loadReportAsset("doit-header.jpg");
   const children: FileChild[] = [letterheadParagraph(logo)];
   for (let index = 0; index < doc.blocks.length; index += 1) {

@@ -68,8 +68,10 @@ describe("high-risk intake", () => {
     const text = summary?.blocks.map((block) => block.text).join("\n") ?? "";
     expect(text).toContain("ServiceNow request number (RITM): RITM0001234");
     expect(text).not.toContain("not a ServiceNow request number");
-    const table = summary?.blocks.find((block) => block.type === "table");
-    expect(table?.rows?.map((row) => row.field)).toEqual([
+    const table = summary?.blocks.find(
+      (block) => block.type === "table" && block.columns?.[0] === "Field",
+    );
+    expect(table?.rows?.map((row) => row.cells[0]?.text)).toEqual([
       "Name of the system",
       "Vendor",
       "Capabilities",

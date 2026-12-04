@@ -238,9 +238,10 @@ describe("AssessmentApp", () => {
     await user.click(screen.getByRole("button", { name: "Review and create draft" }));
 
     expect(screen.getByRole("heading", { name: "Draft report" })).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "Yes" })).not.toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Priority" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Recommended Practice" })).toBeInTheDocument();
 
-    const yes = screen.getAllByRole<HTMLInputElement>("radio", { name: "Yes" });
-    await user.click(yes[0]!);
     const signer = screen.getByLabelText("Name");
     await user.clear(signer);
     await user.type(signer, "Robin Wheeler");
@@ -249,6 +250,6 @@ describe("AssessmentApp", () => {
       signoff?: { lead_name?: string; mitigations: { id: string; choice: string }[] };
     };
     expect(stored.signoff?.lead_name).toBe("Robin Wheeler");
-    expect(stored.signoff?.mitigations.some((ack) => ack.choice === "yes")).toBe(true);
+    expect(stored.signoff?.mitigations ?? []).toEqual([]);
   });
 });

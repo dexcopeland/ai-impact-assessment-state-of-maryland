@@ -34,15 +34,7 @@ export function ensureSignoff(file: AnswerFile): ReportSignoff {
   return file.signoff;
 }
 
+/** A date saved on an older draft. The report no longer collects these acknowledgments. */
 export function ackFor(file: AnswerFile, id: string): MitigationAck | undefined {
   return file.signoff?.mitigations.find((item) => item.id === id);
-}
-
-export function upsertAck(file: AnswerFile, id: string): MitigationAck {
-  const signoff = ensureSignoff(file);
-  const existing = signoff.mitigations.find((item) => item.id === id);
-  if (existing) return existing;
-  const created: MitigationAck = { id, choice: "", date: "", comment: "" };
-  signoff.mitigations.push(created);
-  return created;
 }
