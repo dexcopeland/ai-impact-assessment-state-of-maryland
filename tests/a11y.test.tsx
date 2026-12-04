@@ -56,6 +56,7 @@ function loadedExample(): { file: string; raw: unknown } {
 }
 
 async function uploadExample(user: ReturnType<typeof userEvent.setup>) {
+  await openStart(user);
   const loaded = loadedExample();
   await user.upload(
     screen.getByLabelText("Answers JSON file"),
@@ -78,6 +79,7 @@ async function advanceUntil(
 
 beforeEach(() => {
   localStorage.clear();
+  window.location.hash = "#/";
   document.documentElement.lang = "en";
   // index.html sets the title. jsdom does not load that file, so the test
   // sets the same title and the document-title rule still runs.
@@ -87,12 +89,37 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  window.location.hash = "#/";
 });
 
+async function openStart(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Start an assessment" }));
+  await screen.findByRole("heading", { level: 2, name: "Start an assessment" });
+}
+
 describe("axe", () => {
-  it("has no serious or critical violations on the intake", async () => {
+  it("has no serious or critical violations on the landing page", async () => {
     render(<AssessmentApp />);
-    expect(screen.getByRole("heading", { level: 2, name: "Start an assessment" })).toBeVisible();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Maryland Algorithmic Impact Assessment" }),
+    ).toBeVisible();
+    const violations = await AxeCheck.serious();
+    expect(violations, AxeCheck.summary(violations)).toEqual([]);
+  });
+
+  it("has no serious or critical violations on the start screen", async () => {
+    const user = userEvent.setup();
+    render(<AssessmentApp />);
+    await openStart(user);
+    const violations = await AxeCheck.serious();
+    expect(violations, AxeCheck.summary(violations)).toEqual([]);
+  });
+
+  it("has no serious or critical violations on the guide", async () => {
+    const user = userEvent.setup();
+    render(<AssessmentApp />);
+    await user.click(screen.getByRole("button", { name: "Read the guide" }));
+    expect(screen.getByRole("heading", { level: 2, name: "Guide" })).toBeVisible();
     const violations = await AxeCheck.serious();
     expect(violations, AxeCheck.summary(violations)).toEqual([]);
   });

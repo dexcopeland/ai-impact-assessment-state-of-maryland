@@ -96,14 +96,23 @@ async function advanceTo(
 
 beforeEach(() => {
   localStorage.clear();
+  window.location.hash = "#/";
 });
 
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  window.location.hash = "#/";
 });
 
+async function openStart(user: ReturnType<typeof userEvent.setup>) {
+  const launch = screen.queryByRole("button", { name: "Start an assessment" });
+  if (launch) await user.click(launch);
+  await screen.findByRole("heading", { level: 2, name: "Start an assessment" });
+}
+
 async function uploadExample(user: ReturnType<typeof userEvent.setup>, loaded: LoadedExample) {
+  await openStart(user);
   await user.upload(
     screen.getByLabelText("Answers JSON file"),
     new File([JSON.stringify(loaded.rawContent)], loaded.entry.file, { type: "application/json" }),
@@ -116,6 +125,77 @@ async function uploadExample(user: ReturnType<typeof userEvent.setup>, loaded: L
 }
 
 describe("AssessmentApp", () => {
+  it("opens on the landing page and moves focus when Start opens the start screen", async () => {
+    const user = userEvent.setup();
+    render(<AssessmentApp />);
+    expect(document.activeElement?.id).not.toBe("section-heading");
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Maryland Algorithmic Impact Assessment" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/already classified as high-risk/)).toBeInTheDocument();
+    expect(
+      screen.getByText("The page writes the draft with fixed rules. Nothing is sent to a server."),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/agency draft, not an approval/)).toBeInTheDocument();
+    expect(screen.getByRole("list")).toHaveTextContent("ServiceNow request number (RITM)");
+    expect(screen.getByRole("link", { name: "Guide" })).toHaveAttribute("href", "#/guide");
+
+    await user.click(screen.getByRole("button", { name: "Start an assessment" }));
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Start an assessment" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start a new assessment" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Answers JSON file")).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Sections" })).toHaveAttribute("tabindex", "0");
+    expect(document.activeElement?.id).toBe("section-heading");
+  });
+
+  it("opens the guide placeholder and returns with the browser back button", async () => {
+    const user = userEvent.setup();
+    render(<AssessmentApp />);
+    await user.click(screen.getByRole("button", { name: "Read the guide" }));
+    expect(screen.getByRole("heading", { level: 2, name: "Guide" })).toBeInTheDocument();
+    const guide = screen.getByRole("link", { name: /user guide on GitHub/i });
+    expect(guide).toHaveAttribute("href", expect.stringContaining("/docs/user-guide.md"));
+    expect(guide).toHaveAttribute("target", "_blank");
+    expect(document.activeElement?.id).toBe("section-heading");
+
+    window.history.back();
+    expect(
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "Maryland Algorithmic Impact Assessment",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the in-progress section when Guide is opened and the back button returns", async () => {
+    const user = userEvent.setup();
+    render(<AssessmentApp />);
+    await openStart(user);
+    await user.click(screen.getByRole("button", { name: "Start a new assessment" }));
+    const ritm = screen.getByLabelText("ServiceNow request number (RITM) (required)");
+    await user.type(ritm, "RITM0012345");
+    await user.click(screen.getByRole("link", { name: "Guide" }));
+    expect(screen.getByRole("heading", { level: 2, name: "Guide" })).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("ServiceNow request number (RITM) (required)"),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Home" }));
+    expect(
+      screen.getByRole("dialog", { name: "Save a draft before going home?" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Stay" }));
+    expect(screen.getByRole("heading", { level: 2, name: "Guide" })).toBeInTheDocument();
+
+    window.history.back();
+    expect(await screen.findByLabelText("ServiceNow request number (RITM) (required)")).toHaveValue(
+      "RITM0012345",
+    );
+    expect(screen.getByRole("heading", { level: 2, name: /Section 1/ })).toBeInTheDocument();
+  });
+
   it("keeps every keystroke in the browser as the answers change", async () => {
     const user = userEvent.setup();
     const loaded = pickExampleWithAcks();
@@ -146,6 +226,7 @@ describe("AssessmentApp", () => {
       const user = userEvent.setup();
       render(<AssessmentApp />);
 
+      await openStart(user);
       await user.click(screen.getByRole("button", { name: "Start a new assessment" }));
       await user.type(
         screen.getByLabelText("ServiceNow request number (RITM) (required)"),
@@ -169,7 +250,16 @@ describe("AssessmentApp", () => {
     expect(skip).toHaveAttribute("href", "#main");
     expect(screen.getByRole("main")).toHaveAttribute("tabindex", "-1");
 
+    await openStart(user);
     await user.click(screen.getByRole("button", { name: "Start a new assessment" }));
+    await user.click(screen.getByRole("link", { name: "Skip to content" }));
+    expect(window.location.hash).toBe("#/start");
+    expect(screen.getByRole("main")).toHaveFocus();
+    expect(screen.getByRole("heading", { level: 2, name: /Section 1/ })).toBeInTheDocument();
+    await user.click(screen.getByRole("link", { name: "Guide" }));
+    expect(screen.getByRole("heading", { level: 2, name: "Guide" })).toBeInTheDocument();
+    window.history.back();
+    expect(await screen.findByRole("heading", { level: 2, name: /Section 1/ })).toBeInTheDocument();
     const cardHeadings = screen.getAllByRole("heading", { level: 3, name: /Question \d+/ });
     expect(cardHeadings.map((heading) => heading.textContent)).toEqual([
       "Question 1",
@@ -183,6 +273,7 @@ describe("AssessmentApp", () => {
     const user = userEvent.setup();
     render(<AssessmentApp />);
 
+    await openStart(user);
     await user.click(screen.getByRole("button", { name: "Start a new assessment" }));
     expect(screen.getByRole("heading", { level: 2, name: /Section 1/ })).toBeInTheDocument();
 
@@ -209,6 +300,10 @@ describe("AssessmentApp", () => {
       screen.getByRole("dialog", { name: "Save a draft before going home?" }),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Leave without saving" }));
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Maryland Algorithmic Impact Assessment" }),
+    ).toBeInTheDocument();
+    await openStart(user);
     expect(screen.getByRole("button", { name: "Continue saved draft" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Continue saved draft" }));
@@ -238,6 +333,29 @@ describe("AssessmentApp", () => {
     await user.click(screen.getByRole("button", { name: "Review and create draft" }));
 
     expect(screen.getByRole("heading", { name: "Draft report" })).toBeInTheDocument();
+    const contents = screen.getByRole("link", { name: "The AI system" });
+    expect(contents).toHaveAttribute("href", "#sec_1");
+    await user.click(contents);
+    expect(window.location.hash).toBe("#/start");
+    const section = document.getElementById("sec_1");
+    expect(section).toHaveAttribute("tabindex", "-1");
+    expect(section).toHaveFocus();
+    const row = document.querySelector("tr[id]");
+    expect(row).toBeInstanceOf(HTMLTableRowElement);
+    const rowLink = document.createElement("a");
+    rowLink.setAttribute("href", `#${row!.id}`);
+    rowLink.textContent = "Open the mitigation row";
+    document.body.append(rowLink);
+    await user.click(rowLink);
+    expect(window.location.hash).toBe("#/start");
+    expect(row).toHaveAttribute("tabindex", "-1");
+    expect(row).toHaveFocus();
+    rowLink.remove();
+    await user.click(screen.getByRole("link", { name: "Guide" }));
+    expect(screen.getByRole("heading", { level: 2, name: "Guide" })).toBeInTheDocument();
+    window.history.back();
+    expect(await screen.findByRole("heading", { name: "Draft report" })).toBeInTheDocument();
+    expect(document.getElementById("sec_1")).toBeInTheDocument();
     expect(screen.queryByRole("radio", { name: "Yes" })).not.toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Priority" })).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Recommended Practice" })).toBeInTheDocument();

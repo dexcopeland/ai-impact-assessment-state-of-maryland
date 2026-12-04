@@ -29,6 +29,99 @@ import { FieldControl } from "./fields";
 import { touchTarget } from "./form-model";
 import { FieldGrid, clusterUsesColumns, displayedQuestionNumbers, questionClusters } from "./shell";
 
+const pageHeading = "text-2xl font-semibold text-primary outline-none";
+
+class GuideDoc {
+  static url(): string {
+    return "https://github.com/dexcopeland/ai-impact-assessment-state-of-maryland/blob/main/docs/user-guide.md";
+  }
+}
+
+export function LandingScreen({ onStart, onGuide }: { onStart: () => void; onGuide: () => void }) {
+  return (
+    <div className="flex max-w-3xl flex-col gap-4">
+      <h2 id="section-heading" tabIndex={-1} className={pageHeading}>
+        Maryland Algorithmic Impact Assessment
+      </h2>
+      <div className="flex flex-col gap-3">
+        <p>
+          Use this tool to draft an Algorithmic Impact Assessment (AIA). It is for an artificial
+          intelligence (AI) system at a Maryland state agency.
+        </p>
+        <p>
+          You answer in this browser. The tool is for a use case your department already classified
+          as high-risk.
+        </p>
+        <p>The page writes the draft with fixed rules. Nothing is sent to a server.</p>
+        <p>
+          This is an agency draft, not an approval. It does not allow your agency to buy, use, or
+          deploy the system.
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          id="start-assessment"
+          type="button"
+          className={`${touchTarget} max-[42rem]:w-full`}
+          onClick={onStart}
+        >
+          Start an assessment
+        </Button>
+        <Button
+          id="read-guide"
+          type="button"
+          variant="outline"
+          className={`${touchTarget} max-[42rem]:w-full`}
+          onClick={onGuide}
+        >
+          Read the guide
+        </Button>
+      </div>
+      <Card className="text-base">
+        <CardHeader>
+          <CardTitle>How it works</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ol className="list-decimal space-y-2 pl-5">
+            <li>Have your ServiceNow request number (RITM) and the system details ready.</li>
+            <li>Answer section by section.</li>
+            <li>Save a JSON draft at any time. JSON is a text file of your answers.</li>
+            <li>Download the report package (.zip).</li>
+            <li>
+              Send the Maryland Department of Information Technology (DoIT) the signed Executive
+              Summary.
+            </li>
+          </ol>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export function GuideScreen() {
+  return (
+    <div className="flex max-w-3xl flex-col gap-4">
+      <h2 id="section-heading" tabIndex={-1} className={pageHeading}>
+        Guide
+      </h2>
+      <p>
+        The user guide explains what to have ready and how to complete the assessment. It also
+        explains the report package and what to do after you download it.
+      </p>
+      <p>
+        <a
+          href={GuideDoc.url()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-primary underline underline-offset-4"
+        >
+          Read the user guide on GitHub (opens in a new tab)
+        </a>
+      </p>
+    </div>
+  );
+}
+
 const exampleItems = [
   { value: null, label: "Choose an example" },
   ...exampleIndex.groups.flatMap((group) =>
