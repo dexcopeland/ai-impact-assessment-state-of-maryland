@@ -9,12 +9,7 @@ export function missing(section: FormSection, answers: Answers): string[] {
   for (const field of visibleFields(section, answers)) {
     if (!field.required || field.type === "info") continue;
     if (field.type === "statement") {
-      if (field.repeat === "group") {
-        for (const groupId of many(answers, "q9_groups")) {
-          if (!GROUPS.some((group) => group.id === groupId)) continue;
-          if (!text(answers, `st12e__${groupId}`)) blanks.push(`Access path for ${groupId}`);
-        }
-      } else if (field.repeat === "term") {
+      if (field.repeat === "term") {
         for (const term of CONTRACT_TERMS) {
           if (!text(answers, `st16b__${term.id}`)) blanks.push(term.label);
         }

@@ -17,9 +17,9 @@ The package is an agency draft. It does not approve the system. It does not auth
 - [What to have ready](#what-to-have-ready)
 - [Open the tool](#open-the-tool)
 - [Complete the assessment](#complete-the-assessment)
-- [How the tool chooses High or General](#how-the-tool-chooses-high-or-general)
+- [High-risk assessments](#high-risk-assessments)
 - [Prohibited uses](#prohibited-uses)
-- [Vendor certificates](#vendor-certificates)
+- [Vendor certifications](#vendor-certifications)
 - [What you receive, and what to do with it](#what-you-receive-and-what-to-do-with-it)
 - [After you download](#after-you-download)
 - [Where your answers live](#where-your-answers-live)
@@ -36,7 +36,7 @@ Some question wording and scoring rules are still proposals. The tool uses them 
 
 Use it if you are Maryland state agency staff preparing an AIA for an AI system your agency may buy, build, or use.
 
-Use it when the system is still in planning or procurement. Also use it when the system is already in a pilot or in live use. On a High or Prohibited path, Pilot and Live ask whether an impact assessment was done before deployment.
+Use it when the system is still in planning or procurement. Also use it when the system is already in a pilot or in live use. This tool is for use cases the department has already classified as high-risk. Pilot and Live ask whether an impact assessment was done before deployment.
 
 You do not have to be the Agency Lead to fill in the form. The Agency Lead still signs the Executive Summary. The form asks for that person's name, role, and email either way. The report prints all three in the acknowledgment.
 
@@ -55,12 +55,12 @@ Have these ready:
 - Which areas of life the output can affect, and whether it acts on individual people.
 - Whether the output decides, recommends or scores, or only gives information to staff.
 - The kinds of data it uses, and the data level if you know it.
-- Any vendor certificate, and whether that certificate covers this product.
-- On a High or Prohibited path, the deployment status: Planning, Procuring, Pilot, or Live.
+- For a vendor product, the certification names, a statement that the product is within that scope, and whether the results can be given to DoIT on request. Do not bring the certificate file.
+- The deployment status: Planning, Procuring, Pilot, or Live.
 
 The questions ask about the AI system. Do not paste a resident's case file, a person's case notes, or other resident data into an answer.
 
-An intake reference number is optional. It appears only on the High and Prohibited paths. It does not set the path.
+An intake reference number is optional. It does not change the assessment.
 
 ## Open the tool
 
@@ -74,23 +74,16 @@ The start screen gives you four ways in:
 
 1. **Start a new assessment.** This clears the copy stored in this browser.
 2. **Continue saved draft.** This appears when this browser already has answers. It restores that copy.
-3. **Load an example.** These are fictional drafts, so you can see how a finished form looks. Each title names the path: High-risk, General Impact Assessment, or Prohibited. The screen says the agency and system are fictional. Do not file an example as your agency's assessment.
+3. **Load an example.** These are fictional drafts, so you can see how a finished form looks. Each title starts with High-risk or Prohibited. The screen says the agency and system are fictional. Do not file an example as your agency's assessment.
 4. **Load a saved file.** Choose an answers file you saved earlier. The file is JSON (a text file of your answers).
 
 ## Complete the assessment
 
 ### Work section by section
 
-A rail on the left lists the sections that apply to your answers. **Save draft** and **Download report package (.zip)** sit at the bottom of that rail.
+A rail on the left lists the sections. **Save draft** and **Download report package (.zip)** sit at the bottom of that rail.
 
-Before the path is set, the rail shows two sections:
-
-1. About this request
-2. The AI system
-
-Answer those. The path is set from the facts in the AI system section. Once the path is General, High, or Prohibited, the later sections open.
-
-On a **High** or **Prohibited** path, the rail shows seven sections:
+The rail shows seven sections from the start:
 
 1. About this request
 2. The AI system
@@ -100,9 +93,7 @@ On a **High** or **Prohibited** path, the rail shows seven sections:
 6. Risks and safeguards
 7. Attestation
 
-On a **General** path, Status stays closed. The rail shows the other six sections, and each section uses the shorter question set. Hosting, procurement timing, threat protections, contract-term statements, and the longer safeguard list stay closed.
-
-Some questions appear only when an earlier answer makes them apply. A vendor question stays hidden when the State built the system with no vendor and no outside model. An in-scope certificate can hide questions it covers. See [Vendor certificates](#vendor-certificates).
+Some questions appear only when an earlier answer makes them apply. A vendor question stays hidden when the State built the system with no vendor and no outside model. A certification with an in-scope statement and the DoIT attestation can hide questions its controls cover. See [Vendor certifications](#vendor-certifications).
 
 Each question sits on its own card. Short fields in the same question can sit side by side on a wide screen.
 
@@ -116,7 +107,7 @@ Choose **Save and continue** to move ahead. The browser saves when you continue.
 
 You can open a section you have already reached, and any section that has no blank required answers. Other sections stay closed until you reach them. After the draft report is open, you can open any section in the rail. **Back** returns to the previous section.
 
-Above the section title, and again in the rail, the page names the path: not set yet, General, High, or Prohibited.
+Above the section title, and again in the rail, the page names the path: High, or Prohibited when a listed use is selected.
 
 ### Save your work
 
@@ -173,33 +164,16 @@ If a character is missing from the report fonts, the page names that character a
 
 Downloading does not send anything to DoIT.
 
-## How the tool chooses High or General
+## High-risk assessments
 
-The path comes from facts in your answers. A certificate never moves a High path to General. The path line on a High assessment says so.
+This tool is only for use cases the department has already classified as high-risk. The full question set is open from the start. There is no shorter general assessment.
 
-Answer the path questions in **The AI system**. Until those facts are complete, the path line starts with **Path: not set yet** and the later sections stay closed. If you say the system ranks or prioritizes, and you have not said what the output acts on, the path also stays unset.
+| Path       | What you will see                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| High       | The full question set. This is the path unless a prohibited use is selected.                            |
+| Prohibited | The full question set stays open. A listed use applies. The form does not approve or reject the system. |
 
-| Path        | What you will see                                       |
-| ----------- | ------------------------------------------------------- |
-| Not set yet | Only the opening sections. Finish the path questions.   |
-| General     | The shorter question set. Status stays closed.          |
-| High        | The full question set, including Status.                |
-| Prohibited  | The full question set stays open. A listed use applies. |
-
-The path is **Prohibited** when you select a use on the prohibited list. See [Prohibited uses](#prohibited-uses).
-
-The path is **High** when any of these is true:
-
-- You mark prohibited use as Unknown. Unknown is not a confirmed prohibition.
-- You mark the affected area as Unknown.
-- You mark the decision role as Unknown.
-- The output can affect health or access to health care, people's physical safety, or critical infrastructure. That is a safety impact. It sets High even when the output only gives information to staff.
-- The output can affect a rights area, and the output is a basis for a decision or action. A basis means the output decides or acts on its own, or it recommends or scores and staff decide. Information that staff do not act on is not a basis.
-- The system identifies people from faces, voices, or other body features, or it ranks or prioritizes individual people, and that output is a basis for a decision or action. Ranking places, areas, or groups does not by itself meet this test. This High trigger is separate from the prohibited-use list.
-
-Rights areas are: benefits or public services, housing, money or legal rights, jobs or employment, police, corrections or community supervision, investigations, identifying people, automated enforcement that leads to tickets or citations, speech, assembly or religion, and privacy.
-
-The path is **General** when the path questions are complete and no High or Prohibited fact applies. The shorter question set opens. "None of these" on prohibited use does not by itself make the path High.
+The path is **Prohibited** when you select a use on the prohibited list. See [Prohibited uses](#prohibited-uses). Unknown is not a confirmed prohibition. None of these leaves the path High.
 
 ## Prohibited uses
 
@@ -215,11 +189,13 @@ A selected use sets the path to Prohibited. The full question set stays open. Th
 
 The policy page is [Maryland's Responsible AI Policy](https://doit.maryland.gov/policies/ai/Pages/maryland-responsible-ai-policy.aspx).
 
-## Vendor certificates
+## Vendor certifications
 
-The certificate questions stay hidden when the system was built by the State with no vendor and no outside model. In every other case, the form asks which certificates were given, and whether they cover this product.
+Certification questions appear only when question 5 says the system is a vendor product, including a vendor product the agency changed. A system built by the State, with or without an outside model, does not show them and gets no credit.
 
-These certificates can shorten overlapping questions and soften a related risk:
+The form asks you to name the certifications, write that this product is within their scope, and check that the results are available and will be provided to DoIT on request. It does not ask you to upload or paste the certificate or the report.
+
+These certifications can credit the MD-AIRF controls they cover and hide the matching questions:
 
 - SOC 2 (System and Organization Controls 2)
 - FedRAMP (Federal Risk and Authorization Management Program)
@@ -228,11 +204,11 @@ These certificates can shorten overlapping questions and soften a related risk:
 - ISO/IEC 42001 (an international AI management-system standard)
 - AIUC-1
 
-**None** and **Unknown** never count. Credit applies only when those questions are on the form, you select one of those certificates, and you say it covers this product.
+**None** and **Unknown** never count. Without the in-scope statement and the attestation, the covered questions stay on the form.
 
-A credited line in Evidence is marked "Credited (in-scope …)." The certificate does not mark the control fully met. It does not close the item by itself. Confirm that it applies to this product.
+A credited line in Evidence is marked "Credited (…)." The report names the certification as evidence and says the agency holds the results and will provide them to DoIT on request. The certification does not mark the control fully met. It does not close the item by itself. The recommended mitigation stays the MD-AIRF statement.
 
-A certificate cannot move High to General. It does not skip these questions:
+A certification does not skip these questions:
 
 - Prohibited use, affected areas, and the decision role
 - Human review of outputs that have consequences
@@ -242,7 +218,7 @@ A certificate cannot move High to General. It does not skip these questions:
 - Accuracy testing for this workflow
 - Deployment approval
 
-A certificate alone does not satisfy the contract-term statements.
+A certification alone does not satisfy the contract-term statements.
 
 ## What you receive, and what to do with it
 
@@ -259,12 +235,12 @@ This is the document the Agency Lead signs.
 It includes:
 
 - A purpose section, "About this summary." It says the summary is for the agency, that it is not an approval, that the Agency Lead signs, that you keep the full package in agency records, and that you send DoIT a copy of the signed Executive Summary. It also says DoIT did not check that your answers are accurate.
-- The system name, agency, capabilities, purpose, deployment, and decision role. On a High or Prohibited path, it includes the intake reference if you entered one.
+- The system name, agency, capabilities, purpose, deployment, and decision role. It includes the intake reference if you entered one.
 - A deadline line tied to SF&P § 3.5-803(e). When the date depends on the procurement date, the line says DoIT AI Governance will confirm it. A system built by the State, with no vendor and no outside model, does not get a date from that subsection.
 - The bottom line up front (BLUF). That block is three sentences: the outcome, the path, and the single most important reason. Follow-up steps come after those three sentences. If nothing is open, the draft says no follow-up step is open.
 - What is in place, where there is room for improvement, and the risks with recommended mitigations. Each item names the Evidence section it comes from.
 - The mitigation acknowledgments and the Agency Lead acknowledgment. That block prints the signer's name, role, and email, then the signature line.
-- On a High path only, an inventory table under SF&P § 3.5-803(b). A General or Prohibited path does not include that table.
+- On a High path, an inventory table under SF&P § 3.5-803(b). A Prohibited path does not include that table.
 
 ![The bottom line up front on a High-path draft. Three sentences state the outcome, the path, and the single most important reason. A follow-up line says no follow-up step is open for this fictional example.](images/bluf.png)
 
@@ -282,7 +258,7 @@ Evidence is the reference for the Executive Summary. For each gate and criteria 
 
 Recommended-practice checks cite controls from the Maryland AI Risk Framework (MD-AIRF), draft 0.3.1. That catalog is not adopted State policy. Those findings are recommendations. The draft line at the top of each document names the catalog version and commit.
 
-When an in-scope certificate covers a line, Evidence marks it credited. See [Vendor certificates](#vendor-certificates).
+When an attested certification covers a line, Evidence marks it credited and says the agency holds the results for DoIT. See [Vendor certifications](#vendor-certifications).
 
 **What to do with it.** Keep it in the agency's records with the rest of the package. Use it when someone asks what an Executive Summary line was based on.
 

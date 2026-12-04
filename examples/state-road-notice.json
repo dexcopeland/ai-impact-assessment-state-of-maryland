@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "form_version": "v2-structured-1.0.0",
-  "rules_version": "1.3.0",
+  "rules_version": "1.4.0",
   "saved_at": "2026-11-02T00:00:00.000Z",
   "example": true,
   "example_label": "Example data. Fictional agency and AI system. Not a real assessment.",
@@ -82,7 +82,6 @@
     "st12b__evidence": "Notice control file RN-07 record for 12b, tested 12 March 2026, owner: traffic supervisor. The record supports the selected statement.",
     "st12c": "reviewed",
     "st12c__evidence": "Notice control file RN-07 record for 12c, tested 12 March 2026, owner: traffic supervisor. The record supports the selected statement.",
-    "st12e__general_public": "fits",
     "st14a": "informal",
     "st14b": "logged",
     "st14b__evidence": "Notice control file RN-07 record for 14b, tested 12 March 2026, owner: traffic supervisor. The record supports the selected statement.",
@@ -121,13 +120,15 @@
   },
   "assessment_path": "high",
   "assessment_path_reasons": [
-    "Q8 names People's physical safety, so this is a safety impact."
+    "This use is assessed as high-risk because the department classified it before this assessment."
   ],
   "cert_credits": {
     "active": false,
     "certs": [],
     "product_in_scope": false,
+    "attested": false,
     "shortened": [],
-    "softened_mitigations": []
+    "softened_mitigations": [],
+    "scope_statement": ""
   }
 }

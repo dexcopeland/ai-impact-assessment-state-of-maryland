@@ -7,7 +7,6 @@ import { findingTemplates, q13Lines } from "../src/engine/findings";
 import { STATEMENTS } from "../src/content/statements";
 import { BLUF_OUTCOME, buildBluf } from "../src/engine/bluf";
 import { evaluate } from "../src/engine/evaluate";
-import { deriveAssessmentPath } from "../src/engine/path";
 import {
   dataLevel,
   displayedSamePlace,
@@ -107,7 +106,7 @@ describe("evaluation engine", () => {
   });
 
   it("maps every statement set, including the unknown choice", () => {
-    expect(STATEMENTS).toHaveLength(32);
+    expect(STATEMENTS).toHaveLength(29);
     for (const item of STATEMENTS) {
       expect(item.proposed).toBe(true);
       expect(item.choices.some((choice) => choice.value === "unknown")).toBe(true);
@@ -501,8 +500,8 @@ describe("evaluation engine", () => {
   it("counts fewer visible questions after the branching rules", () => {
     const s01 = buildScenario(SCENARIOS.find((item) => item.id === "S01")!);
     const s03 = buildScenario(SCENARIOS.find((item) => item.id === "S03")!);
-    expect(countVisibleQuestions(s01.answers)).toBe(77);
-    expect(countVisibleQuestions(s03.answers)).toBe(70);
+    expect(countVisibleQuestions(s01.answers)).toBe(76);
+    expect(countVisibleQuestions(s03.answers)).toBe(69);
   });
 
   it("flags each published prohibited use without a go or no-go decision", () => {
@@ -598,19 +597,21 @@ describe("evaluation engine", () => {
     expect(planning.mitigations.some((item) => item.timing === "Before use")).toBe(false);
   });
 
-  it("keeps a C5 unknown path at Partial and withholds access mitigation for a general effect", () => {
-    const result = evaluate(
+  it("marks affected groups met when a group is named and gap when none is named", () => {
+    const named = evaluate(
       file({
         ...base,
         q9_groups: ["disabilities"],
         q9_rel__disabilities: "affected_in_general",
         q12_outside: "yes",
-        st12e__disabilities: "unknown",
       }),
     );
-    expect(result.criteria.find((item) => item.id === "C5")?.status).toBe("Partial");
-    expect(result.mitigations.some((item) => item.id === "M-ACCESS")).toBe(false);
-    expect(result.followups.some((item) => item.q === 12)).toBe(true);
+    expect(named.criteria.find((item) => item.id === "C5")?.status).toBe("Met");
+    expect(named.mitigations.some((item) => item.id === "M-ACCESS" || item.id === "M-LANG")).toBe(
+      false,
+    );
+    const unnamed = evaluate(file({ ...base, q9_groups: [], q12_outside: "yes" }));
+    expect(unnamed.criteria.find((item) => item.id === "C5")?.status).toBe("Gap");
   });
 
   it("prints the Agency Lead name, role, and email on both answers", () => {
@@ -767,10 +768,10 @@ describe("non-catalog Q13 values", () => {
   });
 });
 
-describe("hidden High-only answers on the General path", () => {
+describe("oversight and vendor sentences on the high-risk path", () => {
   const evidence =
     "Control file CF-14 records the procedure and the last test date for this safeguard.";
-  const general: AnswerFile["answers"] = {
+  const answers: AnswerFile["answers"] = {
     q4_name: "Queue Helper",
     q5_builder: "vendor_product",
     q6_capabilities: ["classifies_scores"],
@@ -785,89 +786,35 @@ describe("hidden High-only answers on the General path", () => {
     q25_confirm: ["confirm"],
     st11a: "every_written",
     st11a__evidence: evidence,
+    st11b: "both",
+    st11b__evidence: evidence,
+    st11c: "every",
+    st11c__evidence: evidence,
     st12a: "at_decision",
     st12a__evidence: evidence,
+    st12b: "set_path",
+    st12b__evidence: evidence,
+    st12c: "reviewed",
+    st12c__evidence: evidence,
     st15a: "everywhere",
     st15a__evidence: evidence,
     st15b: "controls",
     st15b__evidence: evidence,
     st16a: "banned",
     st16a__evidence: evidence,
+    st16b__responsibilities: "signed",
+    st16b__model_change_notice: "signed",
+    st16b__incident_notice: "signed",
     st21a: "recorded",
     st21a__evidence: evidence,
     st21b: "audited",
     st21b__evidence: evidence,
+    st21c: "threshold",
+    st21c__evidence: evidence,
   };
 
-  it("does not let planted High-only contest, privacy, or drift answers change official results", () => {
-    const planted = file({
-      ...general,
-      st12b: "set_path",
-      st12b__evidence: evidence,
-      st12c: "reviewed",
-      st12c__evidence: evidence,
-      st15c: "done",
-      st15c__evidence: evidence,
-      st15d: "on_schedule",
-      st21c: "threshold",
-      st21c__evidence: evidence,
-    });
-    expect(deriveAssessmentPath(planted.answers).path).toBe("general");
-    const honest = evaluate(file(general));
-    const result = evaluate(planted);
-    expect(honest.criteria.find((item) => item.id === "C8")?.status).toBe("Gap");
-    expect(result.criteria.find((item) => item.id === "C8")?.status).toBe("Gap");
-    expect(result.criteria.find((item) => item.id === "C10")?.status).toBe(
-      honest.criteria.find((item) => item.id === "C10")?.status,
-    );
-    expect(result.criteria.find((item) => item.id === "C11")?.status).toBe(
-      honest.criteria.find((item) => item.id === "C11")?.status,
-    );
-    expect(result.items.some((item) => item.statementId === "12b")).toBe(false);
-    expect(result.items.some((item) => item.statementId === "12c")).toBe(false);
-    expect(result.items.some((item) => item.statementId === "15c")).toBe(false);
-    expect(result.items.some((item) => item.statementId === "21c")).toBe(false);
-    const appendix = appendixAnswer(planted.answers, 12);
-    expect(appendix).not.toContain("A set contact path");
-    expect(appendix).not.toContain("challenge a result");
-  });
-
-  it("does not attest to High-only controls or call a vendor system State-built", () => {
-    const result = evaluate(file(general));
-    expect(result.path).toBe("general");
-    const c9 = result.criteria.find((item) => item.id === "C9");
-    const c11 = result.criteria.find((item) => item.id === "C11");
-    const rp2 = result.rp.find((item) => item.id === "RP2");
-    expect(c9?.status).toBe("Met");
-    expect(c9?.found).toContain("reviews outputs before they take effect");
-    expect(c9?.found).toContain("does not ask about the power to change or stop");
-    expect(c9?.found).not.toContain("overrides are recorded");
-    expect(c11?.status).toBe("Met");
-    expect(c11?.found).toContain("set criteria");
-    expect(c11?.found).toContain("does not ask about monitoring after launch");
-    expect(c11?.found).not.toContain("tracked against a threshold");
-    expect(rp2?.status).toBe("Not applicable");
-    expect(rp2?.found).toContain("not on this assessment path");
-    expect(rp2?.found).toContain("does not mean the AI system was built by the State");
-    expect(rp2?.found).not.toContain("built by the State with no outside model or vendor");
-  });
-
-  it("keeps the full oversight, drift, and State-built sentences when those questions are on the path", () => {
-    const high = evaluate(
-      file({
-        ...general,
-        q8_areas: ["safety"],
-        st11b: "both",
-        st11b__evidence: evidence,
-        st11c: "every",
-        st11c__evidence: evidence,
-        st21c: "threshold",
-        st21c__evidence: evidence,
-        st16b__responsibilities: "signed",
-        st16b__model_change_notice: "signed",
-        st16b__incident_notice: "signed",
-      }),
-    );
+  it("scores oversight, drift, and contract terms, and treats a state-built system as not applicable", () => {
+    const high = evaluate(file(answers));
     expect(high.path).toBe("high");
     expect(high.criteria.find((item) => item.id === "C9")?.found).toContain(
       "overrides are recorded",
@@ -876,19 +823,9 @@ describe("hidden High-only answers on the General path", () => {
       "tracked against a threshold",
     );
     expect(high.rp.find((item) => item.id === "RP2")?.status).toBe("In place");
-    expect(high.rp.find((item) => item.id === "RP2")?.found).toContain(
-      "The contract splits responsibilities",
-    );
     expect(high.rp.find((item) => item.id === "RP2")?.found).not.toContain("built by the State");
 
-    const stateBuilt = evaluate(
-      file({
-        ...general,
-        q5_builder: "state_built",
-        q8_areas: ["safety"],
-      }),
-    );
-    expect(stateBuilt.path).toBe("high");
+    const stateBuilt = evaluate(file({ ...answers, q5_builder: "state_built" }));
     const rp2 = stateBuilt.rp.find((item) => item.id === "RP2");
     expect(rp2?.status).toBe("Not applicable");
     expect(rp2?.found).toContain("built by the State with no outside model or vendor");

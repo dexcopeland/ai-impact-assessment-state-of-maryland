@@ -52,94 +52,8 @@ function isActionCheck(id: string): boolean {
   return /^C(?:[4-9]|1[0-2])$/.test(id) || /^RP\d+$/.test(id);
 }
 
-/** High only because every path reason is an Unknown answer, with no affirmative High fact. */
-function forcedByUnknowns(result: Evaluation): boolean {
-  return (
-    result.path === "high" &&
-    result.pathReasons.length > 0 &&
-    result.pathReasons.every((item) => item.endsWith("Unknown."))
-  );
-}
-
-function isUnknownReason(reason: string): boolean {
-  return reason.endsWith("Unknown.");
-}
-
-function isSafetyReason(reason: string): boolean {
-  return !isUnknownReason(reason) && reason.includes("safety impact");
-}
-
-function isRightsReason(reason: string): boolean {
-  return !isUnknownReason(reason) && reason.includes("rights impact");
-}
-
-function isBasisCapabilityReason(reason: string): boolean {
-  return (
-    reason.includes("is a basis for a decision or action") &&
-    !isRightsReason(reason) &&
-    !isUnknownReason(reason)
-  );
-}
-
-type HighReasonKind = "both" | "rights" | "safety" | "basis" | "unknown";
-
-function highReasonKind(reasons: string[]): HighReasonKind {
-  const safety = reasons.some(isSafetyReason);
-  const rights = reasons.some(isRightsReason);
-  if (rights && safety) return "both";
-  if (safety) return "safety";
-  if (rights) return "rights";
-  if (reasons.some(isBasisCapabilityReason)) return "basis";
-  return "unknown";
-}
-
-function factsForKind(kind: HighReasonKind, reasons: string[]): string[] {
-  switch (kind) {
-    case "both":
-      return [...reasons.filter(isRightsReason), ...reasons.filter(isSafetyReason)];
-    case "rights":
-      return reasons.filter(isRightsReason);
-    case "safety":
-      return reasons.filter(isSafetyReason);
-    case "basis":
-      return reasons.filter(isBasisCapabilityReason);
-    case "unknown":
-      return reasons.filter(isUnknownReason);
-    default: {
-      const never: never = kind;
-      return never;
-    }
-  }
-}
-
-function leadForKind(kind: HighReasonKind): string {
-  switch (kind) {
-    case "both":
-      return "it impacts rights and safety";
-    case "rights":
-      return "it impacts rights";
-    case "safety":
-      return "it impacts safety";
-    case "basis":
-      return "biometric identification or individual ranking is a basis for a decision or action";
-    case "unknown":
-      return "an Unknown answer forces that path";
-    default: {
-      const never: never = kind;
-      return never;
-    }
-  }
-}
-
-/** Why the path is High. Gaps and the intake reference are not path reasons. */
-function highPathReason(result: Evaluation): string {
-  const reasons = result.pathReasons.filter((item) => !/intake|\bQ1\b/i.test(item));
-  const kind = reasons.length > 0 ? highReasonKind(reasons) : "unknown";
-  const facts = factsForKind(kind, reasons).map((item) => item.replace(/[.]+$/, ""));
-  const detail = facts.join(", and ");
-  const body = detail ? `${leadForKind(kind)}: ${detail}` : leadForKind(kind);
-  return `The single most important reason is that this use is High-risk because ${body}.`;
-}
+const HIGH_REASON =
+  "The single most important reason is that this use is High-risk because the department classified it before this assessment.";
 
 function reason(result: Evaluation): string {
   if (result.path === "prohibited" || result.prohibited) {
@@ -147,35 +61,7 @@ function reason(result: Evaluation): string {
     const sentence = use.endsWith(".") ? use.slice(0, -1) : use;
     return `The single most important reason is a prohibited use: ${sentence}.`;
   }
-  if (result.path === "high") return highPathReason(result);
-  if (result.statusConflict) {
-    return "The single most important reason is that the deployment status and the start date do not agree.";
-  }
-  const gap =
-    result.criteria.find((item) => item.status === "Gap") ??
-    result.rp.find((item) => item.status === "Not yet");
-  if (gap && isActionCheck(gap.id)) {
-    return `The single most important reason is that ${gap.id}, ${plainName(gap.name)}, is not in place.`;
-  }
-  if (result.priorDeployment) {
-    return "The single most important reason is that an impact assessment before deployment is missing or not known.";
-  }
-  const partial =
-    result.criteria.find((item) => item.status === "Partial") ??
-    result.rp.find((item) => item.status === "Partly in place");
-  if (partial && isActionCheck(partial.id)) {
-    return `The single most important reason is that ${partial.id}, ${plainName(partial.name)}, is only partly in place.`;
-  }
-  if (result.speech) {
-    return "The single most important reason is that this use touches speech, assembly or religion and needs named legal authority.";
-  }
-  const mitigation = result.mitigations.find((item) => item.id !== "M-ONGOING");
-  if (mitigation)
-    return `The single most important reason is the open safeguard ${plainName(mitigation.title)}.`;
-  if (result.path === "general") {
-    return "The single most important reason is that no High or Prohibited fact applies, and this draft does not authorize use.";
-  }
-  return "The single most important reason is that the path facts are not complete.";
+  return HIGH_REASON;
 }
 
 export const BLUF_OUTCOME = {
@@ -185,11 +71,6 @@ export const BLUF_OUTCOME = {
   highConditions: "The outcome is High, and it is ready only with conditions.",
   highClean:
     "The outcome is High, and the coded safeguards are in place, and this draft does not authorize use.",
-  generalConditions: "The outcome is General, and it is ready only with conditions.",
-  generalClean:
-    "The outcome is General, and the coded safeguards are in place, and this draft does not authorize use.",
-  highUnknowns: "The outcome is High because an Unknown answer forces that path.",
-  unset: "The outcome is not set, because the path facts are not complete.",
 } as const;
 
 function openConditions(result: Evaluation): boolean {
@@ -216,32 +97,20 @@ function openConditions(result: Evaluation): boolean {
 
 function outcomeSentence(result: Evaluation): string {
   if (result.path === "prohibited" || result.prohibited) return BLUF_OUTCOME.prohibited;
-  if (forcedByUnknowns(result)) return BLUF_OUTCOME.highUnknowns;
-  if (result.path === "high") {
-    const failed = [...result.criteria, ...result.rp].some(
-      (item) => isActionCheck(item.id) && actionKind(item.status) === "fail",
-    );
-    if (failed) return BLUF_OUTCOME.highGaps;
-    if (openConditions(result)) return BLUF_OUTCOME.highConditions;
-    return BLUF_OUTCOME.highClean;
-  }
-  if (result.path === "general") {
-    if (openConditions(result)) return BLUF_OUTCOME.generalConditions;
-    return BLUF_OUTCOME.generalClean;
-  }
-  return BLUF_OUTCOME.unset;
+  const failed = [...result.criteria, ...result.rp].some(
+    (item) => isActionCheck(item.id) && actionKind(item.status) === "fail",
+  );
+  if (failed) return BLUF_OUTCOME.highGaps;
+  if (openConditions(result)) return BLUF_OUTCOME.highConditions;
+  return BLUF_OUTCOME.highClean;
 }
 
 export function pathSentence(path: AssessmentPath): string {
   switch (path) {
     case "high":
       return "The path is High.";
-    case "general":
-      return "The path is General.";
     case "prohibited":
       return "The path is Prohibited.";
-    case "undetermined":
-      return "The path is not set yet.";
     default: {
       const never: never = path;
       return never;

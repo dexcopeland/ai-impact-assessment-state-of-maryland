@@ -13,7 +13,6 @@ import {
   TARGETS,
   labelOf,
 } from "../content/catalog";
-import { statementInAudience } from "../content/form";
 import {
   CRITERIA_META,
   DATA_TYPES,
@@ -30,7 +29,7 @@ import {
   RP_META,
   SAFETY_AREAS,
 } from "../content/rules";
-import { CONTRACT_TERMS, GROUPS, RELATIONS, STATEMENT_BY_ID, THREATS } from "../content/statements";
+import { CONTRACT_TERMS, STATEMENT_BY_ID, THREATS } from "../content/statements";
 import {
   FORM_VERSION,
   RULES_VERSION,
@@ -42,12 +41,7 @@ import {
 } from "../content/types";
 import type { Answers } from "./answers";
 import { has, many, text } from "./answers";
-import {
-  applyCertCredit,
-  certCreditSnapshot,
-  mitigationCreditCerts,
-  softenRemaining,
-} from "./credits";
+import { applyCertCredit, certCreditSnapshot, mitigationCreditCerts } from "./credits";
 import { deriveAssessmentPath } from "./path";
 import {
   areaLabels,
@@ -127,17 +121,10 @@ function middle(track: "C" | "RP"): ItemStatus {
   return track === "C" ? "Partial" : "Partly in place";
 }
 
-function individualGroup(answers: Answers, groupId: string | undefined): boolean {
-  if (!groupId) return false;
-  const relation = text(answers, `q9_rel__${groupId}`);
-  return RELATIONS.find((item) => item.id === relation)?.individual ?? false;
-}
-
 interface Instance {
   statementId: string;
   instanceId: string;
   context: string;
-  groupId?: string;
   designFact?: string | null;
   q6Excluded?: boolean;
 }
@@ -146,22 +133,16 @@ function instancesFor(answers: Answers): Instance[] {
   const list: Instance[] = [];
   const add = (id: string, extra?: Partial<Instance>) => {
     if (!showStatement(id, answers)) return;
-    if (!statementInAudience(id, answers)) return;
     list.push({
       statementId: id,
       instanceId: extra?.instanceId ?? id,
       context: extra?.context ?? "",
-      groupId: extra?.groupId,
       designFact: extra?.designFact,
       q6Excluded: extra?.q6Excluded,
     });
   };
   for (const id of ["11a", "11b", "11c", "11d"]) add(id);
-  for (const id of ["12a", "12b", "12c", "12d", "12f"]) add(id);
-  for (const groupId of selectedGroups(answers)) {
-    const group = GROUPS.find((item) => item.id === groupId);
-    add("12e", { instanceId: `12e__${groupId}`, context: group?.label ?? groupId, groupId });
-  }
+  for (const id of ["12a", "12b", "12c"]) add(id);
   for (const id of ["14a", "14b", "14c", "15a", "15b", "15c", "15d", "16a"]) add(id);
   if (showStatement("16b", answers)) {
     for (const term of CONTRACT_TERMS) {
@@ -213,10 +194,6 @@ function resolveOne(def: StatementDef, instance: Instance, answers: Answers): Re
     targetDate,
     feeds: def.feeds,
     track: def.track,
-    groupId: instance.groupId,
-    individual:
-      individualGroup(answers, instance.groupId) ||
-      (def.id === "12d" && individualGroup(answers, "limited_english")),
     designFact: undefined,
   };
 
@@ -266,11 +243,6 @@ function resolveOne(def: StatementDef, instance: Instance, answers: Answers): Re
 
   if (picked?.asks === "target_date") {
     base.needsFollowup = targetDate.length === 0;
-  }
-
-  if ((def.id === "12d" || def.id === "12e") && base.status !== "Met") {
-    base.needsFollowup = true;
-    if (!base.individual) base.mitigation = null;
   }
 
   if (base.status === "Met" || base.status === "In place") base.mitigation = null;
@@ -521,11 +493,6 @@ function buildFollowups(items: ResolvedItem[], answers: Answers, extra: Followup
   };
   for (const item of items) {
     if (!item.needsFollowup || item.notApplicable) continue;
-    if (item.statementId === "12e" && item.groupId) {
-      const name = GROUPS.find((group) => group.id === item.groupId)?.label ?? item.context;
-      add(12, `What path can ${name} use to meet this decision or service?`);
-      continue;
-    }
     if (item.evidenceFailed) {
       add(
         item.legacyQ,
@@ -545,7 +512,7 @@ function buildFollowups(items: ResolvedItem[], answers: Answers, extra: Followup
   const preferred: Record<number, string[]> = {
     10: ["M-REVIEW"],
     11: ["M-REVIEW", "M-TRAIN"],
-    12: ["M-ACCESS", "M-LANG", "M-NOTICE", "M-CONTEST", "M-ABUSE"],
+    12: ["M-NOTICE", "M-CONTEST"],
     13: ["M-PRIVACY", "M-ENCRYPT"],
     14: ["M-DATAQ"],
     15: ["M-ENCRYPT", "M-PRIVACY"],
@@ -750,16 +717,7 @@ export function evaluate(file: AnswerFile): Evaluation {
     "C",
   );
 
-  const groupItems = itemsOf(items, "12e");
-  const langItems = itemsOf(items, "12d");
-  let c5: ItemStatus;
-  if (selectedGroups(answers).length === 0) c5 = "Gap";
-  else if (groupItems.length === 0 && langItems.length === 0) c5 = "Met";
-  else
-    c5 = weakest(
-      [...groupItems, ...langItems].map((item) => item.status),
-      "C",
-    );
+  const c5: ItemStatus = selectedGroups(answers).length === 0 ? "Gap" : "Met";
 
   let c7: ItemStatus;
   let c8: ItemStatus;
@@ -777,7 +735,7 @@ export function evaluate(file: AnswerFile): Evaluation {
     );
   }
 
-  const c10Parts = ["15a", "15b", "15c", "15d", "16a", "12f"].flatMap((id) => itemsOf(items, id));
+  const c10Parts = ["15a", "15b", "15c", "15d", "16a"].flatMap((id) => itemsOf(items, id));
   let c10 = weakest(
     c10Parts.map((item) => item.status),
     "C",
@@ -834,16 +792,6 @@ export function evaluate(file: AnswerFile): Evaluation {
     !outsideYes(answers) && c7 === "Met" ? "no_outside" : c7 === "Met" ? "in_place" : undefined;
   const c8Phrase =
     !outsideYes(answers) && c8 === "Met" ? "no_outside" : c8 === "Met" ? "in_place" : undefined;
-  const c9Phrase =
-    c9 === "Met" && !(statementInAudience("11b", answers) && statementInAudience("11c", answers))
-      ? "review_only"
-      : undefined;
-  const c11Phrase =
-    c11 === "Met" && !statementInAudience("21c", answers) ? "testing_only" : undefined;
-  const rp2Phrase =
-    rp2 === "Not applicable" && vendorInvolved(answers) && !statementInAudience("16b", answers)
-      ? "contract_omitted"
-      : undefined;
   const c7Items = itemsOf(items, "12a");
   const c8Items = [...itemsOf(items, "12b"), ...itemsOf(items, "12c")];
   const c9Items = ["11a", "11b", "11c"].flatMap((id) => itemsOf(items, id));
@@ -938,8 +886,7 @@ export function evaluate(file: AnswerFile): Evaluation {
       action: def.action,
       owner: def.owner,
       sources: def.sources,
-      remaining:
-        creditCerts.length > 0 ? softenRemaining(def.remaining, creditCerts) : def.remaining,
+      remaining: def.remaining,
       timing: pickTiming(def.timing, answers, conflict),
       rpOnly: def.rpOnly,
       covers: [...covers],
@@ -973,8 +920,8 @@ export function evaluate(file: AnswerFile): Evaluation {
       qRefs: "Q10, Q11",
       keptIds: keptMitigationIds,
     }),
-    narrateTo("C5", c5, [...groupItems, ...langItems], {
-      qRefs: "Q9, Q12",
+    narrateTo("C5", c5, [], {
+      qRefs: "Q9",
       keptIds: keptMitigationIds,
     }),
     narrateTo("C6", c6, itemsOf(items, "21b"), { qRefs: "Q21", keptIds: keptMitigationIds }),
@@ -997,7 +944,6 @@ export function evaluate(file: AnswerFile): Evaluation {
       keptIds: keptMitigationIds,
     }),
     narrateTo("C9", c9, c9Items, {
-      phrase: c9Phrase,
       qRefs: "Q11",
       keptIds: keptMitigationIds,
     }),
@@ -1011,7 +957,7 @@ export function evaluate(file: AnswerFile): Evaluation {
       "C11",
       c11,
       ["21a", "21c"].flatMap((id) => itemsOf(items, id)),
-      { phrase: c11Phrase, qRefs: "Q21", keptIds: keptMitigationIds },
+      { qRefs: "Q21", keptIds: keptMitigationIds },
     ),
     narrateTo("C12", c12, itemsOf(items, "23a"), { qRefs: "Q23", keptIds: keptMitigationIds }),
   ];
@@ -1026,7 +972,6 @@ export function evaluate(file: AnswerFile): Evaluation {
       keptIds: keptMitigationIds,
     }),
     narrateTo("RP2", rp2, itemsOf(items, "16b"), {
-      phrase: rp2Phrase,
       qRefs: "Q16",
       keptIds: keptMitigationIds,
     }),
@@ -1062,10 +1007,7 @@ export function evaluate(file: AnswerFile): Evaluation {
   ];
 
   const extraFollow: Followup[] = [];
-  if (
-    (derivedPath.path === "high" || derivedPath.path === "prohibited") &&
-    text(answers, "q1_intake") === ""
-  ) {
+  if (text(answers, "q1_intake") === "") {
     extraFollow.push({
       q: 1,
       text: "Q1: What is the intake reference number for this AI system?",
@@ -1272,7 +1214,7 @@ function preferredBackup(q: number, kept: Set<string>): string {
   const map: Record<number, string[]> = {
     10: ["M-REVIEW"],
     11: ["M-REVIEW", "M-TRAIN"],
-    12: ["M-ACCESS", "M-LANG", "M-NOTICE", "M-CONTEST", "M-ABUSE"],
+    12: ["M-NOTICE", "M-CONTEST"],
     13: ["M-PRIVACY", "M-ENCRYPT"],
     14: ["M-DATAQ"],
     15: ["M-ENCRYPT", "M-PRIVACY"],

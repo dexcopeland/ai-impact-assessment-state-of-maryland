@@ -20,17 +20,13 @@ import { CONTRACT_TERMS, GROUPS, THREATS } from "./statements";
 import type { Answers } from "../engine/answers";
 import { text } from "../engine/answers";
 import { assuranceSelected, certCreditActive, shortenedFieldIds } from "../engine/credits";
-import { deriveAssessmentPath } from "../engine/path";
 import {
   selectedGroups,
   showProcessingPlace,
   showStatement,
   threatApplies,
-  vendorInvolved,
+  vendorProduct,
 } from "../engine/visibility";
-
-/** all: shared front. gate: facts that set the path. core: General short set, also shown on High. high: High and Prohibited only. */
-export type FieldAudience = "all" | "gate" | "core" | "high";
 
 export interface Field {
   id: string;
@@ -42,14 +38,12 @@ export interface Field {
   required?: boolean;
   options?: { id: string; label: string }[];
   statementId?: string;
-  repeat?: "group" | "term" | "threat";
+  repeat?: "term" | "threat";
   show?: (answers: Answers) => boolean;
   legend?: (answers: Answers) => string;
   role?: boolean;
   autocomplete?: string;
   spellcheck?: boolean;
-  /** Which path shows this field. Omitted fields are treated as high-only. */
-  audience?: FieldAudience;
 }
 
 export interface FormSection {
@@ -73,115 +67,6 @@ export function samePlaceLabel(answers: Answers): string {
   const named = place && place !== text(answers, "q6_hosting") ? place : "the place named in Q6";
   return `Is the data processed in the same place it runs (${named})?`;
 }
-const certPicked = (answers: Answers) => vendorInvolved(answers) && assuranceSelected(answers);
-
-export const FIELD_AUDIENCE: Record<string, FieldAudience> = {
-  q1_intake: "high",
-  q2_agency: "all",
-  q2_unit: "all",
-  q2_role: "all",
-  q3_is_lead: "all",
-  q3_lead_name: "all",
-  q3_lead_role: "all",
-  q3_email: "all",
-  q4_name: "all",
-  q5_builder: "all",
-  q5_vendor: "all",
-  q5_product: "all",
-  q5_version: "all",
-  q5_changes: "all",
-  q6_capabilities: "gate",
-  q6_design_facts: "high",
-  q6_method: "high",
-  q6_hosting: "high",
-  q6_description: "high",
-  q7_purpose: "all",
-  q7b_prohibited: "gate",
-  q8_areas: "gate",
-  q8_target: "gate",
-  q8_how: "high",
-  q9_groups: "core",
-  q9_other: "core",
-  q10_role: "gate",
-  q11_reviewer: "high",
-  st11a: "core",
-  st11b: "high",
-  st11c: "high",
-  st11d: "high",
-  q12_outside: "core",
-  st12a: "core",
-  st12b: "high",
-  st12c: "high",
-  st12d: "high",
-  st12e: "high",
-  st12f: "high",
-  q13_level: "core",
-  q14_data_types: "core",
-  q14_overlays: "core",
-  q14_sources: "high",
-  st14a: "high",
-  st14b: "high",
-  st14c: "high",
-  q15_same_place: "high",
-  q15_where: "high",
-  st15a: "core",
-  st15b: "core",
-  st15c: "high",
-  st15d: "high",
-  q16_note: "core",
-  st16a: "core",
-  q16_assurances: "core",
-  q16_cert_scope: "core",
-  q16_credit_note: "core",
-  st16b: "high",
-  q17_status: "high",
-  q18_procured: "high",
-  q19_start: "high",
-  q19_prior: "high",
-  q20_harm: "core",
-  q20_types: "core",
-  st20a: "high",
-  st21a: "core",
-  st21b: "core",
-  st21c: "high",
-  st21d: "high",
-  st21e: "high",
-  st22: "high",
-  st22f: "high",
-  q23_monitor: "core",
-  q23_incident: "core",
-  q23_reassess: "high",
-  st23a: "core",
-  st23b: "high",
-  st23c: "high",
-  st24a: "high",
-  st24b: "high",
-  q25_confirm: "core",
-};
-
-function audienceVisible(audience: FieldAudience, answers: Answers): boolean {
-  const path = deriveAssessmentPath(answers).path;
-  switch (audience) {
-    case "all":
-    case "gate":
-      return true;
-    case "core":
-      return path === "general" || path === "high" || path === "prohibited";
-    case "high":
-      return path === "high" || path === "prohibited";
-    default: {
-      const never: never = audience;
-      return never;
-    }
-  }
-}
-
-/** True when this statement's questions are on the current High/General path. */
-export function statementInAudience(statementId: string, answers: Answers): boolean {
-  const audience = FIELD_AUDIENCE[`st${statementId}`] ?? "high";
-  return audienceVisible(audience, answers);
-}
-
 export const SECTIONS: FormSection[] = [
   {
     id: "about",
@@ -192,8 +77,7 @@ export const SECTIONS: FormSection[] = [
         legacyQ: 1,
         type: "short",
         label: "Intake reference number",
-        audience: "high",
-        help: "Optional. If this system already has an intake reference, record it. Leave this blank if you do not. This number does not set the path.",
+        help: "Optional. If this system already has an intake reference, record it. Leave this blank if you do not.",
         autocomplete: "off",
         spellcheck: false,
       },
@@ -311,9 +195,8 @@ export const SECTIONS: FormSection[] = [
         type: "check",
         label: "What can the AI system do?",
         required: true,
-        audience: "gate",
         options: CAPABILITIES,
-        help: "Pick every capability that is true today. Identifying people from body features, or ranking individual people, can set High when the output is also a basis for a decision. A public chat does not set High by itself. Example: a chat window for residents is not High on its own. Matching a face to a case file can be.",
+        help: "Pick every capability that is true today. These facts are copied into the inventory and decide which security threats are shown. Example: a chat window for residents is a public chat. Matching a face to a case file is identifying people from body features.",
       },
       {
         id: "q6_design_facts",
@@ -361,13 +244,12 @@ export const SECTIONS: FormSection[] = [
         type: "check",
         label: "Does the AI system do any of these?",
         required: true,
-        audience: "gate",
         options: [
           ...PROHIBITED.map((item) => ({ id: item.id, label: item.label })),
           { id: "none", label: "None of these" },
           { id: "unknown", label: "Unknown" },
         ],
-        help: "These choices are the Prohibited Uses in the Responsible AI Policy, Version 1.0, Date Issued 05/23/25, section Prohibited Uses (https://doit.maryland.gov/policies/ai/Pages/maryland-responsible-ai-policy.aspx), plus None of these and Unknown. In that policy, \u201coutlined above\u201d means the Unacceptable Risk tier on the same page. A listed use sets the path to Prohibited. Unknown sets High and is not a confirmed prohibition. None of these leaves this question off the High path. The report still does not approve or reject the system.",
+        help: "These choices are the Prohibited Uses in the Responsible AI Policy, Version 1.0, Date Issued 05/23/25, section Prohibited Uses (https://doit.maryland.gov/policies/ai/Pages/maryland-responsible-ai-policy.aspx), plus None of these and Unknown. In that policy, \u201coutlined above\u201d means the Unacceptable Risk tier on the same page. A listed use is recorded as prohibited. Unknown is not a confirmed prohibition. The report does not approve or reject the system.",
       },
       {
         id: "q8_areas",
@@ -375,9 +257,8 @@ export const SECTIONS: FormSection[] = [
         type: "check",
         label: "Which areas could its output affect?",
         required: true,
-        audience: "gate",
         options: AREAS,
-        help: "A rights area plus a decision basis sets High. A safety area sets High on its own. Choose None of these when no listed area applies. Example: ordering benefit files is a rights area. A park mowing forecast is None of these. Unknown sets High. Data level, a public chat, a vendor product, or deciding alone does not set High.",
+        help: "Pick every area the output could affect. Choose None of these when no listed area applies. These areas are recorded in the assessment. They do not choose a shorter question set.",
       },
       {
         id: "q8_target",
@@ -385,9 +266,8 @@ export const SECTIONS: FormSection[] = [
         type: "radio",
         label: "What does the output pick, rank or act on?",
         required: true,
-        audience: "gate",
         options: TARGETS,
-        help: "Places or groups can set gate G5. Ranking individual people does not set G5 by itself. Ranking individual people, together with a decision basis, can set High even without a rights area. Ranking places does not. Example: ranking applicants is individual ranking. Ranking park maps is not.",
+        help: "Places or groups can set gate G5. Ranking individual people does not set G5 by itself. Example: ranking applicants is individual ranking. Ranking park maps is not.",
       },
       {
         id: "q8_how",
@@ -402,7 +282,6 @@ export const SECTIONS: FormSection[] = [
         type: "groups",
         label: "Who is affected?",
         required: true,
-        audience: "core",
         options: GROUPS,
         help: "For each group, say whether they use the system, the output acts on them one by one, or they are affected only in general.",
       },
@@ -411,7 +290,6 @@ export const SECTIONS: FormSection[] = [
         legacyQ: 9,
         type: "short",
         label: "Other groups",
-        audience: "core",
         help: "Optional. Name any group the list missed.",
       },
       {
@@ -420,9 +298,8 @@ export const SECTIONS: FormSection[] = [
         type: "radio",
         label: "What role does the output play in decisions?",
         required: true,
-        audience: "gate",
         options: ROLES,
-        help: "A basis means the output decides or staff use it to decide, including a recommendation. Information only is not a basis. Example: a supervisor uses a score to order files. That is a basis. A number on a staff screen that nobody acts on is not. Deciding alone, with no rights or safety area, does not set High. Unknown sets High.",
+        help: "A basis means the output decides or staff use it to decide, including a recommendation. Information only is not a basis. Example: a supervisor uses a score to order files. That is a basis. A number on a staff screen that nobody acts on is not.",
       },
     ],
   },
@@ -508,34 +385,6 @@ export const SECTIONS: FormSection[] = [
         required: true,
         show: (answers) => showStatement("12c", answers),
       },
-      {
-        id: "st12d",
-        legacyQ: 12,
-        type: "statement",
-        statementId: "12d",
-        label: "Language access",
-        required: true,
-        show: (answers) => showStatement("12d", answers),
-      },
-      {
-        id: "st12e",
-        legacyQ: 12,
-        type: "statement",
-        statementId: "12e",
-        repeat: "group",
-        label: "Access path for each named group",
-        required: true,
-        show: (answers) => selectedGroups(answers).length > 0,
-      },
-      {
-        id: "st12f",
-        legacyQ: 12,
-        type: "statement",
-        statementId: "12f",
-        label: "Safety for people at risk of abuse",
-        required: true,
-        show: (answers) => showStatement("12f", answers),
-      },
     ],
   },
   {
@@ -549,7 +398,7 @@ export const SECTIONS: FormSection[] = [
         label: "Highest data level",
         required: true,
         options: LEVELS,
-        help: "The level sets safeguards. It does not decide whether the system is High-risk.",
+        help: "The level sets safeguards.",
       },
       {
         id: "q14_data_types",
@@ -663,7 +512,7 @@ export const SECTIONS: FormSection[] = [
         type: "info",
         label: "Vendor terms do not apply",
         show: (answers) => text(answers, "q5_builder") === "state_built",
-        help: "Q5 is built by the State with no outside model, so the vendor statements stay hidden and RP2 is not applicable.",
+        help: "Q5 is built by the State with no outside model, so the vendor statements and the certification questions stay hidden. RP2 is not applicable. A state-built system gets no certificate credit.",
       },
       {
         id: "st16a",
@@ -678,27 +527,43 @@ export const SECTIONS: FormSection[] = [
         id: "q16_assurances",
         legacyQ: 16,
         type: "check",
-        label: "Assurances the vendor has given",
-        show: (answers) => vendorInvolved(answers),
+        label: "Certifications the vendor has given",
+        show: (answers) => vendorProduct(answers),
         options: ASSURANCES,
-        help: "Pick every certificate the vendor has given. The next question asks whether it covers this product, for every certificate, not only ISO. An in-scope certificate can shorten overlapping questions and soften the related risk. It cannot move High to General, and it does not skip human review, data level, prohibited use, training on State data, document limits, accuracy testing for this workflow, or deployment approval. A certificate does not by itself satisfy the contract-term statements.",
+        help: "Name every certification the vendor has given for this product. Credit also needs the in-scope statement and the attestation below. Without that attestation, the covered questions stay on this form. The assessment does not collect the certificate or the report. A certification does not satisfy the contract-term statements.",
       },
       {
         id: "q16_cert_scope",
         legacyQ: 16,
-        type: "radio",
-        label: "Does the certificate scope cover this product?",
-        show: certPicked,
-        options: [...YES_NO, { id: "unknown", label: "Unknown" }],
-        help: "Yes means the certificate's stated scope includes this product. No or Unknown gives no credit. Credit never changes a High path to General.",
+        type: "paragraph",
+        label: "Statement that this product is within the certification's scope",
+        required: true,
+        show: (answers) => vendorProduct(answers) && assuranceSelected(answers),
+        help: "Write that this vendor product or service is within the named certification's scope. Do not paste the certificate or the audit report.",
+      },
+      {
+        id: "q16_cert_attest",
+        legacyQ: 16,
+        type: "check",
+        label: "Attestation that the certification results are available to DoIT",
+        required: true,
+        show: (answers) => vendorProduct(answers) && assuranceSelected(answers),
+        options: [
+          {
+            id: "attest",
+            label:
+              "The certification results are available and will be provided to DoIT on request for later verification.",
+          },
+        ],
+        help: "Required for credit. The assessment does not collect the results. Without this check, the covered questions stay on the form.",
       },
       {
         id: "q16_credit_note",
         legacyQ: 16,
         type: "info",
-        label: "In-scope certificates shorten overlapping questions",
+        label: "Named certifications credit overlapping controls",
         show: certCreditActive,
-        help: "Access, encryption, logging, security threats, and some AI-management questions stay off this screen when the matching certificate covers this product. Saved answers remain in the file. Human review, data level, prohibited use, training on State data, document limits, accuracy for this workflow, and deployment approval stay on screen.",
+        help: "Questions tied to the covered MD-AIRF controls stay off this screen. Saved answers remain in the file. The certification does not close an item by itself. Human review, data level, prohibited use, training on State data, document limits, accuracy for this workflow, and deployment approval stay on screen.",
       },
       {
         id: "st16b",
@@ -932,8 +797,6 @@ export const SECTIONS: FormSection[] = [
 
 export function fieldIsVisible(field: Field, answers: Answers): boolean {
   if (field.show && !field.show(answers)) return false;
-  const audience = field.audience ?? FIELD_AUDIENCE[field.id] ?? "high";
-  if (!audienceVisible(audience, answers)) return false;
   if (shortenedFieldIds(answers).includes(field.id)) return false;
   return true;
 }
@@ -964,8 +827,7 @@ export function countVisibleQuestions(answers: Answers): number {
   for (const section of SECTIONS) {
     for (const field of visibleFields(section, answers)) {
       if (field.type === "info") continue;
-      if (field.repeat === "group") count += relations;
-      else if (field.repeat === "term") count += CONTRACT_TERMS.length;
+      if (field.repeat === "term") count += CONTRACT_TERMS.length;
       else if (field.repeat === "threat")
         count += THREATS.filter((threat) => threatApplies(threat.id, answers)).length;
       else count += 1;

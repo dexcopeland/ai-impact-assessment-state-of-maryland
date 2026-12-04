@@ -24,12 +24,10 @@ export interface ResolvedItem {
   targetDate: string;
   feeds: string[];
   track: Track;
-  groupId?: string;
-  individual: boolean;
   designFact?: string;
   /** Hidden because the Q6 answers do not fit this threat. The saved statement is ignored. */
   q6Excluded?: boolean;
-  /** An in-scope certificate overlaps this control. The status is one step softer and is not marked met. */
+  /** An evidenced certificate covers this control. The status is one step softer and is not marked met. */
   credited?: boolean;
   creditCerts?: string[];
 }
@@ -58,7 +56,7 @@ export interface LiveMitigation {
   rpOnly: boolean;
   covers: string[];
   quotes: { q: number; text: string }[];
-  /** In-scope certificate overlaps this safeguard. The action is unchanged. */
+  /** An evidenced certificate covers this safeguard. The action text stays the MD-AIRF statement. */
   softened?: boolean;
   creditCerts?: string[];
 }
@@ -79,7 +77,7 @@ export interface AnswerLine {
   statement: string;
   evidence: string;
   targetDate: string;
-  /** Certificate ids when this statement line is credited. Empty means the statement is not credited. Omitted on lead lines that are not statements. */
+  /** Certificate ids when this line is credited. Empty means it is not credited. */
   creditCerts?: string[];
 }
 

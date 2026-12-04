@@ -55,12 +55,12 @@ await page.waitForSelector("[data-slot='select-item']");
 const exampleLabels = await page.$$eval("[data-slot='select-item']", (nodes) =>
   nodes.map((node) => node.textContent ?? ""),
 );
-if (exampleLabels.length !== 14)
-  failures.push(`Expected 14 examples, found ${exampleLabels.length}.`);
+if (exampleLabels.length !== 11)
+  failures.push(`Expected 11 examples, found ${exampleLabels.length}.`);
 if (!exampleLabels.some((label) => label.includes("High-risk:")))
   failures.push("Example menu does not label a High-risk example.");
-if (!exampleLabels.some((label) => label.includes("General Impact Assessment:")))
-  failures.push("Example menu does not label a General Impact Assessment example.");
+if (exampleLabels.some((label) => label.includes("General Impact Assessment:")))
+  failures.push("Example menu still labels a General Impact Assessment.");
 if (!exampleLabels.some((label) => label.includes("Prohibited:")))
   failures.push("Example menu does not label a Prohibited example.");
 await page.click("[data-slot='select-item']::-p-text(Benefits eligibility triage)");
@@ -154,10 +154,15 @@ if (reportText.includes("Draft for DoIT AI Governance review."))
 if (reportText.includes("The risk level is High-risk."))
   failures.push("BLUF still says every draft is High-risk.");
 if (!reportText.includes("The path is High.")) failures.push("High BLUF path line missing.");
-if (!reportText.includes("High-risk because it impacts rights"))
-  failures.push("High BLUF does not say the use impacts rights.");
-if (!reportText.includes("Q8 names Benefits or public services"))
-  failures.push("High BLUF does not name the Q8 rights check.");
+if (!reportText.includes("the department classified it before this assessment"))
+  failures.push("High BLUF does not say the department already classified the use.");
+if (!reportText.includes("Benefits or public services"))
+  failures.push("High report does not name the benefits area.");
+if (!reportText.includes("Credited (SOC 2"))
+  failures.push("Vendor report does not credit the named certification.");
+if (!reportText.includes("will provide them to DoIT on request"))
+  failures.push("Vendor report does not say certification results are available to DoIT.");
+if (/attachment/i.test(reportText)) failures.push("Report still mentions an attachment.");
 if (!reportText.includes("Capabilities:"))
   failures.push("High executive summary is missing capabilities.");
 if (!reportText.includes("Inventory under SF&P § 3.5-803(b)"))
@@ -187,66 +192,54 @@ await page
   });
 
 await page.setViewport({ width: 1280, height: 900 });
+await page.click("button::-p-text(Data and vendor)");
+await page.waitForFunction(() =>
+  document.querySelector("#section-heading")?.textContent?.includes("Data and vendor"),
+);
+const vendorData = await page.$eval("#main", (node) => node.innerText);
+if (!vendorData.includes("Certifications the vendor has given"))
+  failures.push("Vendor example is missing the certification question.");
+if (!vendorData.includes("within the certification's scope"))
+  failures.push("Vendor example is missing the in-scope statement.");
+if (!vendorData.includes("provided to DoIT on request"))
+  failures.push("Vendor example is missing the certification attestation.");
+if (/attachment/i.test(vendorData))
+  failures.push("Vendor certification section still asks for an attachment.");
+await page.screenshot({ path: `${outDir}/05-vendor-certification.png` });
+
 await page.click("#go-home");
 await page.waitForSelector("#example-select");
 await page.click("#example-select");
 await page.waitForSelector("[data-slot='select-item']");
-await page.click("[data-slot='select-item']::-p-text(General Impact Assessment: Grounds forecast)");
+await page.click("[data-slot='select-item']::-p-text(Child-care subsidy review desk)");
 await page.waitForFunction(() => {
   const button = document.querySelector("#load-example");
   return button instanceof HTMLButtonElement && !button.disabled;
 });
 await page.click("#load-example");
 await page.waitForFunction(() =>
-  document.querySelector("#assessment-path")?.textContent?.includes("Path: General"),
+  document.querySelector("#assessment-path")?.textContent?.includes("Path: High"),
 );
-const generalPath = await page.$eval("#assessment-path", (node) => node.textContent ?? "");
-if (!generalPath.includes("The short question set is open."))
-  failures.push(`General path note missing: ${generalPath}`);
-if (await page.$("#q1_intake")) failures.push("General path shows the High intake reference.");
-const generalRail = await page.$eval("#progress-rail", (node) => node.innerText);
-if (/\bStatus\b/.test(generalRail)) failures.push("General rail still lists the status section.");
-if (!generalRail.includes("Attestation")) failures.push("General rail is missing attestation.");
-await page.click("button::-p-text(Risks and safeguards)");
+const statePath = await page.$eval("#assessment-path", (node) => node.textContent ?? "");
+if (!statePath.includes("already classified as high-risk"))
+  failures.push(`State-built path note missing: ${statePath}`);
+if (statePath.includes("General")) failures.push("State-built path still says General.");
+const stateRail = await page.$eval("#progress-rail", (node) => node.innerText);
+if (!stateRail.includes("Status")) failures.push("State-built rail is missing Status.");
+await page.click("button::-p-text(Data and vendor)");
 await page.waitForFunction(() =>
-  document.querySelector("#section-heading")?.textContent?.includes("Risks"),
+  document.querySelector("#section-heading")?.textContent?.includes("Data and vendor"),
 );
-const risks = await page.$eval("#main", (node) => node.innerText);
-if (risks.includes("Protections for each threat"))
-  failures.push("General path shows the High threat questions.");
-if (!risks.includes("What could go wrong"))
-  failures.push("General path is missing what could go wrong.");
-if (!risks.includes("Accuracy testing")) failures.push("General path is missing accuracy.");
-await page.click("button::-p-text(Attestation)");
-await page.waitForFunction(() =>
-  document.querySelector("#section-heading")?.textContent?.includes("Attestation"),
-);
-const generalConfirmed = await page.$eval("#q25_confirm-confirm", (node) =>
-  node instanceof HTMLInputElement ? node.checked : node.getAttribute("aria-checked") === "true",
-);
-if (!generalConfirmed) failures.push("General example Q25 was not confirmed.");
-await page.click("button::-p-text(Review and create draft)");
-await page.waitForSelector("#report");
-const generalReport = await page.$eval("#report", (node) => node.innerText);
-if (!generalReport.includes(banner)) failures.push("General report banner missing.");
-if (!generalReport.includes("The path is General."))
-  failures.push("General BLUF path line missing.");
-if (!generalReport.includes("no High or Prohibited fact applies"))
-  failures.push("General BLUF reason missing.");
-if (!generalReport.includes("Capabilities:"))
-  failures.push("General executive summary is missing capabilities.");
-if (generalReport.includes("Inventory under SF&P § 3.5-803(b)"))
-  failures.push("General report includes the High inventory table.");
-if (generalReport.includes("The risk level is High-risk."))
-  failures.push("General BLUF still says High-risk.");
-await page.click("#download-zip");
-await page
-  .waitForFunction(() => document.body.innerText.includes("Report package downloaded"), {
-    timeout: 20000,
-  })
-  .catch(() => {
-    failures.push("General path report package download did not confirm.");
-  });
+if (await page.$("#q16_assurances"))
+  failures.push("State-built assessment shows the certification question.");
+if (await page.$("#q16_cert_scope"))
+  failures.push("State-built assessment shows the certification scope statement.");
+if (await page.$("#q16_cert_attest"))
+  failures.push("State-built assessment shows the certification attestation.");
+const stateData = await page.$eval("#main", (node) => node.innerText);
+if (!stateData.includes("Vendor terms do not apply"))
+  failures.push("State-built assessment is missing the vendor-terms note.");
+await page.screenshot({ path: `${outDir}/06-state-built-no-cert.png` });
 
 // --- Keyboard-only pass: Tab, Enter, and arrow keys only. No mouse. ---
 try {

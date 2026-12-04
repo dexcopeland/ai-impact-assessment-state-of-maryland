@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "form_version": "v2-structured-1.0.0",
-  "rules_version": "1.3.0",
+  "rules_version": "1.4.0",
   "md_airf": {
     "name": "MD-AIRF",
     "version": "0.3.1",
@@ -9,7 +9,7 @@
     "status": "draft",
     "released": null
   },
-  "statement_count": 32,
+  "statement_count": 29,
   "statements": [
     {
       "id": "11a",
@@ -366,150 +366,6 @@
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-CONTEST",
-          "asks": null,
-          "sets_gate": null
-        }
-      ]
-    },
-    {
-      "id": "12d",
-      "legacy_q": 12,
-      "title": "Language access",
-      "feeds": [
-        "C5"
-      ],
-      "timing": "TN",
-      "track": "C",
-      "proposed": true,
-      "choices": [
-        {
-          "value": "english_only",
-          "status": "Gap",
-          "mitigation": "M-LANG",
-          "asks": null,
-          "sets_gate": null
-        },
-        {
-          "value": "on_request",
-          "status": "Partial",
-          "mitigation": "M-LANG",
-          "asks": null,
-          "sets_gate": null
-        },
-        {
-          "value": "untested",
-          "status": "Partial",
-          "mitigation": "M-LANG",
-          "asks": null,
-          "sets_gate": null
-        },
-        {
-          "value": "checked",
-          "status": "Met",
-          "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
-        },
-        {
-          "value": "unknown",
-          "status": "Partial",
-          "mitigation": "M-LANG",
-          "asks": null,
-          "sets_gate": null
-        }
-      ]
-    },
-    {
-      "id": "12e",
-      "legacy_q": 12,
-      "title": "Access path for this group",
-      "feeds": [
-        "C5"
-      ],
-      "timing": "TN",
-      "track": "C",
-      "proposed": true,
-      "choices": [
-        {
-          "value": "shut_out",
-          "status": "Gap",
-          "mitigation": "M-ACCESS",
-          "asks": null,
-          "sets_gate": null
-        },
-        {
-          "value": "no_path",
-          "status": "Partial",
-          "mitigation": "M-ACCESS",
-          "asks": null,
-          "sets_gate": null
-        },
-        {
-          "value": "hard",
-          "status": "Partial",
-          "mitigation": "M-ACCESS",
-          "asks": null,
-          "sets_gate": null
-        },
-        {
-          "value": "fits",
-          "status": "Met",
-          "mitigation": null,
-          "asks": null,
-          "sets_gate": null
-        },
-        {
-          "value": "unknown",
-          "status": "Partial",
-          "mitigation": "M-ACCESS",
-          "asks": null,
-          "sets_gate": null
-        }
-      ]
-    },
-    {
-      "id": "12f",
-      "legacy_q": 12,
-      "title": "Safety for people at risk of abuse",
-      "feeds": [
-        "C10"
-      ],
-      "timing": "TN",
-      "track": "C",
-      "proposed": true,
-      "choices": [
-        {
-          "value": "none",
-          "status": "Gap",
-          "mitigation": "M-ABUSE",
-          "asks": null,
-          "sets_gate": null
-        },
-        {
-          "value": "some",
-          "status": "Partial",
-          "mitigation": "M-ABUSE",
-          "asks": null,
-          "sets_gate": null
-        },
-        {
-          "value": "planned",
-          "status": "Partial",
-          "mitigation": "M-ABUSE",
-          "asks": "target_date",
-          "sets_gate": null
-        },
-        {
-          "value": "all",
-          "status": "Met",
-          "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
-        },
-        {
-          "value": "unknown",
-          "status": "Gap",
-          "mitigation": "M-ABUSE",
           "asks": null,
           "sets_gate": null
         }
@@ -1636,34 +1492,6 @@
       ]
     },
     {
-      "id": "M-LANG",
-      "title": "Language access",
-      "timing": "TN",
-      "rp_only": false,
-      "controls": [
-        "AIRF-HUM-02",
-        "AIRF-IMP-03"
-      ]
-    },
-    {
-      "id": "M-ACCESS",
-      "title": "An access path that fits each named group",
-      "timing": "TN",
-      "rp_only": false,
-      "controls": [
-        "AIRF-IMP-03"
-      ]
-    },
-    {
-      "id": "M-ABUSE",
-      "title": "Quick exit, no saved history and safe notices",
-      "timing": "TN",
-      "rp_only": false,
-      "controls": [
-        "AIRF-IMP-04"
-      ]
-    },
-    {
       "id": "M-DATAQ",
       "title": "Record sources, check quality and limit retrieval",
       "timing": "TW",
@@ -1979,7 +1807,7 @@
   "proposed_rules": [
     {
       "id": "statement-wording",
-      "text": "All 32 safeguard statement sets, including their status and mitigation mappings, are proposals for review."
+      "text": "All 29 safeguard statement sets, including their status and mitigation mappings, are proposals for review."
     },
     {
       "id": "evidence-check",
@@ -2015,7 +1843,7 @@
     },
     {
       "id": "cap-priority",
-      "text": "When no C4–C12 item is Gap and no RP item is Not yet, mitigations are capped at 3 including Ongoing. Priority is a prohibited use or abuse-risk control, then a C5 path for a group that uses the system or is acted on as individuals, then other partial items by earliest timing."
+      "text": "When no C4–C12 item is Gap and no RP item is Not yet, mitigations are capped at 3 including Ongoing. Priority is a prohibited-use control, then other partial items by earliest timing."
     },
     {
       "id": "status-conflict",

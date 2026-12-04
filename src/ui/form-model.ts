@@ -1,5 +1,5 @@
 import type { Field } from "../content/form";
-import { CONTRACT_TERMS, GROUPS, RELATIONS, STATEMENT_BY_ID, THREATS } from "../content/statements";
+import { CONTRACT_TERMS, RELATIONS, STATEMENT_BY_ID, THREATS } from "../content/statements";
 import type { Answers } from "../engine/answers";
 import { many } from "../engine/answers";
 import { threatApplies } from "../engine/visibility";
@@ -60,14 +60,6 @@ export function statementInstances(
   const id = field.statementId ?? "";
   const def = STATEMENT_BY_ID[id];
   if (!def) return [];
-  if (field.repeat === "group") {
-    return many(answers, "q9_groups")
-      .filter((groupId) => GROUPS.some((group) => group.id === groupId))
-      .map((groupId) => ({
-        key: `st12e__${groupId}`,
-        title: `Access path for ${GROUPS.find((group) => group.id === groupId)?.label ?? groupId}`,
-      }));
-  }
   if (field.repeat === "term") {
     return CONTRACT_TERMS.map((term) => ({
       key: `st16b__${term.id}`,

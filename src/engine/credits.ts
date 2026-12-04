@@ -1,11 +1,11 @@
 import { ASSURANCES, labelOf } from "../content/catalog";
 import type { CertCreditSnapshot } from "../content/types";
 import type { Answers } from "./answers";
-import { many, text } from "./answers";
+import { has, many, text } from "./answers";
 import type { ResolvedItem } from "./model";
-import { vendorInvolved } from "./visibility";
+import { vendorProduct } from "./visibility";
 
-/** Certificates that can shorten overlapping questions. `none` and `unknown` never credit. */
+/** Certificates that can credit overlapping controls. `none` and `unknown` never credit. */
 export const CREDITED_CERT_IDS = [
   "soc2",
   "fedramp",
@@ -18,33 +18,60 @@ export const CREDITED_CERT_IDS = [
 export type CreditedCertId = (typeof CREDITED_CERT_IDS)[number];
 
 /**
- * Overlapping questions a certificate can shorten once the product is in scope.
- * These are defaults for this release. Never-waive fields are removed even if listed here.
+ * MD-AIRF controls each certificate can credit.
+ * The question and mitigation maps below name these same control IDs.
  */
-export const CERT_SHORTEN: Record<CreditedCertId, readonly string[]> = {
-  soc2: ["st15a", "st15b", "st15d", "st21d", "st22", "st22f"],
-  fedramp: ["st15a", "st15b", "st15c", "st15d", "st21d", "st22", "st22f"],
-  stateramp: ["st15a", "st15b", "st15c", "st15d", "st21d", "st22", "st22f"],
-  iso27001: ["st15a", "st15b", "st15d", "st21d", "st22", "st22f"],
-  iso42001: ["st11d", "st20a", "st21c", "st21e", "st24a"],
-  aiuc1: ["st11d", "st20a", "st21c", "st24a"],
+export const CERT_CONTROLS: Record<CreditedCertId, readonly string[]> = {
+  soc2: ["AIRF-DAT-04", "AIRF-INC-05", "AIRF-SDL-01", "AIRF-SDL-04"],
+  fedramp: ["AIRF-DAT-04", "AIRF-IMP-08", "AIRF-INC-05", "AIRF-SDL-01", "AIRF-SDL-04"],
+  stateramp: ["AIRF-DAT-04", "AIRF-IMP-08", "AIRF-INC-05", "AIRF-SDL-01", "AIRF-SDL-04"],
+  iso27001: ["AIRF-DAT-04", "AIRF-INC-05", "AIRF-SDL-01", "AIRF-SDL-04"],
+  iso42001: [
+    "AIRF-GOV-06",
+    "AIRF-HUM-05",
+    "AIRF-IMP-03",
+    "AIRF-INC-04",
+    "AIRF-MDL-07",
+    "AIRF-TEV-02",
+    "AIRF-TEV-04",
+  ],
+  aiuc1: ["AIRF-GOV-06", "AIRF-HUM-05", "AIRF-IMP-03", "AIRF-INC-04", "AIRF-TEV-04"],
 };
 
-/** Mitigations softened when a covering certificate is in scope. The mitigation stays; it is not waived. */
-export const CERT_SOFTEN: Record<CreditedCertId, readonly string[]> = {
-  soc2: ["M-ENCRYPT", "M-SEC", "M-LOG"],
-  fedramp: ["M-ENCRYPT", "M-SEC", "M-LOG", "M-PRIVACY"],
-  stateramp: ["M-ENCRYPT", "M-SEC", "M-LOG", "M-PRIVACY"],
-  iso27001: ["M-ENCRYPT", "M-SEC", "M-LOG"],
-  iso42001: ["M-TRAIN", "M-IMPACT", "M-ACCURACY", "M-LOG"],
-  aiuc1: ["M-TRAIN", "M-IMPACT", "M-ACCURACY"],
+/** The one control that credits a question. Never-waive questions are not listed. */
+export const QUESTION_CONTROL: Record<string, string> = {
+  st11d: "AIRF-GOV-06",
+  st15a: "AIRF-DAT-04",
+  st15b: "AIRF-DAT-04",
+  st15c: "AIRF-IMP-08",
+  st15d: "AIRF-DAT-04",
+  st20a: "AIRF-IMP-03",
+  st21c: "AIRF-TEV-04",
+  st21d: "AIRF-INC-05",
+  st21e: "AIRF-MDL-07",
+  st22: "AIRF-SDL-01",
+  st22f: "AIRF-SDL-04",
+  st24a: "AIRF-INC-04",
+};
+
+/**
+ * Soften a mitigation when every control in one group is covered.
+ * The mitigation action stays the MD-AIRF statement.
+ */
+export const MITIGATION_CREDIT: Record<string, readonly (readonly string[])[]> = {
+  "M-ENCRYPT": [["AIRF-DAT-04"]],
+  "M-SEC": [["AIRF-SDL-01", "AIRF-SDL-04"]],
+  "M-LOG": [["AIRF-INC-05"], ["AIRF-TEV-04", "AIRF-MDL-07"]],
+  "M-PRIVACY": [["AIRF-IMP-08", "AIRF-DAT-04"]],
+  "M-TRAIN": [["AIRF-GOV-06", "AIRF-HUM-05"]],
+  "M-IMPACT": [["AIRF-IMP-03"]],
+  "M-ACCURACY": [["AIRF-TEV-02"], ["AIRF-TEV-04"]],
 };
 
 /**
  * Asked even when a certificate covers nearby controls.
- * Rights and safety call, human review of consequential outputs, data level and overlays,
- * prohibited use, training on State data, retrieval limits, accuracy for this workflow,
- * and deployment approval.
+ * Human review, data level, prohibited use, training on State data, retrieval limits,
+ * accuracy for this workflow, and deployment approval.
  */
 export const NEVER_WAIVE_FIELDS = new Set([
   "q7b_prohibited",
@@ -64,9 +91,41 @@ export const NEVER_WAIVE_FIELDS = new Set([
   "q19_start",
 ]);
 
+export const CERT_ATTEST_ID = "attest";
+
+export const CERT_RESULTS_SENTENCE =
+  "The agency holds the certification results and will provide them to DoIT on request.";
+
 const CERT_ID_SET = new Set<string>(CREDITED_CERT_IDS);
 
+function controlsFor(certs: readonly CreditedCertId[]): Set<string> {
+  const covered = new Set<string>();
+  for (const cert of certs) {
+    for (const id of CERT_CONTROLS[cert]) covered.add(id);
+  }
+  return covered;
+}
+
+function controlCovers(covered: Set<string>, controlId: string): boolean {
+  return covered.has(controlId);
+}
+
+export function questionsForControls(covered: ReadonlySet<string>): string[] {
+  return Object.entries(QUESTION_CONTROL)
+    .filter(([fieldId, controlId]) => covered.has(controlId) && !NEVER_WAIVE_FIELDS.has(fieldId))
+    .map(([fieldId]) => fieldId)
+    .sort();
+}
+
+export function mitigationsForControls(covered: ReadonlySet<string>): string[] {
+  return Object.entries(MITIGATION_CREDIT)
+    .filter(([, groups]) => groups.some((group) => group.every((id) => covered.has(id))))
+    .map(([id]) => id)
+    .sort();
+}
+
 export function selectedCertIds(answers: Answers): CreditedCertId[] {
+  if (!vendorProduct(answers)) return [];
   return many(answers, "q16_assurances").filter((id): id is CreditedCertId => CERT_ID_SET.has(id));
 }
 
@@ -74,29 +133,34 @@ export function assuranceSelected(answers: Answers): boolean {
   return selectedCertIds(answers).length > 0;
 }
 
-export function productInScope(answers: Answers): boolean {
-  return text(answers, "q16_cert_scope") === "yes";
+export function scopeStatement(answers: Answers): string {
+  return text(answers, "q16_cert_scope").trim();
 }
 
-/** Credit applies only when a vendor certificate covers this product. */
+export function certAttested(answers: Answers): boolean {
+  return has(answers, "q16_cert_attest", CERT_ATTEST_ID);
+}
+
+/** Credit applies only for a vendor product, a named certificate, an in-scope statement, and the attestation. */
 export function certCreditActive(answers: Answers): boolean {
-  return vendorInvolved(answers) && productInScope(answers) && selectedCertIds(answers).length > 0;
+  return (
+    vendorProduct(answers) &&
+    selectedCertIds(answers).length > 0 &&
+    scopeStatement(answers).length > 0 &&
+    certAttested(answers)
+  );
 }
 
 export function shortenedFieldIds(answers: Answers): string[] {
   if (!certCreditActive(answers)) return [];
-  const ids = new Set<string>();
-  for (const cert of selectedCertIds(answers)) {
-    for (const fieldId of CERT_SHORTEN[cert]) {
-      if (!NEVER_WAIVE_FIELDS.has(fieldId)) ids.add(fieldId);
-    }
-  }
-  return [...ids].sort();
+  return questionsForControls(controlsFor(selectedCertIds(answers)));
 }
 
 export function certsCoveringField(fieldId: string, answers: Answers): CreditedCertId[] {
   if (!certCreditActive(answers) || NEVER_WAIVE_FIELDS.has(fieldId)) return [];
-  return selectedCertIds(answers).filter((cert) => CERT_SHORTEN[cert].includes(fieldId));
+  const controlId = QUESTION_CONTROL[fieldId];
+  if (!controlId) return [];
+  return selectedCertIds(answers).filter((cert) => controlCovers(controlsFor([cert]), controlId));
 }
 
 function statementFieldId(statementId: string): string {
@@ -106,30 +170,31 @@ function statementFieldId(statementId: string): string {
 export function certCreditSnapshot(answers: Answers): CertCreditSnapshot {
   const certs = selectedCertIds(answers);
   const active = certCreditActive(answers);
-  const softened = new Set<string>();
-  if (active) {
-    for (const cert of certs) {
-      for (const id of CERT_SOFTEN[cert]) softened.add(id);
-    }
-  }
+  const covered = active ? controlsFor(certs) : new Set<string>();
   return {
     active,
     certs,
-    product_in_scope: productInScope(answers),
-    shortened: shortenedFieldIds(answers),
-    softened_mitigations: [...softened].sort(),
+    product_in_scope: scopeStatement(answers).length > 0,
+    attested: certAttested(answers),
+    shortened: active ? questionsForControls(covered) : [],
+    softened_mitigations: active ? mitigationsForControls(covered) : [],
+    scope_statement: scopeStatement(answers),
   };
 }
 
 export function certCreditLabels(certs: readonly string[]): string {
   const labels = certs.map((id) => labelOf(ASSURANCES, id));
-  if (labels.length === 0) return "the in-scope certificate";
-  if (labels.length === 1) return labels[0] ?? "the in-scope certificate";
+  if (labels.length === 0) return "the named certificate";
+  if (labels.length === 1) return labels[0] ?? "the named certificate";
   if (labels.length === 2) return `${labels[0]} and ${labels[1]}`;
   return `${labels.slice(0, -1).join(", ")}, and ${labels[labels.length - 1]}`;
 }
 
-/** One step softer. A certificate does not mark the control met. */
+export function creditedStatus(certs: readonly string[]): string {
+  return `Credited (${certCreditLabels(certs)})`;
+}
+
+/** One step softer. A certificate does not mark the control met. The action text is unchanged. */
 export function applyCertCredit(item: ResolvedItem, answers: Answers): ResolvedItem {
   const certs = certsCoveringField(statementFieldId(item.statementId), answers);
   if (certs.length === 0 || item.notApplicable || item.q6Excluded) return item;
@@ -151,10 +216,10 @@ export function mitigationCreditCerts(
 ): CreditedCertId[] {
   if (!certCreditActive(answers)) return [];
   if (!triggers.some((item) => item.credited)) return [];
-  return selectedCertIds(answers).filter((cert) => CERT_SOFTEN[cert].includes(mitigationId));
-}
-
-export function softenRemaining(remaining: string, certs: readonly string[]): string {
-  const names = certCreditLabels(certs);
-  return `${remaining} In-scope ${names} covers the baseline for this safeguard. Confirm it applies to this product. The certificate does not close the item by itself.`;
+  const groups = MITIGATION_CREDIT[mitigationId];
+  if (!groups) return [];
+  return selectedCertIds(answers).filter((cert) => {
+    const covered = controlsFor([cert]);
+    return groups.some((group) => group.every((id) => covered.has(id)));
+  });
 }

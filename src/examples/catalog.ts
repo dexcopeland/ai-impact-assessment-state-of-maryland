@@ -2,8 +2,7 @@ import type { ExampleSpec } from "./build";
 
 /**
  * Dropdown order within each builder group runs from fewest residual risks to most.
- * Each title names the assessment path (High-risk, General Impact Assessment, or Prohibited)
- * so the picker matches deriveAssessmentPath for that example.
+ * Each title names High-risk or Prohibited. Every example is assessed on the high-risk question set.
  */
 export const EXAMPLES: ExampleSpec[] = [
   {
@@ -100,56 +99,6 @@ export const EXAMPLES: ExampleSpec[] = [
       st14a: "informal",
     },
     dates: { st21b: "2026-11-15" },
-  },
-  {
-    id: "state-park-schedule",
-    group: "state",
-    title: "General Impact Assessment: Park mowing schedule helper (state-built system)",
-    description:
-      "Crew leads use a state-built forecast of mowing time. It does not decide a service for a person.",
-    profile: "strong",
-    agency: "Maryland Civic Grounds Office (fictional)",
-    unit: "Park maintenance unit (fictional)",
-    system: "Park Mowing Schedule Helper (fictional)",
-    artifact: "Grounds control file PG-03",
-    owner: "crew coordinator",
-    answers: {
-      q5_builder: "state_built",
-      q5_changes: "State staff loaded public park maps. No vendor and no outside model.",
-      q6_capabilities: ["ranks", "predicts"],
-      q6_design_facts: ["no_free_text_input", "no_personal_info", "outputs_not_passed"],
-      q6_method: "statistical",
-      q6_hosting: "agency_network",
-      q6_description:
-        "The helper forecasts how long mowing will take on each park map and suggests a weekly order for crews. It runs on the agency network. A crew coordinator sets the real schedule. Fictional system.",
-      q7_purpose:
-        "Crew leads now build the weekly mowing order on a whiteboard. The helper proposes an order from acreage and season. It does not serve or deny a resident. Fictional purpose.",
-      q8_areas: ["regulatory_inspection"],
-      q8_target: "places_or_groups",
-      q8_how: "It orders park maps for routine grounds checks. It does not decide a case.",
-      q9_groups: ["state_employees", "general_public"],
-      q9_rel__state_employees: "uses_system",
-      q9_rel__general_public: "affected_in_general",
-      q10_role: "recommends",
-      q11_reviewer: "crew coordinator",
-      q12_outside: "yes",
-      q13_level: "L2",
-      q14_data_types: ["internal_data"],
-      q14_overlays: ["none"],
-      q14_sources: "Park boundary maps and crew schedules held by the park maintenance unit.",
-      q17_status: "live",
-      q19_start: "2025-08-04",
-      q19_prior: "yes",
-      q20_harm:
-        "A bad forecast could send a crew to a small park first and leave a larger park late. The cost is staff time and a messier public park, not a decision about a person.",
-      q20_types: ["missed_service"],
-    },
-    statements: {
-      st21b: "none",
-      st21a: "informal",
-      st15a: "one",
-      st23a: "named_only",
-    },
   },
   {
     id: "state-visit-window",
@@ -320,7 +269,9 @@ export const EXAMPLES: ExampleSpec[] = [
       q14_overlays: ["none"],
       q14_sources: "Benefit applications held by the eligibility unit.",
       q16_assurances: ["soc2", "iso27001", "iso42001"],
-      q16_cert_scope: "yes",
+      q16_cert_scope:
+        "CaseQueue, the vendor product named in this assessment, is within the scope of the named certifications.",
+      q16_cert_attest: ["attest"],
       q17_status: "live",
       q18_procured: "before_2026_02_01",
       q19_start: "2025-10-01",
@@ -388,66 +339,6 @@ export const EXAMPLES: ExampleSpec[] = [
     },
   },
   {
-    id: "vendor-library-forecast",
-    group: "vendor",
-    title: "General Impact Assessment: Library hold-time forecast (vendor product)",
-    description:
-      "Branch leads see a vendor forecast of how long a hold might take. No case decision is made.",
-    profile: "strong",
-    agency: "Maryland Branch Reading Services (fictional)",
-    unit: "Branch operations unit (fictional)",
-    system: "Library Hold-time Forecast (fictional)",
-    artifact: "Library control file LH-05",
-    owner: "branch coordinator",
-    answers: {
-      q5_builder: "vendor_product",
-      q5_vendor: "Cedar Shelf Labs (fictional)",
-      q5_product: "HoldForecast",
-      q5_version: "1.3-example",
-      q5_changes: "None. Branch leads view the vendor forecast as sold.",
-      q6_capabilities: ["predicts"],
-      q6_design_facts: [
-        "no_free_text_input",
-        "no_personal_info",
-        "public_inputs_only",
-        "outputs_not_passed",
-      ],
-      q6_method: "statistical",
-      q6_hosting: "vendor_cloud",
-      q6_description:
-        "HoldForecast estimates how many days a public hold might take, using public circulation counts. It is a vendor product in the vendor cloud. A branch coordinator uses it as information only. Fictional system.",
-      q7_purpose:
-        "Branch leads now guess hold time from last month's counts. The forecast shows a number on the staff screen. It does not decide who receives a book or a service. Fictional purpose.",
-      q8_areas: ["regulatory_inspection"],
-      q8_target: "neither",
-      q8_how: "It shows a time estimate for a branch. It does not pick a person.",
-      q9_groups: ["general_public"],
-      q9_rel__general_public: "affected_in_general",
-      q10_role: "info_only",
-      q11_reviewer: "branch coordinator",
-      q12_outside: "yes",
-      q13_level: "L1",
-      q14_data_types: ["public_data"],
-      q14_overlays: ["none"],
-      q14_sources: "Public monthly circulation tables.",
-      q16_assurances: ["soc2"],
-      q17_status: "live",
-      q18_procured: "before_2026_02_01",
-      q19_start: "2025-07-01",
-      q19_prior: "yes",
-      q20_harm:
-        "A high estimate could make a branch order extra copies it does not need. The cost is a wasted purchase, not a decision about a resident.",
-      q20_types: ["wrong_decision"],
-    },
-    statements: {
-      st21b: "none",
-      st21a: "informal",
-      st12a: "general",
-      st15b: "practice",
-      st23a: "named_only",
-    },
-  },
-  {
     id: "vendor-waitlist",
     group: "vendor",
     title: "High-risk: Rental assistance waitlist sorter (vendor product)",
@@ -497,8 +388,6 @@ export const EXAMPLES: ExampleSpec[] = [
     },
     statements: {
       st11a: "sample",
-      st12e__low_income: "shut_out",
-      st12e__disabilities: "hard",
       st12a: "general",
       st12c: "none",
       st16a: "silent",
@@ -621,50 +510,6 @@ export const EXAMPLES: ExampleSpec[] = [
     },
   },
   {
-    id: "path-general-grounds",
-    group: "path",
-    title: "General Impact Assessment: Grounds forecast (path example)",
-    description:
-      "Crew leads see a state-built forecast of mowing time. It does not decide a service for a person.",
-    profile: "strong",
-    agency: "Maryland Civic Grounds Office (fictional)",
-    unit: "Park maintenance unit (fictional)",
-    system: "Grounds Forecast Helper (fictional)",
-    artifact: "Grounds control file GF-04",
-    owner: "crew coordinator",
-    answers: {
-      q5_builder: "state_built",
-      q5_changes: "State staff loaded public park maps. No vendor and no outside model.",
-      q6_capabilities: ["predicts"],
-      q6_design_facts: ["no_personal_info", "public_inputs_only", "outputs_not_passed"],
-      q6_method: "statistical",
-      q6_hosting: "agency_network",
-      q6_description:
-        "The helper forecasts mowing time for each park map. It runs on the agency network. A crew coordinator sets the real schedule. Fictional system.",
-      q7_purpose:
-        "Crew leads now build the weekly order on a whiteboard. The helper shows a time estimate. It does not serve or deny a resident. Fictional purpose.",
-      q8_areas: ["none"],
-      q8_target: "places_or_groups",
-      q8_how: "It orders park maps for routine grounds work. It does not decide a case.",
-      q9_groups: ["state_employees"],
-      q9_rel__state_employees: "uses_system",
-      q10_role: "info_only",
-      q11_reviewer: "crew coordinator",
-      q12_outside: "no",
-      q13_level: "L1",
-      q14_data_types: ["public_data"],
-      q14_overlays: ["none"],
-      q14_sources: "Public park boundary maps.",
-      q17_status: "planning",
-      q20_harm:
-        "A bad forecast could send a crew to a small park first. The cost is staff time, not a decision about a person.",
-      q20_types: ["missed_service"],
-      q23_monitor: "crew coordinator",
-      q23_incident: "security specialist",
-      q23_reassess: "Agency Lead",
-    },
-  },
-  {
     id: "path-prohibited-score",
     group: "path",
     title: "Prohibited: Social scoring tool (path example)",
@@ -710,10 +555,9 @@ export const EXAMPLES: ExampleSpec[] = [
   {
     id: "path-cert-vendor",
     group: "path",
-    title:
-      "General Impact Assessment: Certified hold forecast (path example, in-scope certificates)",
+    title: "High-risk: Certified hold forecast (path example, attested certifications)",
     description:
-      "A vendor forecast shows hold time. SOC 2 and ISO/IEC 27001 cover this product. The path stays General.",
+      "A vendor forecast shows hold time. SOC 2 and ISO/IEC 27001 are named, the product is stated as in scope, and the agency attests that the results are available to DoIT.",
     profile: "strong",
     agency: "Maryland Branch Reading Services (fictional)",
     unit: "Branch operations unit (fictional)",
@@ -752,7 +596,9 @@ export const EXAMPLES: ExampleSpec[] = [
       q14_overlays: ["none"],
       q14_sources: "Public monthly circulation tables.",
       q16_assurances: ["soc2", "iso27001", "aiuc1"],
-      q16_cert_scope: "yes",
+      q16_cert_scope:
+        "HoldForecast, the vendor product named in this assessment, is within the scope of the named certifications.",
+      q16_cert_attest: ["attest"],
       q17_status: "planning",
       q18_procured: "not_yet",
       q20_harm:

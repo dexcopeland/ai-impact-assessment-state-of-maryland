@@ -61,24 +61,24 @@ Prettier ignores those generated files. After a content edit, run the matching c
 
 `content/` holds the versioned content data: the proposed-rules document, the finding sentences, and the generated rules index. The engine reads the TypeScript modules in `src/content/`.
 
-| What                                                                 | File                                      |
-| -------------------------------------------------------------------- | ----------------------------------------- |
-| Version numbers                                                      | `src/content/types.ts`                    |
-| Statement sets (32)                                                  | `src/content/statements.ts`               |
-| Gates, mitigations, fixed paragraphs, sources, prohibited uses       | `src/content/rules.ts`                    |
-| Option lists, including certificates                                 | `src/content/catalog.ts`                  |
-| Form fields, help text, show and hide, High versus General questions | `src/content/form.ts`                     |
-| Proposed rules                                                       | `content/RULES.md`                        |
-| Finding sentences                                                    | `content/findings.json`                   |
-| Path from the gate facts                                             | `src/engine/path.ts`                      |
-| Certificate credit                                                   | `src/engine/credits.ts`                   |
-| Scoring                                                              | `src/engine/evaluate.ts`                  |
-| BLUF sentences                                                       | `src/engine/bluf.ts`                      |
-| Report assembly                                                      | `src/engine/report.ts`                    |
-| Zip package                                                          | `src/report/zip.ts`                       |
-| Word and PDF layout                                                  | `src/report/style.ts`                     |
-| Screens, rail, save, and zip actions                                 | `src/ui/`                                 |
-| Example drafts                                                       | `src/examples/catalog.ts` and `examples/` |
+| What                                                           | File                                      |
+| -------------------------------------------------------------- | ----------------------------------------- |
+| Version numbers                                                | `src/content/types.ts`                    |
+| Statement sets (29)                                            | `src/content/statements.ts`               |
+| Gates, mitigations, fixed paragraphs, sources, prohibited uses | `src/content/rules.ts`                    |
+| Option lists, including certificates                           | `src/content/catalog.ts`                  |
+| Form fields, help text, and show and hide                      | `src/content/form.ts`                     |
+| Proposed rules                                                 | `content/RULES.md`                        |
+| Finding sentences                                              | `content/findings.json`                   |
+| High or Prohibited path                                        | `src/engine/path.ts`                      |
+| Certificate credit                                             | `src/engine/credits.ts`                   |
+| Scoring                                                        | `src/engine/evaluate.ts`                  |
+| BLUF sentences                                                 | `src/engine/bluf.ts`                      |
+| Report assembly                                                | `src/engine/report.ts`                    |
+| Zip package                                                    | `src/report/zip.ts`                       |
+| Word and PDF layout                                            | `src/report/style.ts`                     |
+| Screens, rail, save, and zip actions                           | `src/ui/`                                 |
+| Example drafts                                                 | `src/examples/catalog.ts` and `examples/` |
 
 The page is a client-side questionnaire with a JSON save file and deterministic scoring, in the shape of Canada's [AIA tool](https://github.com/canada-ca/aia-eia-js). The output is the four-document package described in the [user guide](docs/user-guide.md).
 
@@ -88,11 +88,11 @@ Current versions in `src/content/types.ts`:
 
 - Schema `1.0.0`. An answers file with the same major version still opens.
 - Form `v2-structured-1.0.0`.
-- Rules `1.3.0`. The report cites MD-AIRF draft 0.3.1 (commit `ef41f53bf877cd9835522c9e2385d68a558cd2b1`), which is not a released catalog.
+- Rules `1.4.0`. The report cites MD-AIRF draft 0.3.1 (commit `ef41f53bf877cd9835522c9e2385d68a558cd2b1`), which is not a released catalog.
 
 Bump `RULES_VERSION` when a rule or statement changes. Loading a file stamps it with the current rules version. The Executive Summary shows a response ID. It does not print the rules version. If the answers have no response id, the id is `DRAFT-` plus a fingerprint of the answers. That fingerprint lets you compare two runs of the same file. It is not a seal.
 
-Unknown counts as a gap for a criterion, and as not yet for recommended practice. The access-path items 12d and 12e are the exception: unknown there is Partial. The answer "There is no path that fits this group" is also Partial. The mitigation list is capped at 3, including one Ongoing item, when no C4–C12 item is Gap and no recommended-practice item is Not yet. The cap and the other proposed rules are described in [`content/RULES.md`](content/RULES.md).
+Unknown counts as a gap for a criterion, and as not yet for recommended practice. The mitigation list is capped at 3, including one Ongoing item, when no C4–C12 item is Gap and no recommended-practice item is Not yet. The cap and the other proposed rules are described in [`content/RULES.md`](content/RULES.md).
 
 ## Report stack
 
@@ -104,7 +104,7 @@ The screens use React, Vite, TypeScript, and shadcn/ui with Tailwind. The palett
 
 ## Examples
 
-`examples/index.json` lists 14 fictional drafts in three groups: **Built by the State**, **A vendor product**, and **Path examples**. Each title starts with the path the answers produce: `High-risk:`, `General Impact Assessment:`, or `Prohibited:`. The dropdown loads those JSON files.
+`examples/index.json` lists 11 fictional drafts in three groups: **Built by the State**, **A vendor product**, and **Path examples**. Each title starts with `High-risk:` or `Prohibited:`. The dropdown loads those JSON files.
 
 `npm run examples` rewrites the folder from `src/examples/catalog.ts`. The screen tests expect those path labels.
 
