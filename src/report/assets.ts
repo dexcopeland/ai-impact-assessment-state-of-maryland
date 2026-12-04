@@ -8,11 +8,6 @@
 const REPORT_ASSETS = {
   "LiberationSans-Regular.ttf": new URL("../fonts/LiberationSans-Regular.ttf", import.meta.url),
   "LiberationSans-Bold.ttf": new URL("../fonts/LiberationSans-Bold.ttf", import.meta.url),
-  "LiberationSans-Italic.ttf": new URL("../fonts/LiberationSans-Italic.ttf", import.meta.url),
-  "LiberationSans-BoldItalic.ttf": new URL(
-    "../fonts/LiberationSans-BoldItalic.ttf",
-    import.meta.url,
-  ),
   "DejaVuSans.ttf": new URL("../fonts/DejaVuSans.ttf", import.meta.url),
   "DejaVuSans-Bold.ttf": new URL("../fonts/DejaVuSans-Bold.ttf", import.meta.url),
   "doit-header.jpg": new URL("../fonts/doit-header.jpg", import.meta.url),
