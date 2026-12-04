@@ -42,8 +42,6 @@ function bytesToBase64(bytes: Uint8Array): string {
 const FONT_FILES = [
   "LiberationSans-Regular.ttf",
   "LiberationSans-Bold.ttf",
-  "LiberationSans-Italic.ttf",
-  "LiberationSans-BoldItalic.ttf",
   "DejaVuSans.ttf",
   "DejaVuSans-Bold.ttf",
   "doit-header.jpg",
@@ -67,8 +65,8 @@ function ensureFonts(): Promise<LoadedFaces> {
       [REPORT_STYLE.pdfFamily]: {
         normal: "LiberationSans-Regular.ttf",
         bold: "LiberationSans-Bold.ttf",
-        italics: "LiberationSans-Italic.ttf",
-        bolditalics: "LiberationSans-BoldItalic.ttf",
+        italics: "LiberationSans-Regular.ttf",
+        bolditalics: "LiberationSans-Bold.ttf",
       },
       [REPORT_STYLE.fallbackFamily]: {
         normal: "DejaVuSans.ttf",
@@ -83,8 +81,6 @@ function ensureFonts(): Promise<LoadedFaces> {
       primary: familyCoverage([
         face("LiberationSans-Regular.ttf"),
         face("LiberationSans-Bold.ttf"),
-        face("LiberationSans-Italic.ttf"),
-        face("LiberationSans-BoldItalic.ttf"),
       ]),
       fallback: familyCoverage([face("DejaVuSans.ttf"), face("DejaVuSans-Bold.ttf")]),
     };
