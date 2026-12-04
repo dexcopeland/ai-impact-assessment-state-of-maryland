@@ -285,35 +285,37 @@ export function AssessmentApp() {
       <header
         id="site-header"
         ref={headerRef}
-        className="sticky top-0 z-30 border-b-4 border-accent-warm bg-navy text-primary-foreground shadow-[0_1px_0_rgb(0_0_0/0.28)]"
+        className="sticky top-0 z-30 bg-navy text-primary-foreground shadow-[0_1px_0_rgb(0_0_0/0.28)]"
       >
-        <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 lg:px-6">
-          <div className="min-w-[min(100%,16rem)] flex-1">
-            <h1 className="text-xl leading-tight font-bold sm:text-[1.65rem]">
-              Algorithmic Impact Assessment
-            </h1>
-            <p className="mt-1 hidden max-w-3xl text-sm leading-snug min-[42rem]:block">
-              A draft for Maryland agencies. You answer in this browser. The report is built with
-              fixed rules. Nothing is sent to a server.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 max-[42rem]:w-full">
-            <Button
-              id="go-home"
-              type="button"
-              variant="secondary"
-              className={`${touchTarget} max-[42rem]:w-full`}
-              disabled={screen === "home"}
-              onClick={requestHome}
-            >
-              Home
-            </Button>
-            <p id="header-save-status" className="sr-only" aria-live="polite">
-              {headerNote}
-            </p>
+        <div className="bg-navy pb-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-b-4 border-accent-warm px-4 py-3 lg:px-6">
+            <div className="min-w-[min(100%,16rem)] flex-1">
+              <h1 className="text-xl leading-tight font-bold sm:text-[1.65rem]">
+                Algorithmic Impact Assessment
+              </h1>
+              <p className="mt-1 hidden max-w-3xl text-sm leading-snug min-[42rem]:block">
+                A draft for Maryland agencies. You answer in this browser. The report is built with
+                fixed rules. Nothing is sent to a server.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 max-[42rem]:w-full">
+              <Button
+                id="go-home"
+                type="button"
+                variant="secondary"
+                className={`${touchTarget} max-[42rem]:w-full`}
+                disabled={screen === "home"}
+                onClick={requestHome}
+              >
+                Home
+              </Button>
+              <p id="header-save-status" className="sr-only" aria-live="polite">
+                {headerNote}
+              </p>
+            </div>
           </div>
         </div>
-        <div className="banner border-t-4 border-md-red bg-banner px-4 py-2 text-sm text-banner-foreground lg:px-6">
+        <div className="banner border-b-4 border-md-red bg-banner px-4 py-2 text-sm text-banner-foreground lg:px-6">
           {FIXED.draftBanner}
         </div>
       </header>

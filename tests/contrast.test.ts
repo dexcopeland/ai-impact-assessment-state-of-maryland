@@ -77,6 +77,7 @@ const uiPairs: Array<[string, string]> = [
   ["md-gold-dark", "md-warning"],
   ["md-gold-dark", "md-white"],
   ["md-red", "md-warning"],
+  ["md-red", "md-page"],
   ["md-gold", "md-navy"],
   ["md-cyan", "md-navy"],
   ["md-primary", "md-primary-lighter"],
