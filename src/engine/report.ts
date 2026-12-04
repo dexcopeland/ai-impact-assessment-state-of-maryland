@@ -1363,7 +1363,7 @@ export function buildReport(file: AnswerFile): ReportDoc {
 
 function citedIds(blocks: Block[]): Set<string> {
   const ids = new Set<string>();
-  const body = blocks.map((item) => item.text).join("\n");
+  const body = blocks.map((item) => blockPlain(item)).join("\n");
   for (const match of body.matchAll(/\[([A-Z]\d)\]/g)) ids.add(match[1]);
   return ids;
 }

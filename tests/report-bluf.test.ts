@@ -121,6 +121,16 @@ describe("bottom line up front", () => {
     const result = evaluate(buildScenario(scenario!));
     expect(result.prohibited).toBe(true);
     expect(result.mitigations.some((item) => item.id === "M-PROHIBITED")).toBe(true);
+    const riskCells = executive!.blocks
+      .filter((block) => block.type === "table")
+      .flatMap((block) => block.rows ?? [])
+      .flatMap((row) => row.cells);
+    expect(riskCells.some((cell) => cell.text.includes("[P1]"))).toBe(true);
+    const policy = executive!.blocks.find((block) => block.text.startsWith("[P1] "));
+    expect(policy?.text).toContain("Responsible AI Policy");
+    expect(policy?.text).toContain(
+      "https://doit.maryland.gov/policies/ai/Pages/maryland-responsible-ai-policy.aspx",
+    );
     const published = PROHIBITED.find(
       (item) => item.id === "covert_or_realtime_biometric_id_no_consent",
     );
