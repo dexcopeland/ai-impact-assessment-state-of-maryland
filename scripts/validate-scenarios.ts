@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { MdAirfAudit } from "../src/content/md-airf/audit";
+import { ScopingAudit } from "../src/engine/scoping";
 import { SCENARIOS } from "../src/scenarios/catalog";
 import { compareScenario } from "../src/scenarios/compare";
 
@@ -42,7 +43,9 @@ if (matched !== rows.length) {
   }
 }
 const citationProblems = MdAirfAudit.problems();
-if (citationProblems.length > 0) {
-  for (const problem of citationProblems) console.error(problem);
+const scopingProblems = ScopingAudit.problems();
+const problems = [...citationProblems, ...scopingProblems];
+if (problems.length > 0) {
+  for (const problem of problems) console.error(problem);
   process.exit(1);
 }

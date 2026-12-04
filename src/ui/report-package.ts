@@ -2,6 +2,11 @@ import { many, text } from "../engine/answers";
 import { buildReport } from "../engine/report";
 import type { AnswerFile } from "../content/types";
 
+export const ATTESTATION_BLOCK = "The report package stays off until the attestation is confirmed.";
+
+export const ATTESTATION_DOWNLOAD =
+  "Confirm the attestation before you download the report package. This block is a proposed rule. The on-screen draft is still available.";
+
 export function reportDownloadBlocked(file: AnswerFile): boolean {
   return !(
     text(file.answers, "q25_confirm") === "confirm" ||
@@ -11,7 +16,7 @@ export function reportDownloadBlocked(file: AnswerFile): boolean {
 
 export async function downloadReportPackage(file: AnswerFile): Promise<string> {
   if (reportDownloadBlocked(file)) {
-    return "Confirm Q25 before you download the report package. This block is a proposed rule. The on-screen draft is still available.";
+    return ATTESTATION_DOWNLOAD;
   }
   try {
     // Loaded on demand so the Word, PDF, and zip libraries stay out of the first paint.

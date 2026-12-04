@@ -167,9 +167,7 @@ describe("high path reason", () => {
       const reason = buildBluf(result).sentences[2];
       expect(reason, id).toContain("the department classified it before this assessment");
       expect(reason, id).not.toMatch(/intake|\bQ1\b/i);
-      expect(buildBluf(result).steps.some((step) => step.text.includes("intake reference"))).toBe(
-        true,
-      );
+      expect(buildBluf(result).steps.some((step) => step.text.includes("RITM"))).toBe(true);
     }
   });
 });

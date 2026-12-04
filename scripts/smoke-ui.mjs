@@ -81,15 +81,19 @@ if (selectedLook.color === selectedLook.background)
 await page.click("#load-example");
 await page.waitForSelector("#section-heading");
 const section = await page.$eval("#section-heading", (node) => node.textContent);
-if (!section?.includes("About this request")) failures.push(`Unexpected section: ${section}`);
+if (!section?.includes("High-risk intake")) failures.push(`Unexpected section: ${section}`);
 
-const agency = await page.$eval("#q2_agency", (node) => node.value);
-if (!agency.includes("fictional")) failures.push("Example agency was not loaded.");
+const agencyLoaded = await page.evaluate(() =>
+  (localStorage.getItem("md-aia-draft-v1") ?? "").includes("fictional"),
+);
+if (!agencyLoaded) failures.push("Example agency was not loaded.");
 const highPath = await page.$eval("#assessment-path", (node) => node.textContent ?? "");
 if (!highPath.includes("Path: High")) failures.push(`High path note missing: ${highPath}`);
 const highRailPath = await page.$eval("#rail-assessment-path", (node) => node.textContent ?? "");
 if (!highRailPath.includes("Path: High")) failures.push(`Rail path note missing: ${highRailPath}`);
-if (!(await page.$("#q1_intake"))) failures.push("High path hid the optional intake reference.");
+if (!(await page.$("#q1_intake"))) failures.push("High path hid the ServiceNow request number.");
+const ritmValue = await page.$eval("#q1_intake", (node) => node.value);
+if (!/^RITM\d{7,}$/.test(ritmValue)) failures.push(`Example RITM is missing: ${ritmValue}`);
 const highRail = await page.$eval("#progress-rail", (node) => node.innerText);
 if (!highRail.includes("Status")) failures.push("High rail is missing the status section.");
 const railProgress = await page.$eval(
@@ -108,7 +112,7 @@ const stepVisible = await page.evaluate(() => {
     box.bottom <= navBox.bottom + 1 &&
     box.left >= navBox.left - 1 &&
     box.right <= navBox.right + 1 &&
-    (current.textContent ?? "").includes("About this request")
+    (current.textContent ?? "").includes("High-risk intake")
   );
 });
 if (!stepVisible) failures.push("Current section step is clipped in the progress rail.");
@@ -132,7 +136,7 @@ await page.keyboard.press("Tab");
 const afterTab = await page.evaluate(() => document.activeElement?.tagName);
 if (!afterTab) failures.push("Tab did not move focus.");
 
-const attest = await page.$("button::-p-text(7. Attestation)");
+const attest = await page.$("button::-p-text(Attestation)");
 if (!attest) failures.push("Attestation step missing.");
 await attest?.click();
 await page.waitForFunction(() =>
@@ -148,6 +152,8 @@ await page.waitForSelector("#report");
 const reportText = await page.$eval("#report", (node) => node.innerText);
 if (!reportText.includes("Benefits Eligibility Triage (fictional)"))
   failures.push("Report title missing the example system.");
+if (!reportText.includes(ritmValue))
+  failures.push(`Report is missing the ServiceNow request number ${ritmValue}.`);
 if (!reportText.includes(banner)) failures.push("Draft banner missing.");
 if (reportText.includes("Draft for DoIT AI Governance review."))
   failures.push("Old DoIT-review banner is still in the report.");
@@ -192,9 +198,9 @@ await page
   });
 
 await page.setViewport({ width: 1280, height: 900 });
-await page.click("button::-p-text(Data and vendor)");
+await page.click("button::-p-text(Vendor certifications)");
 await page.waitForFunction(() =>
-  document.querySelector("#section-heading")?.textContent?.includes("Data and vendor"),
+  document.querySelector("#section-heading")?.textContent?.includes("Vendor certifications"),
 );
 const vendorData = await page.$eval("#main", (node) => node.innerText);
 if (!vendorData.includes("Certifications the vendor has given"))
@@ -226,19 +232,16 @@ if (!statePath.includes("already classified as high-risk"))
 if (statePath.includes("General")) failures.push("State-built path still says General.");
 const stateRail = await page.$eval("#progress-rail", (node) => node.innerText);
 if (!stateRail.includes("Status")) failures.push("State-built rail is missing Status.");
-await page.click("button::-p-text(Data and vendor)");
-await page.waitForFunction(() =>
-  document.querySelector("#section-heading")?.textContent?.includes("Data and vendor"),
-);
+if (stateRail.includes("Vendor certifications"))
+  failures.push("State-built rail shows the certification section.");
+if (stateRail.includes("Vendor terms"))
+  failures.push("State-built rail shows the vendor-terms section.");
 if (await page.$("#q16_assurances"))
   failures.push("State-built assessment shows the certification question.");
 if (await page.$("#q16_cert_scope"))
   failures.push("State-built assessment shows the certification scope statement.");
 if (await page.$("#q16_cert_attest"))
   failures.push("State-built assessment shows the certification attestation.");
-const stateData = await page.$eval("#main", (node) => node.innerText);
-if (!stateData.includes("Vendor terms do not apply"))
-  failures.push("State-built assessment is missing the vendor-terms note.");
 await page.screenshot({ path: `${outDir}/06-state-built-no-cert.png` });
 
 // --- Keyboard-only pass: Tab, Enter, and arrow keys only. No mouse. ---

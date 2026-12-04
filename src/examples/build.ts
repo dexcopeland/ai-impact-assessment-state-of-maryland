@@ -7,6 +7,7 @@ import {
 } from "../content/types";
 import { STATEMENT_BY_ID } from "../content/statements";
 import { stampAssessment } from "../engine/draft-state";
+import { Ritm } from "../engine/ritm";
 import type { Answers } from "../engine/answers";
 import { instanceKeys } from "../engine/evaluate";
 
@@ -76,7 +77,7 @@ function defaultEvidence(spec: ExampleSpec, statementId: string, context: string
 export function buildExample(spec: ExampleSpec): AnswerFile {
   const answers: Answers = {
     response_id: `EXAMPLE-${spec.id}`,
-    q1_intake: `EXAMPLE-HR-2026-${spec.id}`,
+    q1_intake: Ritm.example(spec.id),
     q2_agency: spec.agency,
     q2_unit: spec.unit,
     q2_role: "Agency Lead",

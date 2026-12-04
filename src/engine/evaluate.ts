@@ -1012,7 +1012,7 @@ export function evaluate(file: AnswerFile): Evaluation {
   if (text(answers, "q1_intake") === "") {
     extraFollow.push({
       q: 1,
-      text: "Q1: What is the intake reference number for this AI system?",
+      text: "Q1: What is the ServiceNow request number (RITM) for this high-risk classification?",
       mitigationId: null,
     });
   }

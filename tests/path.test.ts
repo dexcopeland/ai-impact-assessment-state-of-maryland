@@ -63,6 +63,9 @@ describe("high-risk path", () => {
     expect(shown).not.toContain("q16_assurances");
     expect(shown).not.toContain("q16_cert_scope");
     expect(shown).not.toContain("q16_cert_attest");
+    expect(
+      activeSections({ q5_builder: "state_built" }).map((section) => section.id),
+    ).not.toContain("vendor-certs");
     expect(activeSections({}).map((section) => section.id)).toContain("status");
     expect(
       SECTIONS.flatMap((section) => section.fields).some((field) => field.id.includes("attach")),
@@ -244,7 +247,9 @@ describe("vendor certification credit", () => {
     expect(shown).not.toContain("q16_cert_scope");
     expect(shown).not.toContain("q16_cert_attest");
     expect(shown).toContain("st15a");
-    expect(shown).toContain("q16_note");
+    expect(shown).not.toContain("q16_note");
+    expect(activeSections(stateBuilt).map((section) => section.id)).not.toContain("vendor-certs");
+    expect(activeSections(stateBuilt).map((section) => section.id)).not.toContain("vendor-terms");
     const result = evaluate(file(stateBuilt));
     expect(result.certCredits.active).toBe(false);
     expect(result.certCredits.certs).toEqual([]);

@@ -7,7 +7,7 @@
   "example_label": "Example data. Fictional agency and AI system. Not a real assessment.",
   "answers": {
     "response_id": "EXAMPLE-path-prohibited-score",
-    "q1_intake": "EXAMPLE-HR-2026-path-prohibited-score",
+    "q1_intake": "RITM4420397",
     "q2_agency": "Maryland Resident Scoring Desk (fictional)",
     "q2_unit": "Scoring unit (fictional)",
     "q2_role": "Agency Lead",

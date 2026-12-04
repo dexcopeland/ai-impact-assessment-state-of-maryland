@@ -2,6 +2,7 @@ import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION, type AnswerFile } from "..
 import { STATEMENT_BY_ID } from "../content/statements";
 import type { Answers } from "../engine/answers";
 import { text } from "../engine/answers";
+import { Ritm } from "../engine/ritm";
 import { instanceKeys } from "../engine/evaluate";
 
 const EVIDENCE = "Example agency file shows the control for this fictional assessment.";
@@ -26,7 +27,7 @@ export interface ScenarioSpec {
 export function buildScenario(spec: ScenarioSpec): AnswerFile {
   const answers: Answers = {
     response_id: `EXAMPLE-${spec.id}`,
-    q1_intake: `EXAMPLE-HR-2026-${spec.id}`,
+    q1_intake: Ritm.example(spec.id),
     q2_agency: spec.agency,
     q2_unit: "Example unit (fictional)",
     q2_role: "Agency Lead",

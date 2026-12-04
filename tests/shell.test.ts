@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { SECTIONS, visibleFields } from "../src/content/form";
+import { SECTIONS, activeSections, samePlaceLabel, visibleFields } from "../src/content/form";
+import { STATEMENTS } from "../src/content/statements";
+import { ATTESTATION_BLOCK, ATTESTATION_DOWNLOAD } from "../src/ui/report-package";
 import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION, type AnswerFile } from "../src/content/types";
 import {
   clusterUsesColumns,
+  displayedQuestionNumbers,
   initialMaxReached,
   persistAdvance,
   reachedAfterOpen,
@@ -13,18 +16,27 @@ import {
 
 describe("question cards", () => {
   it("groups visible fields that share a question number", () => {
-    const clusters = questionClusters(visibleFields(SECTIONS[0]!, {}));
+    const intake = SECTIONS.find((section) => section.id === "intake");
+    const about = SECTIONS.find((section) => section.id === "about");
+    expect(intake).toBeDefined();
+    expect(about).toBeDefined();
+    const clusters = questionClusters(visibleFields(intake!, {}));
     expect(clusters.map((cluster) => cluster.map((field) => field.id))).toEqual([
       ["q1_intake"],
-      ["q2_agency", "q2_unit", "q2_role"],
-      ["q3_is_lead"],
+      ["q5_builder"],
+      ["q6_method"],
+      ["q13_level"],
     ]);
+    expect(
+      questionClusters(visibleFields(about!, {})).map((cluster) =>
+        cluster.map((field) => field.id),
+      ),
+    ).toEqual([["q2_agency", "q2_unit", "q2_role"], ["q3_is_lead"]]);
     for (const answer of ["yes", "no"]) {
-      const shown = questionClusters(visibleFields(SECTIONS[0]!, { q3_is_lead: answer })).map(
-        (cluster) => cluster.map((field) => field.id),
+      const shown = questionClusters(visibleFields(about!, { q3_is_lead: answer })).map((cluster) =>
+        cluster.map((field) => field.id),
       );
       expect(shown).toEqual([
-        ["q1_intake"],
         ["q2_agency", "q2_unit", "q2_role"],
         ["q3_is_lead", "q3_lead_name", "q3_lead_role", "q3_email"],
       ]);
@@ -45,15 +57,68 @@ describe("question cards", () => {
     }
   });
 
-  it("puts the High-path effect line inside Question 8, then Question 9, then Question 10", () => {
+  it("numbers visible cards from 1 in the order shown, and keeps the stored question numbers", () => {
+    const intake = SECTIONS.find((section) => section.id === "intake");
+    expect(intake?.fields.map((field) => [field.id, field.legacyQ])).toEqual([
+      ["q1_intake", 1],
+      ["q5_builder", 5],
+      ["q6_method", 6],
+      ["q13_level", 13],
+    ]);
+
+    function numbersFor(builder: string) {
+      const answers = { q5_builder: builder };
+      return displayedQuestionNumbers(
+        activeSections(answers).map((section) => ({
+          fields: visibleFields(section, answers),
+        })),
+      );
+    }
+
+    const open = numbersFor("");
+    const intakeCards = questionClusters(visibleFields(intake!, {})).map(
+      (cluster) => cluster[0]?.id ?? "",
+    );
+    expect(intakeCards.map((id) => open.get(id))).toEqual([1, 2, 3, 4]);
+    const about = SECTIONS.find((section) => section.id === "about");
+    const aboutFirst = visibleFields(about!, {})[0]?.id ?? "";
+    expect(open.get(aboutFirst)).toBe(5);
+    expect([...open.values()]).toEqual([...open.values()].map((_, index) => index + 1));
+
+    const vendor = numbersFor("vendor_product");
+    const state = numbersFor("state_built");
+    expect(vendor.get("q17_status")).toBeGreaterThan(state.get("q17_status") ?? 0);
+    expect(state.has("q16_assurances")).toBe(false);
+    expect(vendor.get("q1_intake")).toBe(1);
+    expect(state.get("q1_intake")).toBe(1);
+  });
+
+  it("names questions in on-screen help instead of a stored question number", () => {
+    expect(samePlaceLabel({})).toBe(
+      "Is the data processed in the same place it runs (Where it runs)?",
+    );
+    expect(samePlaceLabel({ q6_hosting: "state_data_center" })).toContain("State data center");
+    for (const field of SECTIONS.flatMap((section) => section.fields)) {
+      expect(field.help ?? "", field.id).not.toMatch(/\bQ\d+\b/);
+    }
+    const excused = STATEMENTS.find((item) => item.id === "22")?.choices.find(
+      (choice) => choice.value === "does_not_apply",
+    );
+    expect(excused?.text).toBe("Does not apply, because of a design fact you selected.");
+    expect(ATTESTATION_BLOCK).not.toMatch(/\bQ\d+\b/);
+    expect(ATTESTATION_DOWNLOAD).toContain("attestation");
+    expect(ATTESTATION_DOWNLOAD).not.toMatch(/\bQ\d+\b/);
+  });
+
+  it("keeps the system fields grouped by their stored question numbers", () => {
     const section = SECTIONS.find((item) => item.id === "system");
     expect(section).toBeDefined();
     const clusters = questionClusters(visibleFields(section!, { q8_areas: ["safety"] }));
     expect(clusters.map((cluster) => cluster[0]?.legacyQ)).toEqual([4, 5, 6, 7, 8, 9, 10]);
     expect(clusters.map((cluster) => cluster.map((field) => field.id))).toEqual([
       ["q4_name"],
-      ["q5_builder", "q5_changes"],
-      ["q6_capabilities", "q6_design_facts", "q6_method", "q6_hosting", "q6_description"],
+      ["q5_changes"],
+      ["q6_capabilities", "q6_design_facts", "q6_hosting", "q6_description"],
       ["q7_purpose", "q7b_prohibited"],
       ["q8_areas", "q8_target", "q8_how"],
       ["q9_groups", "q9_other"],

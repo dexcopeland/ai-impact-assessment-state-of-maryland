@@ -7,7 +7,7 @@
   "example_label": "Example data. Fictional agency and AI system. Not a real assessment.",
   "answers": {
     "response_id": "EXAMPLE-state-subsidy-review",
-    "q1_intake": "EXAMPLE-HR-2026-state-subsidy-review",
+    "q1_intake": "RITM3487216",
     "q2_agency": "Maryland Office of Family Subsidy Standards (fictional)",
     "q2_unit": "Subsidy review unit (fictional)",
     "q2_role": "Agency Lead",

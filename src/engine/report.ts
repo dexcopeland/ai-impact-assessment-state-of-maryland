@@ -29,6 +29,7 @@ import type { AnswerFile } from "../content/types";
 import type { Answers } from "./answers";
 import { many, text } from "./answers";
 import { formatIsoDate, reportDateFromSaved } from "./dates";
+import { Ritm } from "./ritm";
 import { buildBluf, pathSentence, type FollowStep } from "./bluf";
 import { CERT_RESULTS_SENTENCE, certCreditSnapshot, creditedStatus } from "./credits";
 import { evaluate, levelSafeguard, optionLabel } from "./evaluate";
@@ -129,117 +130,121 @@ export interface ReportView {
 }
 
 const QUESTIONS: { n: number; section: string; text: string; rp?: string }[] = [
-  { n: 1, section: "Section 1: About this request", text: "Intake reference number" },
-  { n: 2, section: "Section 1: About this request", text: "Your agency or unit, and your role" },
+  {
+    n: 1,
+    section: "High-risk intake",
+    text: "ServiceNow request number (RITM) for the high-risk classification",
+  },
+  { n: 2, section: "About this request", text: "Your agency or unit, and your role" },
   {
     n: 3,
-    section: "Section 1: About this request",
+    section: "About this request",
     text: "Are you the Agency Lead who will acknowledge the report? Give the Agency Lead's name, role, and email.",
   },
-  { n: 4, section: "Section 2: The AI system", text: "Name of the AI system" },
+  { n: 4, section: "The AI system", text: "Name of the AI system" },
   {
     n: 5,
-    section: "Section 2: The AI system",
+    section: "High-risk intake",
     text: 'Who built it? Name the vendor, product and version, and any part your agency built or changed. If there is no vendor, write "Built by the State."',
   },
   {
     n: 6,
-    section: "Section 2: The AI system",
+    section: "High-risk intake",
     text: "What can the AI system do? Include the model or method it uses and where it runs.",
   },
   {
     n: 7,
-    section: "Section 2: The AI system",
+    section: "The AI system",
     text: "What is its purpose, and how will your agency use it? Describe the current process it changes.",
   },
   {
     n: 8,
-    section: "Section 2: The AI system",
+    section: "The AI system",
     text: "Which areas could its output affect, and how? For example: benefits or services, health, housing, money or legal rights, jobs, safety, law enforcement, or speech, assembly or religion.",
   },
   {
     n: 9,
-    section: "Section 2: The AI system",
+    section: "The AI system",
     text: "Who is affected? Name the groups, including any who may need extra care, such as children, older adults, people with disabilities, people with limited English or low-income residents.",
   },
   {
     n: 10,
-    section: "Section 3: Decisions and oversight",
+    section: "The AI system",
     text: "What role does the output play in decisions?",
   },
   {
     n: 11,
-    section: "Section 3: Decisions and oversight",
+    section: "Decisions and oversight",
     text: "Who reviews the output, and can they change or stop it? How are changes recorded? What training and instructions will staff get on its limits and when to check its output?",
     rp: "RP4",
   },
   {
     n: 12,
-    section: "Section 3: Decisions and oversight",
+    section: "Decisions and oversight",
     text: 'How are affected people told AI is involved, and how can they reach a person, fix their data or challenge a result? Include languages offered. Write "Not applicable" if no one outside your agency is affected.',
   },
   {
     n: 13,
-    section: "Section 4: Data and vendor",
+    section: "High-risk intake",
     text: "Highest data level the AI system uses (Data Classification Policy)",
   },
   {
     n: 14,
-    section: "Section 4: Data and vendor",
+    section: "Data",
     text: "What data does it use, learn from or pull into answers? Say where the data comes from, how you check its quality and guard it from tampering, and any special rules (for example, HIPAA, FERPA, CJIS, IRS Pub 1075 or SSA).",
     rp: "RP3",
   },
   {
     n: 15,
-    section: "Section 4: Data and vendor",
+    section: "Data",
     text: "Where is the data processed and stored, and how long is it kept? Is it encrypted at rest and in transit? What is the status of the privacy review (PTA or PIA)?",
   },
   {
     n: 16,
-    section: "Section 4: Data and vendor",
+    section: "Vendor terms and vendor certifications",
     text: 'For vendor products: Can the vendor use State data to train its models? What assurances has it given (such as SOC 2, FedRAMP, StateRAMP, ISO/IEC 27001 or 42001)? Does the contract say who is responsible for what and require notice of model changes and AI security incidents? Write "Not applicable" if built by the State.',
     rp: "RP2",
   },
-  { n: 17, section: "Section 5: Status", text: "Deployment status" },
-  { n: 18, section: "Section 5: Status", text: "When was it procured?" },
+  { n: 17, section: "Status", text: "Deployment status" },
+  { n: 18, section: "Status", text: "When was it procured?" },
   {
     n: 19,
-    section: "Section 5: Status",
+    section: "Status",
     text: 'If it is in pilot or live: When did use start, and was an impact assessment done before it was deployed? Write "Not applicable" if not in use yet.',
   },
   {
     n: 20,
-    section: "Section 6: Risks and safeguards",
+    section: "Risks and safeguards",
     text: "What could go wrong? Describe likely misuse, how the AI system could fail or get results wrong, and who is harmed or bears the cost when it does.",
     rp: "RP1",
   },
   {
     n: 21,
-    section: "Section 6: Risks and safeguards",
+    section: "Risks and safeguards",
     text: "How do you test and monitor accuracy, errors, drift and whether results differ across groups? Include what you log (such as model version) and how often you re-test, including after model updates.",
     rp: "RP6",
   },
   {
     n: 22,
-    section: "Section 6: Risks and safeguards",
+    section: "Risks and safeguards",
     text: 'What AI security protections are in place or planned? Cover prompt injection, poisoned data, model theft, data leaking through outputs, unsafe outputs passed to other systems, and any security testing such as red teaming. Write "None yet" if none.',
     rp: "RP5",
   },
   {
     n: 23,
-    section: "Section 6: Risks and safeguards",
+    section: "Risks and safeguards",
     text: "By role: Who monitors the AI system, handles incidents, tells affected people about an incident (how and how fast) and leads reassessment? How can staff raise concerns outside the team that runs it?",
     rp: "RP7",
   },
   {
     n: 24,
-    section: "Section 6: Risks and safeguards",
+    section: "Risks and safeguards",
     text: "What changes would make you re-check this assessment (for example, a new model version, new data, new tools or permissions, or a new use)? What happens to the models, data and logs when the AI system is retired?",
     rp: "RP8",
   },
   {
     n: 25,
-    section: "Section 7: Attestation",
+    section: "Attestation",
     text: "I confirm these answers are accurate to the best of my knowledge, and I understand this form is not approval.",
   },
 ];
@@ -523,7 +528,7 @@ export function appendixAnswer(answers: Answers, n: number): string {
   const push = (label: string, value: string) => {
     if (value.trim()) lines.push(`${label}: ${value.trim()}`);
   };
-  if (n === 1) push("Intake reference", text(answers, "q1_intake"));
+  if (n === 1) push("ServiceNow request number (RITM)", Ritm.display(text(answers, "q1_intake")));
   if (n === 2) {
     push("Agency", text(answers, "q2_agency"));
     push("Unit", text(answers, "q2_unit"));
@@ -550,7 +555,7 @@ export function appendixAnswer(answers: Answers, n: number): string {
     if (caps.length) lines.push(`Capabilities: ${caps.join("; ")}`);
     const facts = many(answers, "q6_design_facts").map((id) => labelOf(DESIGN_FACTS, id));
     if (facts.length) lines.push(`Design facts: ${facts.join("; ")}`);
-    push("Method", labelOf(METHODS, text(answers, "q6_method")));
+    push("AI type", labelOf(METHODS, text(answers, "q6_method")));
     push("Where it runs", labelOf(HOSTING, text(answers, "q6_hosting")));
     push("Description", text(answers, "q6_description"));
   }
@@ -961,7 +966,7 @@ function buildExecutive(
     blocks.push(
       block(
         "p",
-        `Intake reference (Q1): ${text(answers, "q1_intake") || FIXED.noIntake}`,
+        `ServiceNow request number (RITM): ${Ritm.display(text(answers, "q1_intake")) || FIXED.noIntake}`,
         "answer",
       ),
     );

@@ -7,7 +7,7 @@
   "example_label": "Example data. Fictional agency and AI system. Not a real assessment.",
   "answers": {
     "response_id": "EXAMPLE-state-road-notice",
-    "q1_intake": "EXAMPLE-HR-2026-state-road-notice",
+    "q1_intake": "RITM7726915",
     "q2_agency": "Maryland Route Notice Desk (fictional)",
     "q2_unit": "Traffic notice unit (fictional)",
     "q2_role": "Agency Lead",

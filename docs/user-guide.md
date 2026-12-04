@@ -54,13 +54,15 @@ Have these ready:
 - Whether any prohibited use applies. The list is [below](#prohibited-uses).
 - Which areas of life the output can affect, and whether it acts on individual people.
 - Whether the output decides, recommends or scores, or only gives information to staff.
-- The kinds of data it uses, and the data level if you know it.
+- The ServiceNow request number (RITM) for the high-risk classification. It looks like RITM0012345.
+- The AI type. For example, a large language model or a statistical model.
+- The kinds of data it uses, and the data level.
 - For a vendor product, the certification names, a statement that the product is within that scope, and whether the results can be given to DoIT on request. Do not bring the certificate file.
 - The deployment status: Planning, Procuring, Pilot, or Live.
 
 The questions ask about the AI system. Do not paste a resident's case file, a person's case notes, or other resident data into an answer.
 
-An intake reference number is optional. It does not change the assessment.
+The first section asks for the ServiceNow request number (RITM). It also asks who built the system, the AI type, and the data level. This form does not open ServiceNow. A number that does not look like RITM0012345 is still saved. The report prints it and says it is not a ServiceNow request number.
 
 ## Open the tool
 
@@ -83,21 +85,26 @@ The start screen gives you four ways in:
 
 A rail on the left lists the sections. **Save draft** and **Download report package (.zip)** sit at the bottom of that rail.
 
-The rail shows seven sections from the start:
+The rail lists these sections. It numbers only the sections that apply to your answers:
 
-1. About this request
-2. The AI system
-3. Decisions and oversight
-4. Data and vendor
-5. Status
-6. Risks and safeguards
-7. Attestation
+1. High-risk intake
+2. About this request
+3. The AI system
+4. Decisions and oversight
+5. Data
+6. Vendor terms
+7. Vendor certifications
+8. Status
+9. Risks and safeguards
+10. Attestation
 
-Some questions appear only when an earlier answer makes them apply. A vendor question stays hidden when the State built the system with no vendor and no outside model. A certification with an in-scope statement and the DoIT attestation can hide questions its controls cover. See [Vendor certifications](#vendor-certifications).
+Vendor terms stay on the list until you say the State built the system with no vendor and no outside model. Vendor certifications stay off the list unless the system is a vendor product. A certification with an in-scope statement and the DoIT attestation can hide questions its controls cover. See [Vendor certifications](#vendor-certifications). The data level hides encryption at Level 1, and it shows the privacy review at Level 3, Level 4, or Unknown.
 
 Each question sits on its own card. Short fields in the same question can sit side by side on a wide screen.
 
-![Section 1 of a High-path assessment. Question cards ask for an intake reference, agency, unit, and role. The path line says the full question set is open. The left rail lists seven sections, and Save draft and the zip download are at the bottom.](images/section-and-rail.png)
+![The assessment form, with the section list in the left rail. Save draft and the zip download are at the bottom of the rail.](images/section-and-rail.png)
+
+The first section is High-risk intake. It asks for the ServiceNow request number (RITM), who built the system, the AI type, and the data level. The screenshot above was taken before that section was added. The rail, save, and download controls are unchanged.
 
 The screenshot uses the fictional example "Benefits Eligibility Triage." Your assessment will show your own answers.
 
@@ -154,7 +161,7 @@ The on-screen draft shows all four documents on one page. **Draft checks** is a 
 
 Choose **Download report package (.zip)** at the bottom of the rail.
 
-Confirm the attestation (question 25) first. Until you do, the zip stays off. The page says: "The report package stays off until Q25 is confirmed." You can still read the on-screen draft. The tool labels that block as a proposed rule.
+Confirm the attestation first. Until you do, the zip stays off. The page says: "The report package stays off until the attestation is confirmed." You can still read the on-screen draft. The tool labels that block as a proposed rule.
 
 The zip is built in your browser. It holds four PDFs and the same four documents as Word files. The names come from the system name. A file looks like `Benefits-Eligibility-Triage-fictional-1-Executive-Summary.pdf`. The zip looks like `Benefits-Eligibility-Triage-fictional-report-package.zip`.
 
@@ -166,18 +173,18 @@ Downloading does not send anything to DoIT.
 
 ## High-risk assessments
 
-This tool is only for use cases the department has already classified as high-risk. The full question set is open from the start. There is no shorter general assessment.
+This tool is only for use cases the department has already classified as high-risk. There is no shorter general assessment. The first section records the ServiceNow request number and the three facts that open or hide later sections.
 
-| Path       | What you will see                                                                                       |
-| ---------- | ------------------------------------------------------------------------------------------------------- |
-| High       | The full question set. This is the path unless a prohibited use is selected.                            |
-| Prohibited | The full question set stays open. A listed use applies. The form does not approve or reject the system. |
+| Path       | What you will see                                                                                   |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| High       | The high-risk questions. Vendor certifications appear only for a vendor product.                    |
+| Prohibited | The same questions stay open. A listed use applies. The form does not approve or reject the system. |
 
 The path is **Prohibited** when you select a use on the prohibited list. See [Prohibited uses](#prohibited-uses). Unknown is not a confirmed prohibition. None of these leaves the path High.
 
 ## Prohibited uses
 
-Question 7 lists the five Prohibited Uses from the Responsible AI Policy, Version 1.0, issued 23 May 2025, plus **None of these** and **Unknown**. The form shows the policy's sentences. The five uses are:
+The prohibited-use question lists the five Prohibited Uses from the Responsible AI Policy, Version 1.0, issued 23 May 2025, plus **None of these** and **Unknown**. The form shows the policy's sentences. The five uses are:
 
 1. Real-time and covert biometric identification of a person, including facial recognition and iris scanning, without that person's knowledge or meaningful consent.
 2. Emotion analysis that classifies facial expressions, body movements, or language into emotions or sentiments.
@@ -185,13 +192,13 @@ Question 7 lists the five Prohibited Uses from the Responsible AI Policy, Versio
 4. Social scoring that tracks and classifies people based on behavior, socioeconomic status, or personal characteristics.
 5. Cognitive behavioral manipulation of people or specific vulnerable groups.
 
-A selected use sets the path to Prohibited. The full question set stays open. The form does not approve or reject the system. The draft tells the agency to stop that use before any use.
+A selected use sets the path to Prohibited. The same questions stay open. The form does not approve or reject the system. The draft tells the agency to stop that use before any use.
 
 The policy page is [Maryland's Responsible AI Policy](https://doit.maryland.gov/policies/ai/Pages/maryland-responsible-ai-policy.aspx).
 
 ## Vendor certifications
 
-Certification questions appear only when question 5 says the system is a vendor product, including a vendor product the agency changed. A system built by the State, with or without an outside model, does not show them and gets no credit.
+Certification questions appear only when the answer for who built the system is a vendor product, including a vendor product the agency changed. A system built by the State, with or without an outside model, does not show them and gets no credit.
 
 The form asks you to name the certifications, write that this product is within their scope, and check that the results are available and will be provided to DoIT on request. It does not ask you to upload or paste the certificate or the report.
 
@@ -235,7 +242,7 @@ This is the document the Agency Lead signs.
 It includes:
 
 - A purpose section, "About this summary." It says the summary is for the agency, that it is not an approval, that the Agency Lead signs, that you keep the full package in agency records, and that you send DoIT a copy of the signed Executive Summary. It also says DoIT did not check that your answers are accurate.
-- The system name, agency, capabilities, purpose, deployment, and decision role. It includes the intake reference if you entered one.
+- The system name, agency, capabilities, purpose, deployment, and decision role. It includes the ServiceNow request number (RITM). If you leave that number blank, the summary says no request number is recorded.
 - A deadline line tied to SF&P § 3.5-803(e). When the date depends on the procurement date, the line says DoIT AI Governance will confirm it. A system built by the State, with no vendor and no outside model, does not get a date from that subsection.
 - The bottom line up front (BLUF). That block is three sentences: the outcome, the path, and the single most important reason. Follow-up steps come after those three sentences. If nothing is open, the draft says no follow-up step is open.
 - What is in place, where there is room for improvement, and the risks with recommended mitigations. Each item names the Evidence section it comes from.

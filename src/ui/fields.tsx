@@ -20,6 +20,7 @@ function raw(answers: Answers, key: string): string {
   const value = answers[key];
   return typeof value === "string" ? value : "";
 }
+import { Ritm } from "../engine/ritm";
 import { displayedSamePlace } from "../engine/visibility";
 import { DatePicker } from "./DatePicker";
 import { GrowingTextarea } from "./GrowingTextarea";
@@ -98,8 +99,14 @@ function TextField({
 }) {
   const helpId = `${field.id}-help`;
   const value = raw(answers, field.id);
-  const [warning, setWarning] = useState(() => (field.role ? roleWarning(value) : ""));
+  const [warning, setWarning] = useState(() =>
+    field.role ? roleWarning(value) : field.id === "q1_intake" ? Ritm.problem(value) : "",
+  );
   const label = field.label + requiredSuffix(field);
+  const noteFormat = (next: string) => {
+    if (field.role) setWarning(roleWarning(next));
+    else if (field.id === "q1_intake") setWarning(Ritm.problem(next));
+  };
   return (
     <Field>
       <div className="flex items-center gap-1">
@@ -117,7 +124,7 @@ function TextField({
           aria-describedby={field.help ? helpId : undefined}
           className="min-h-32"
           onChange={(event) => onAnswer(field.id, event.target.value)}
-          onBlur={field.role ? (event) => setWarning(roleWarning(event.target.value)) : undefined}
+          onBlur={(event) => noteFormat(event.target.value)}
         />
       ) : null}
       {field.type === "date" ? (
@@ -134,13 +141,14 @@ function TextField({
           autoCapitalize={field.spellcheck === false ? "off" : undefined}
           autoCorrect={field.spellcheck === false ? "off" : undefined}
           aria-describedby={field.help ? helpId : undefined}
+          aria-invalid={field.id === "q1_intake" && warning ? true : undefined}
           onChange={(event) => onAnswer(field.id, event.target.value)}
-          onBlur={field.role ? (event) => setWarning(roleWarning(event.target.value)) : undefined}
+          onBlur={(event) => noteFormat(event.target.value)}
         />
       ) : null}
       {warning ? (
         <Alert>
-          <AlertDescription id={`${field.id}-role`} role="status">
+          <AlertDescription id={`${field.id}-warning`} role="status">
             {warning}
           </AlertDescription>
         </Alert>

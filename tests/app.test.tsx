@@ -65,6 +65,12 @@ function buttonName(label: string): RegExp {
   return new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 }
 
+function systemIndex(loaded: LoadedExample): number {
+  const index = sectionNames(loaded).findIndex((name) => name.includes("The AI system"));
+  if (index < 0) throw new Error("The AI system section is missing.");
+  return index;
+}
+
 /** The per-section headings, in the order the app shows them for this draft. */
 function sectionNames(loaded: LoadedExample): string[] {
   return activeSections(loaded.draft.answers).map((section, index) =>
@@ -104,7 +110,7 @@ async function uploadExample(user: ReturnType<typeof userEvent.setup>, loaded: L
   );
   await waitFor(() =>
     expect(
-      screen.getByRole("heading", { level: 2, name: "Section 1: About this request" }),
+      screen.getByRole("heading", { level: 2, name: "Section 1: High-risk intake" }),
     ).toBeInTheDocument(),
   );
 }
@@ -115,7 +121,7 @@ describe("AssessmentApp", () => {
     const loaded = pickExampleWithAcks();
     render(<AssessmentApp />);
     await uploadExample(user, loaded);
-    await advanceTo(user, loaded, 1);
+    await advanceTo(user, loaded, systemIndex(loaded));
 
     const name = screen.getByLabelText<HTMLInputElement>(NAME_LABEL);
     await user.type(name, "XZ");
@@ -141,10 +147,15 @@ describe("AssessmentApp", () => {
       render(<AssessmentApp />);
 
       await user.click(screen.getByRole("button", { name: "Start a new assessment" }));
-      await user.type(screen.getByLabelText("Agency (required)"), "Department of Example");
+      await user.type(
+        screen.getByLabelText("ServiceNow request number (RITM) (required)"),
+        "RITM0012345",
+      );
 
       expect(screen.getAllByText(/This browser did not keep that draft/).length).toBeGreaterThan(0);
-      expect(screen.getByLabelText("Agency (required)")).toHaveValue("Department of Example");
+      expect(screen.getByLabelText("ServiceNow request number (RITM) (required)")).toHaveValue(
+        "RITM0012345",
+      );
     } finally {
       if (native) Object.defineProperty(globalThis, "localStorage", native);
     }
@@ -160,7 +171,12 @@ describe("AssessmentApp", () => {
 
     await user.click(screen.getByRole("button", { name: "Start a new assessment" }));
     const cardHeadings = screen.getAllByRole("heading", { level: 3, name: /Question \d+/ });
-    expect(cardHeadings.length).toBeGreaterThan(0);
+    expect(cardHeadings.map((heading) => heading.textContent)).toEqual([
+      "Question 1",
+      "Question 2",
+      "Question 3",
+      "Question 4",
+    ]);
   });
 
   it("warns once with Still blank, then continues to the next section on the second Continue", async () => {
@@ -186,7 +202,7 @@ describe("AssessmentApp", () => {
     const loaded = pickExampleWithAcks();
     render(<AssessmentApp />);
     await uploadExample(user, loaded);
-    await advanceTo(user, loaded, 1);
+    await advanceTo(user, loaded, systemIndex(loaded));
     await user.type(screen.getByLabelText(NAME_LABEL), "XZ");
     await user.click(screen.getByRole("button", { name: "Home" }));
     expect(
@@ -196,7 +212,7 @@ describe("AssessmentApp", () => {
     expect(screen.getByRole("button", { name: "Continue saved draft" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Continue saved draft" }));
-    await advanceTo(user, loaded, 1);
+    await advanceTo(user, loaded, systemIndex(loaded));
     expect(String((storedDraft().answers as Record<string, unknown>).q4_name).endsWith("XZ")).toBe(
       true,
     );
