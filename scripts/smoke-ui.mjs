@@ -1,5 +1,9 @@
+import { createRequire } from "node:module";
 import puppeteer from "puppeteer-core";
 import { mkdir } from "node:fs/promises";
+
+const require = createRequire(import.meta.url);
+const axePath = require.resolve("axe-core/axe.min.js");
 
 const base = process.env.AIA_URL ?? "http://127.0.0.1:4173";
 const outDir = process.env.AIA_SHOTS ?? "/tmp/aia-smoke";
@@ -21,7 +25,23 @@ page.on("response", (response) => {
 });
 
 const banner = "Agency draft — not approval. Send DoIT the signed Executive Summary.";
+
+async function axeSerious(label) {
+  await page.addScriptTag({ path: axePath });
+  const violations = await page.evaluate(async () => {
+    const results = await window.axe.run(document, { resultTypes: ["violations"] });
+    return results.violations
+      .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
+      .map(
+        (violation) =>
+          `${violation.impact} ${violation.id}: ${violation.help} (${violation.nodes.length})`,
+      );
+  });
+  for (const violation of violations) failures.push(`${label}: ${violation}`);
+}
+
 await page.goto(base, { waitUntil: "networkidle0" });
+await axeSerious("intake");
 const title = await page.title();
 const homeText = await page.$eval("body", (node) => node.innerText);
 if (!homeText.includes(banner)) failures.push("Home banner missing.");
@@ -182,6 +202,7 @@ if (!reportText.includes("jordan.hale@example.gov"))
   failures.push("Agency Lead email is missing from the report.");
 if (reportText.toLowerCase().includes("quietly")) failures.push("Banned word in the report.");
 await page.screenshot({ path: `${outDir}/03-report.png`, fullPage: false });
+await axeSerious("report");
 
 await page.setViewport({ width: 390, height: 800 });
 await page.screenshot({ path: `${outDir}/04-report-mobile.png` });
@@ -212,6 +233,7 @@ if (!vendorData.includes("provided to DoIT on request"))
 if (/attachment/i.test(vendorData))
   failures.push("Vendor certification section still asks for an attachment.");
 await page.screenshot({ path: `${outDir}/05-vendor-certification.png` });
+await axeSerious("form section");
 
 await page.click("#go-home");
 await page.waitForSelector("#example-select");

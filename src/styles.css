@@ -6,42 +6,71 @@
 
 :root {
   color-scheme: light;
-  --background: #f3f6f8;
-  --foreground: #1a1a1a;
-  --card: #ffffff;
-  --card-foreground: #1a1a1a;
-  --popover: #ffffff;
-  --popover-foreground: #1a1a1a;
-  --primary: #0a3161;
-  --primary-foreground: #ffffff;
-  --secondary: #ffffff;
-  --secondary-foreground: #0a3161;
-  --muted: #f4f7fb;
-  --muted-foreground: #3d4a57;
-  --accent: #e7eef6;
-  --accent-foreground: #0a3161;
-  --destructive: #8a1c1c;
-  --border: #c5ced6;
-  --input: #5c6b7a;
-  --ring: #0b57d0;
+  /* Official MDWDS colors. Gold and cyan fail as text or thin lines on white;
+     gold sits on navy, cyan is the focus ring on navy, and text uses darker shades. */
+  --md-primary: #005ea2;
+  --md-primary-dark: #1a4480;
+  --md-primary-darker: #162e51;
+  --md-primary-lighter: #d9e8f6;
+  --md-primary-lightest: #eff6fb;
+  --md-red: #e41d3d;
+  --md-navy: #162e51;
+  --md-cyan: #00bde3;
+  --md-cyan-dark: #07648d;
+  --md-gold: #e5a000;
+  --md-gold-dark: #936f38;
+  --md-ink: #1b1b1b;
+  --md-muted: #565c65;
+  --md-base: #71767a;
+  --md-page: #f0f0f0;
+  --md-offwhite: #f4f4f4;
+  --md-white: #ffffff;
+  --md-warning: #faf3d1;
+  --md-error-dark: #b50909;
+  --md-success-darker: #216e1f;
+
+  --background: var(--md-page);
+  --foreground: var(--md-ink);
+  --card: var(--md-white);
+  --card-foreground: var(--md-ink);
+  --popover: var(--md-white);
+  --popover-foreground: var(--md-ink);
+  --primary: var(--md-primary);
+  --primary-foreground: var(--md-white);
+  --primary-dark: var(--md-primary-dark);
+  --secondary: var(--md-white);
+  --secondary-foreground: var(--md-primary);
+  --muted: var(--md-offwhite);
+  --muted-foreground: var(--md-muted);
+  --accent: var(--md-primary-lighter);
+  --accent-foreground: var(--md-navy);
+  --destructive: var(--md-error-dark);
+  --border: var(--md-base);
+  --input: var(--md-base);
+  --ring: var(--md-primary);
   --radius: 0.5rem;
-  --banner: #fff8e8;
-  --banner-foreground: #3d2e08;
-  --banner-border: #e2c98a;
-  --success: #0d5c2e;
-  --chart-1: #0a3161;
-  --chart-2: #1b4f8a;
-  --chart-3: #3d4a57;
-  --chart-4: #0d5c2e;
-  --chart-5: #8a1c1c;
-  --sidebar: #e7eef6;
-  --sidebar-foreground: #1a1a1a;
-  --sidebar-primary: #0a3161;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e7eef6;
-  --sidebar-accent-foreground: #0a3161;
-  --sidebar-border: #c5ced6;
-  --sidebar-ring: #0b57d0;
+  --banner: var(--md-warning);
+  --banner-foreground: var(--md-ink);
+  --banner-border: var(--md-red);
+  --success: var(--md-success-darker);
+  --navy: var(--md-navy);
+  --accent-cool: var(--md-cyan);
+  --accent-warm: var(--md-gold);
+  --accent-warm-dark: var(--md-gold-dark);
+  --primary-lightest: var(--md-primary-lightest);
+  --chart-1: var(--md-primary);
+  --chart-2: var(--md-navy);
+  --chart-3: var(--md-muted);
+  --chart-4: var(--md-success-darker);
+  --chart-5: var(--md-error-dark);
+  --sidebar: var(--md-primary-lightest);
+  --sidebar-foreground: var(--md-ink);
+  --sidebar-primary: var(--md-primary);
+  --sidebar-primary-foreground: var(--md-white);
+  --sidebar-accent: var(--md-primary-lighter);
+  --sidebar-accent-foreground: var(--md-navy);
+  --sidebar-border: var(--md-base);
+  --sidebar-ring: var(--md-primary);
   --sticky-header-height: 9rem;
 }
 
@@ -56,6 +85,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-dark: var(--primary-dark);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -70,6 +100,11 @@
   --color-banner-foreground: var(--banner-foreground);
   --color-banner-border: var(--banner-border);
   --color-success: var(--success);
+  --color-navy: var(--navy);
+  --color-md-red: var(--md-red);
+  --color-accent-cool: var(--accent-cool);
+  --color-accent-warm: var(--accent-warm);
+  --color-accent-warm-dark: var(--accent-warm-dark);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -94,7 +129,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;
@@ -133,13 +168,6 @@
   top: 0.5rem;
 }
 
-a:focus-visible,
-summary:focus-visible,
-#section-heading:focus-visible {
-  outline: 3px solid var(--ring);
-  outline-offset: 2px;
-}
-
 #example-select,
 #example-select [data-slot="select-value"] {
   color: var(--foreground);
@@ -170,60 +198,60 @@ summary:focus-visible,
 }
 
 #site-header #go-home {
-  background: #fff;
+  background: var(--card);
   color: var(--primary);
 }
 
 .sheet {
-  background: #fff;
-  color: #1b1b1b;
+  background: var(--card);
+  color: var(--foreground);
   padding: 1.25rem 1.1rem 2rem;
-  border: 1px solid #a9aeb1;
+  border: 1px solid var(--border);
   font-family: Arial, "Liberation Sans", "Segoe UI", sans-serif;
 }
 
 .sheet h1,
 .r-h1 {
-  color: #162e51;
+  color: var(--navy);
   font-size: 1.7rem;
   line-height: 1.2;
   margin: 0 0 0.4rem;
-  border-bottom: 2px solid #005ea2;
+  border-bottom: 2px solid var(--primary);
   padding-bottom: 0.35rem;
 }
 
 .sheet h2,
 .r-h2 {
-  color: #005ea2;
+  color: var(--primary);
   font-size: 1.25rem;
   margin: 1.3rem 0 0.4rem;
 }
 .sheet h3,
 .r-h3 {
-  color: #162e51;
+  color: var(--navy);
   font-size: 1.05rem;
   margin: 1rem 0 0.3rem;
 }
 .r-label {
   font-weight: 700;
-  color: #162e51;
+  color: var(--navy);
   margin: 0.8rem 0 0.2rem;
 }
 .r-note {
-  color: #565c65;
+  color: var(--muted-foreground);
   margin: 0.2rem 0;
 }
 .r-alert {
   margin: 0.35rem 0 0.6rem;
   padding: 0.5rem 0.75rem;
-  border-left: 4px solid #005ea2;
-  background: #eff6fb;
-  color: #1b1b1b;
+  border-left: 4px solid var(--primary);
+  background: var(--primary-lightest);
+  color: var(--foreground);
   font-weight: 700;
 }
 .r-alert-warning {
-  border-left-color: #e5a000;
-  background: #faf3d1;
+  border-left-color: var(--accent-warm-dark);
+  background: var(--banner);
   font-weight: 400;
 }
 .r-meta {
@@ -233,14 +261,14 @@ summary:focus-visible,
   row-gap: 0.2rem;
   margin: 0.4rem 0 0.75rem;
   padding-bottom: 0.45rem;
-  border-bottom: 2px solid #005ea2;
+  border-bottom: 2px solid var(--primary);
 }
 .r-meta div {
   display: contents;
 }
 .r-meta dt {
   font-weight: 700;
-  color: #162e51;
+  color: var(--navy);
 }
 .r-meta dd {
   margin: 0;
@@ -250,7 +278,7 @@ summary:focus-visible,
 }
 .r-toc-title {
   margin: 0.8rem 0 0.3rem;
-  color: #005ea2;
+  color: var(--primary);
   font-weight: 700;
   font-size: 1.05rem;
 }
@@ -263,7 +291,7 @@ summary:focus-visible,
   margin: 0.15rem 0;
 }
 .r-toc a {
-  color: #005ea2;
+  color: var(--primary);
   text-decoration: underline;
 }
 .r-toc-sub {
@@ -294,23 +322,23 @@ summary:focus-visible,
 }
 .inventory-table th,
 .inventory-table td {
-  border: 1px solid #a9aeb1;
+  border: 1px solid var(--border);
   padding: 0.35rem 0.5rem;
   vertical-align: top;
   text-align: left;
 }
 .inventory-table thead th {
-  background: #162e51;
-  color: #fff;
+  background: var(--navy);
+  color: var(--primary-foreground);
 }
 .inventory-table tbody tr:nth-child(even) th,
 .inventory-table tbody tr:nth-child(even) td {
-  background: #f4f4f4;
+  background: var(--muted);
 }
 .inventory-table tbody th {
   width: 32%;
   font-weight: 700;
-  color: #162e51;
+  color: var(--navy);
 }
 .sheet-break {
   display: none;
@@ -320,7 +348,7 @@ summary:focus-visible,
   padding-left: 1.4rem;
 }
 .r-steps a {
-  color: #005ea2;
+  color: var(--primary);
 }
 .r-aside {
   margin: 0.1rem 0 0.35rem;
@@ -349,10 +377,10 @@ summary:focus-visible,
   gap: 0.35rem;
 }
 .sign-box {
-  border: 1px solid #a9aeb1;
+  border: 1px solid var(--border);
   margin: 0.2rem 0 0.35rem;
   padding: 0.35rem 0.55rem 0.5rem;
-  background: #f4f4f4;
+  background: var(--muted);
 }
 .sign-inline {
   display: flex;
@@ -366,23 +394,23 @@ summary:focus-visible,
 }
 .sign-label {
   font-weight: 700;
-  color: #162e51;
+  color: var(--navy);
   margin: 0.15rem 0;
 }
 .sign-hint {
   margin: 0 0 0.25rem;
-  color: #565c65;
+  color: var(--muted-foreground);
   font-size: 0.95rem;
 }
 .sign-write {
-  border-bottom: 1px solid #005ea2;
-  background: #fff;
+  border-bottom: 1px solid var(--primary);
+  background: var(--card);
   min-height: 1.15rem;
 }
 .sign-signature {
   min-height: 2.6rem;
-  border: 1px solid #005ea2;
-  background: #fff;
+  border: 1px solid var(--primary);
+  background: var(--card);
 }
 
 .sheet .sign-date,
@@ -393,9 +421,9 @@ summary:focus-visible,
   font-family: inherit;
   font-size: 1rem;
   font-weight: 400;
-  color: #1b1b1b;
-  background: #fff;
-  border: 1px solid #005ea2;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--primary);
   border-radius: 0;
   box-shadow: none;
 }
@@ -411,12 +439,12 @@ summary:focus-visible,
 
 .doc-rule {
   border: 0;
-  border-top: 2px solid #005ea2;
+  border-top: 2px solid var(--primary);
   margin: 1.6rem 0 0.4rem;
 }
 .r-qa {
-  background: #f4f4f4;
-  border-left: 4px solid #005ea2;
+  background: var(--muted);
+  border-left: 4px solid var(--primary);
   padding: 0.6rem 0.75rem;
   white-space: pre-wrap;
 }
@@ -424,7 +452,7 @@ summary:focus-visible,
   padding-left: 1.1rem;
 }
 .check-list li.bad {
-  color: #8a1c1c;
+  color: var(--destructive);
 }
 
 .example-desc {
@@ -471,7 +499,7 @@ summary:focus-visible,
 
 @media print {
   body {
-    background: #fff;
+    background: var(--card);
   }
   .no-print,
   #site-header,
@@ -518,13 +546,42 @@ summary:focus-visible,
       content: "Maryland Department of Information Technology";
       font-family: Arial, "Liberation Sans", "Segoe UI", sans-serif;
       font-size: 9pt;
-      color: #565c65;
+      color: var(--muted-foreground);
     }
     @bottom-right {
       content: "Page " counter(page);
       font-family: Arial, "Liberation Sans", "Segoe UI", sans-serif;
       font-size: 9pt;
-      color: #565c65;
+      color: var(--muted-foreground);
     }
+  }
+}
+
+/* Unlayered and important so these beat the component outline-none and 50% rings. */
+:focus-visible {
+  outline: 3px solid var(--ring) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+#section-heading:focus {
+  outline: 3px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Primary blue on navy is about 2:1. Cyan on navy clears 3:1. */
+#site-header :focus-visible,
+.skip:focus-visible {
+  outline-color: var(--accent-cool) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
