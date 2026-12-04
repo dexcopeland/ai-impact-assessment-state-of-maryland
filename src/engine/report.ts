@@ -1378,13 +1378,6 @@ function blockPlain(item: Block): string {
   return [item.text, ...(item.columns ?? []), ...cells].filter((part) => part !== "").join("\n");
 }
 
-export function reportPlainText(doc: ReportDoc): string {
-  return doc.blocks
-    .map((item) => (item.type === "break" ? "" : blockPlain(item)))
-    .filter((line) => line !== "")
-    .join("\n\n");
-}
-
 export function selfCheck(
   blocks: Block[],
   result: Evaluation,

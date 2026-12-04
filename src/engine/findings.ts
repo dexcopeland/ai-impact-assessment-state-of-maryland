@@ -5,6 +5,7 @@ import { GROUPS, RELATIONS } from "../content/statements";
 import type { AnswerLine, ResolvedItem } from "./model";
 import type { Answers } from "./answers";
 import { many, text } from "./answers";
+import { formatIsoDate } from "./dates";
 import { selectedGroups } from "./visibility";
 
 interface FindingEntry {
@@ -19,21 +20,6 @@ interface FindingsFile {
 }
 
 const FINDINGS = findingsJson as FindingsFile;
-
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
 
 export const FINDINGS_VERSION = FINDINGS.findings_version;
 
@@ -53,14 +39,6 @@ function proseList(parts: string[]): string {
   if (items.length === 1) return items[0];
   if (items.length === 2) return `${items[0]} and ${items[1]}`;
   return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
-}
-
-function formatDate(iso: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  if (!match) return iso;
-  const month = MONTHS[Number(match[2]) - 1];
-  if (!month) return iso;
-  return `${Number(match[3])} ${month} ${match[1]}`;
 }
 
 function itemLabel(item: ResolvedItem): string {
@@ -86,7 +64,7 @@ export function buildDetail(
       items
         .map((item) => item.targetDate)
         .filter(Boolean)
-        .map(formatDate),
+        .map(formatIsoDate),
     ),
   ]);
   const mitigationIds = [
@@ -152,7 +130,7 @@ export function statementLines(items: ResolvedItem[]): AnswerLine[] {
       item.context || item.title,
       item.choiceText,
       item.evidence,
-      item.targetDate ? formatDate(item.targetDate) : "",
+      item.targetDate ? formatIsoDate(item.targetDate) : "",
     ),
     creditCerts: item.credited ? [...(item.creditCerts ?? [])] : [],
   }));
