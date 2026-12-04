@@ -99,6 +99,5 @@ export interface AnswerFile {
   answers: Record<string, AnswerValue>;
   signoff?: ReportSignoff;
   assessment_path?: AssessmentPath;
-  assessment_path_reasons?: string[];
   cert_credits?: CertCreditSnapshot;
 }

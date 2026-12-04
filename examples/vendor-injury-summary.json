@@ -141,9 +141,6 @@
     "st24b": "full"
   },
   "assessment_path": "high",
-  "assessment_path_reasons": [
-    "This use is assessed as high-risk because the department classified it before this assessment."
-  ],
   "cert_credits": {
     "active": false,
     "certs": [

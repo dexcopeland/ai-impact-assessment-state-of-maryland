@@ -83,8 +83,12 @@ describe("evaluation engine", () => {
       expect(templates.criteria[id]["Impact: Yes"]).toEqual(expect.any(String));
       expect(templates.criteria[id]["Impact: No"]).toEqual(expect.any(String));
     }
-    for (const id of ["C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12"]) {
+    for (const id of ["C4", "C5", "C6", "C9", "C10", "C11", "C12"]) {
       for (const status of ["Met", "Partial", "Gap"])
+        expect(templates.criteria[id][status]).toEqual(expect.any(String));
+    }
+    for (const id of ["C7", "C8"]) {
+      for (const status of ["Partial", "Gap"])
         expect(templates.criteria[id][status]).toEqual(expect.any(String));
     }
     for (const id of ["RP1", "RP2", "RP3", "RP4", "RP5", "RP6", "RP7", "RP8"]) {

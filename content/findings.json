@@ -30,7 +30,6 @@
       "Gap": "Bias testing is absent or not determined. {{detail}}"
     },
     "C7": {
-      "Met": "{{situation}}",
       "Partial": "Notice that AI is involved is incomplete. {{detail}}",
       "Gap": "Notice that AI is involved is absent or not determined. {{detail}}",
       "phrases": {
@@ -39,7 +38,6 @@
       }
     },
     "C8": {
-      "Met": "{{situation}}",
       "Partial": "The path to a person or a challenge is incomplete. {{detail}}",
       "Gap": "A path to a person or a way to challenge a result is absent or not determined. {{detail}}",
       "phrases": {

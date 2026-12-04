@@ -8,7 +8,7 @@ Versions in `src/content/types.ts`:
 - Form version `v2-structured-1.0.0`
 - Rules version `1.5.0`
 
-The engine reads the TypeScript modules in `src/content/`. Those modules are the versioned questions, statement sets, mitigations and fixed report paragraphs. Change them in git. The report footer records the rules version and a content fingerprint of the answers.
+The engine reads the TypeScript modules in `src/content/`. Those modules are the versioned questions, statement sets, mitigations and fixed report paragraphs. Change them in git.
 
 The engine order is:
 
@@ -21,9 +21,8 @@ The engine order is:
 7. Set the § 3.5-803(e) deadline from Q18 when a vendor or outside model is involved. A system built by the State, with no vendor and no outside model, does not use Q18. Set the prior-deployment fact from Q17 and Q19.
 8. Collect mitigations, drop encryption when it is already met, keep one Ongoing item, and cap the list at 3 when no C4–C12 item is Gap and no recommended-practice item is Not yet.
 9. Merge follow-ups to one block per question number. Never Q25.
-10. Keep up to 5 confirm-the-facts lines.
-11. Fill the 10 sections and the question-and-answer appendix.
-12. Run the mechanical checks (banned words, timings, one Ongoing item, the Agency Lead email when one was entered, word count on the inventory summary).
+10. Fill the 10 sections and the question-and-answer appendix.
+11. Run the mechanical checks (banned words, timings, one Ongoing item, the Agency Lead email when one was entered, word count on the inventory summary).
 
 Unknown counts as Gap for criteria and Not yet for recommended practice.
 

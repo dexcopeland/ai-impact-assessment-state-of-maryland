@@ -123,9 +123,6 @@
     "st24b": "full"
   },
   "assessment_path": "prohibited",
-  "assessment_path_reasons": [
-    "A prohibited use is selected."
-  ],
   "cert_credits": {
     "active": false,
     "certs": [],
