@@ -93,11 +93,6 @@ export function showStatement(id: string, answers: Answers): boolean {
   return true;
 }
 
-export function inUse(answers: Answers): boolean {
-  const status = deployment(answers);
-  return status === "pilot" || status === "live" || statusConflict(answers);
-}
-
 const GENERATIVE = new Set(["generates_text", "public_chat", "retrieves_documents"]);
 
 function capabilitiesUnclear(answers: Answers): boolean {

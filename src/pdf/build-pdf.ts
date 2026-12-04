@@ -669,12 +669,3 @@ export async function reportToPdfBytes(doc: ReportView): Promise<PdfResult> {
   const bytes = await collectPdf(kit);
   return { bytes, warnings: glyphWarnings(doc.blocks, [...missing]) };
 }
-
-export async function reportToPdfBlob(
-  doc: ReportView,
-): Promise<{ blob: Blob; warnings: GlyphWarning[] }> {
-  const { bytes, warnings } = await reportToPdfBytes(doc);
-  const copy = new Uint8Array(bytes.byteLength);
-  copy.set(bytes);
-  return { blob: new Blob([copy], { type: "application/pdf" }), warnings };
-}
