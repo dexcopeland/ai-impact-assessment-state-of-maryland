@@ -1,4 +1,3 @@
-/** Content fingerprint for the report footer. Not a security seal. */
 export function fingerprint(value: unknown): string {
   const text = JSON.stringify(value);
   let hash = 0x811c9dc5;

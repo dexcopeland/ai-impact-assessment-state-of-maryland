@@ -9,7 +9,6 @@ export function stampAssessment(file: AnswerFile): AnswerFile {
   return {
     ...file,
     assessment_path: derived.path,
-    assessment_path_reasons: derived.reasons,
     cert_credits: certCreditSnapshot(answers),
   };
 }

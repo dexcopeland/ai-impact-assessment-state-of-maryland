@@ -67,11 +67,6 @@ export interface Followup {
   mitigationId: string | null;
 }
 
-export interface ConfirmFact {
-  q: number;
-  text: string;
-}
-
 export interface AnswerLine {
   label: string;
   statement: string;
@@ -93,11 +88,7 @@ export interface CriterionResult {
 }
 
 export interface Evaluation {
-  rulesVersion: string;
-  formVersion: string;
-  fingerprint: string;
   responseId: string;
-  inputProblems: string[];
   prohibited: boolean;
   prohibitedLabels: string[];
   area: { rights: boolean; safety: boolean; label: string };
@@ -118,12 +109,10 @@ export interface Evaluation {
   items: ResolvedItem[];
   mitigations: LiveMitigation[];
   followups: Followup[];
-  confirmFacts: ConfirmFact[];
   wellAnswered: boolean;
   capApplied: boolean;
   attestation: boolean;
   statusConflict: boolean;
   path: AssessmentPath;
-  pathReasons: string[];
   certCredits: CertCreditSnapshot;
 }

@@ -30,15 +30,7 @@ import {
   SAFETY_AREAS,
 } from "../content/rules";
 import { CONTRACT_TERMS, STATEMENT_BY_ID, THREATS } from "../content/statements";
-import {
-  FORM_VERSION,
-  RULES_VERSION,
-  type AnswerFile,
-  type ItemStatus,
-  type StatementDef,
-  type Timing,
-  type TimingProfile,
-} from "../content/types";
+import type { AnswerFile, ItemStatus, StatementDef, Timing, TimingProfile } from "../content/types";
 import type { Answers } from "./answers";
 import { has, many, text } from "./answers";
 import { applyCertCredit, certCreditSnapshot, mitigationCreditCerts } from "./credits";
@@ -61,7 +53,6 @@ import type { AnswerLine } from "./model";
 import { fingerprint } from "./fingerprint";
 import { MitigationPriority } from "./mitigation-priority";
 import type {
-  ConfirmFact,
   CriterionResult,
   CrossCheck,
   Evaluation,
@@ -335,7 +326,6 @@ function narrateTo(
     {
       areas: options.areas ?? "",
       detail: buildDetail(open, options.prefix ?? "", options.keptIds),
-      situation: "",
     },
     options.phrase,
   );
@@ -1070,43 +1060,6 @@ export function evaluate(file: AnswerFile): Evaluation {
           : null,
   }));
 
-  const confirm: ConfirmFact[] = [];
-  const followQs = new Set(followups.map((item) => item.q));
-  for (const item of items) {
-    if (item.designFact && !followQs.has(item.legacyQ)) {
-      confirm.push({
-        q: 6,
-        text: `Confirm: the design fact that ${item.context || item.title} does not apply (${item.designFact}) (Q6).`,
-      });
-    }
-    if (
-      (item.status === "Met" || item.status === "In place") &&
-      item.evidence &&
-      !item.evidenceFailed &&
-      !followQs.has(item.legacyQ)
-    ) {
-      confirm.push({
-        q: item.legacyQ,
-        text: `Confirm: ${item.context || item.title} — ${item.evidence} (Q${item.legacyQ}).`,
-      });
-    }
-  }
-  if (due.date && !followQs.has(18))
-    confirm.push({
-      q: 18,
-      text: `Confirm: procurement timing is ${labelOf(PROCUREMENT, procurement(answers))} (Q18).`,
-    });
-  if (
-    (deployment(answers) === "pilot" || deployment(answers) === "live") &&
-    text(answers, "q19_prior") === "yes" &&
-    !followQs.has(19)
-  ) {
-    confirm.push({
-      q: 19,
-      text: "Confirm: an impact assessment was done before deployment (Q19).",
-    });
-  }
-
   let prior: string | null = null;
   const priorValue = priorAssessment(answers);
   const priorMissing = priorValue === "no" || priorValue === "unknown" || priorValue === "";
@@ -1166,18 +1119,9 @@ export function evaluate(file: AnswerFile): Evaluation {
     });
   }
 
-  const inputProblems: string[] = [];
-  if (text(answers, "q4_name") === "") inputProblems.push("Q4 AI system name is blank.");
-  if (file.form_version && file.form_version !== FORM_VERSION)
-    inputProblems.push(`Form version ${file.form_version} does not match ${FORM_VERSION}.`);
-
   const responseId = text(answers, "response_id") || `DRAFT-${fingerprint(answers)}`;
   return {
-    rulesVersion: RULES_VERSION,
-    formVersion: FORM_VERSION,
-    fingerprint: fingerprint({ rules: RULES_VERSION, answers }),
     responseId,
-    inputProblems,
     prohibited,
     prohibitedLabels,
     area: { rights, safety, label: areaLabel },
@@ -1198,13 +1142,11 @@ export function evaluate(file: AnswerFile): Evaluation {
     items,
     mitigations: capped.kept,
     followups,
-    confirmFacts: confirm.slice(0, 5),
     wellAnswered,
     capApplied: capped.capApplied,
     attestation: has(answers, "q25_confirm", "confirm"),
     statusConflict: conflict,
     path: derivedPath.path,
-    pathReasons: derivedPath.reasons,
     certCredits: certCreditSnapshot(answers),
   };
 }
