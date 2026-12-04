@@ -676,11 +676,19 @@ export function pageDefinition(
       color: `#${REPORT_STYLE.muted}`,
       margin: [REPORT_STYLE.marginPt, 8, REPORT_STYLE.marginPt, 0],
     }),
-    // A section heading never ends a page on its own.
-    pageBreakBefore: (node: { headlineLevel?: number }, followingNodesOnPage: unknown[]): boolean =>
-      node.headlineLevel === 1 && followingNodesOnPage.length === 0,
+    // A section heading never ends a page on its own. The running header and footer are
+    // laid out on every page too, so body nodes carry a level to tell them apart.
+    pageBreakBefore: (
+      node: { headlineLevel?: number },
+      nodes: { getFollowingNodesOnPage: () => { headlineLevel?: number }[] },
+    ) =>
+      node.headlineLevel === 1 &&
+      !nodes.getFollowingNodesOnPage().some((next) => next.headlineLevel !== undefined),
     images: { ...images, doitHeader: logoDataUrl },
-    content: [{ image: "doitHeader", width: CONTENT_WIDTH_PT, margin: [0, -16, 0, 10] }, ...body],
+    content: [
+      { image: "doitHeader", width: CONTENT_WIDTH_PT, margin: [0, -16, 0, 10] },
+      ...body,
+    ].map((node) => ({ headlineLevel: 2, ...node })),
   };
 }
 
