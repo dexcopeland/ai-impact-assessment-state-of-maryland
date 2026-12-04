@@ -20,7 +20,8 @@ import { ProgressRail } from "./ProgressRail";
 import { downloadReportPackage } from "./report-package";
 import { ReportScreen } from "./ReportScreen";
 import { HashRoute, type AppRoute } from "./route";
-import { FormScreen, GuideScreen, HomeScreen, LandingScreen, LoadFileCard } from "./screens";
+import { GuideScreen } from "./GuideScreen";
+import { FormScreen, HomeScreen, LandingScreen, LoadFileCard } from "./screens";
 import { initialMaxReached, persistAdvance, reachedAfterOpen } from "./shell";
 import {
   autosave,

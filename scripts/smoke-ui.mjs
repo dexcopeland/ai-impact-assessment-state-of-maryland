@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 import puppeteer from "puppeteer-core";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat } from "node:fs/promises";
 
 const require = createRequire(import.meta.url);
 const axePath = require.resolve("axe-core/axe.min.js");
@@ -16,7 +16,25 @@ const browser = await puppeteer.launch({
 });
 const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 900 });
+const client = await page.createCDPSession();
+await client.send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: outDir });
 const failures = [];
+
+const startedAt = Date.now();
+
+/** A file this run saved. Older files from an earlier run do not count. */
+async function downloaded(pattern, timeout = 20000) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    for (const name of await readdir(outDir)) {
+      if (!pattern.test(name)) continue;
+      const path = `${outDir}/${name}`;
+      if ((await stat(path)).mtimeMs >= startedAt) return path;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  return null;
+}
 page.on("pageerror", (error) => failures.push(String(error)));
 page.on("requestfailed", (request) => failures.push(`request failed ${request.url()}`));
 page.on("response", (response) => {
@@ -60,9 +78,53 @@ if (!homeText.includes("How it works")) failures.push("Landing page is missing H
 if (homeText.includes("Draft for DoIT AI Governance review."))
   failures.push("Old DoIT-review framing is still on the home screen.");
 if (!title.includes("Algorithmic Impact Assessment")) failures.push(`Unexpected title: ${title}`);
+if (!(await page.$("#download-guide-pdf")))
+  failures.push("Landing page is missing Download guide (PDF).");
 await page.screenshot({ path: `${outDir}/01-home.png` });
 await page.click("#read-guide");
 await page.waitForFunction(() => location.hash === "#/guide");
+await page.waitForSelector("#guide-toc");
+const guideTitle = await page.$eval("#section-heading", (node) => node.textContent ?? "");
+if (guideTitle !== "How to Use This Tool") failures.push(`Guide title is ${guideTitle}.`);
+const tocLinks = await page.$$eval("#guide-toc a", (nodes) =>
+  nodes.map((node) => node.getAttribute("href") ?? ""),
+);
+if (tocLinks.length < 10) failures.push(`Guide contents has ${tocLinks.length} links.`);
+const missingTargets = await page.evaluate(
+  (hrefs) => hrefs.filter((href) => !document.getElementById(href.slice(1))),
+  tocLinks,
+);
+if (missingTargets.length) failures.push(`Guide contents targets missing: ${missingTargets}`);
+await page.screenshot({ path: `${outDir}/07-guide.png` });
+await page.click('#guide-toc a[href="#guide-prohibited-uses"]');
+await page
+  .waitForFunction(() => document.activeElement?.id === "guide-prohibited-uses", {
+    timeout: 5000,
+  })
+  .catch(() => failures.push("Guide contents link did not move focus to its section."));
+const tocLanding = await page.evaluate(() => ({
+  hash: location.hash,
+  top: document.getElementById("guide-prohibited-uses")?.getBoundingClientRect().top ?? -1,
+  header: document.getElementById("site-header")?.getBoundingClientRect().bottom ?? 0,
+}));
+if (tocLanding.hash !== "#/guide")
+  failures.push(`Guide contents changed the hash: ${tocLanding.hash}`);
+if (tocLanding.top < tocLanding.header - 1)
+  failures.push("Guide section heading is hidden under the sticky header.");
+await page.click("#download-guide-pdf");
+await page
+  .waitForFunction(
+    () =>
+      (document.querySelector("#guide-pdf-status")?.textContent ?? "").includes(
+        "Guide downloaded as a PDF.",
+      ),
+    { timeout: 30000 },
+  )
+  .catch(() => failures.push("Guide PDF download did not confirm."));
+const guidePdf = await downloaded(/^Maryland-AIA-How-to-Use-This-Tool\.pdf$/);
+if (!guidePdf) failures.push("Guide PDF file was not saved.");
+else if ((await readFile(guidePdf)).subarray(0, 5).toString() !== "%PDF-")
+  failures.push("Guide download is not a PDF.");
 await axeBoth("guide");
 await page.goBack();
 await page.waitForSelector("#start-assessment");
@@ -244,8 +306,6 @@ await page.setViewport({ width: 390, height: 800 });
 await page.screenshot({ path: `${outDir}/04-report-mobile.png` });
 await axeSerious("report narrow");
 
-const client = await page.createCDPSession();
-await client.send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: outDir });
 await page.click("button::-p-text(Download report package (.zip))");
 await page
   .waitForFunction(() => document.body.innerText.includes("Report package downloaded"), {

@@ -137,8 +137,118 @@
 
 #main,
 #section-heading,
-#report :is(h1, h2, h3, [id]) {
+#report :is(h1, h2, h3, [id]),
+#guide [id] {
   scroll-margin-top: calc(var(--sticky-header-height) + 0.75rem);
+}
+
+.guide-body {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem 1.5rem;
+}
+.guide-body > :first-child {
+  margin-top: 0;
+}
+.guide-body h3 {
+  color: var(--primary);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 1.75rem 0 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--primary);
+}
+.guide-body h4 {
+  color: var(--navy);
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin: 1.25rem 0 0.4rem;
+}
+.guide-body p,
+.guide-body ul,
+.guide-body ol,
+.guide-body table,
+.guide-body figure {
+  margin: 0.5rem 0 0.75rem;
+}
+.guide-body ul,
+.guide-body ol {
+  padding-left: 1.5rem;
+}
+.guide-body ul {
+  list-style: disc;
+}
+.guide-body ol {
+  list-style: decimal;
+}
+.guide-body li {
+  margin: 0.25rem 0;
+}
+.guide-body a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.guide-body code {
+  background: var(--muted);
+  border-radius: 0.2rem;
+  padding: 0 0.25rem;
+  font-size: 0.95em;
+  overflow-wrap: anywhere;
+}
+.guide-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+}
+.guide-body table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.guide-body th,
+.guide-body td {
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.5rem;
+  vertical-align: top;
+  text-align: left;
+}
+.guide-body thead th {
+  background: var(--navy);
+  color: var(--primary-foreground);
+}
+.guide-body tbody th {
+  font-weight: 700;
+  color: var(--navy);
+}
+.guide-body tbody tr:nth-child(even) :is(th, td) {
+  background: var(--muted);
+}
+.guide-body hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 1.5rem 0 1rem;
+}
+.guide-toc {
+  background: var(--primary-lightest);
+  border-left: 4px solid var(--primary);
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0 1rem;
+}
+.guide-body .guide-toc h3 {
+  border-top: 0;
+  padding-top: 0;
+  margin: 0 0 0.4rem;
+  font-size: 1.15rem;
+}
+.guide-body .guide-toc ol {
+  margin: 0;
+}
+.guide-body .guide-toc ol ol {
+  list-style: lower-alpha;
+  margin-top: 0.15rem;
 }
 
 .skip {

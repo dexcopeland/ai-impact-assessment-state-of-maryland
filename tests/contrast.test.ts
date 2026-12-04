@@ -60,6 +60,7 @@ const textPairs: Array<[string, string]> = [
   ["md-navy", "md-white"],
   ["md-navy", "md-primary-lighter"],
   ["md-navy", "md-primary-lightest"],
+  ["md-navy", "md-offwhite"],
   ["md-muted", "md-white"],
   ["md-muted", "md-page"],
   ["md-muted", "md-offwhite"],

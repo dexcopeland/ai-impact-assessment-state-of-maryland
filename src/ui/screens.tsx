@@ -27,15 +27,10 @@ import type { Answers } from "../engine/answers";
 import { exampleIndex } from "../examples/load";
 import { FieldControl } from "./fields";
 import { touchTarget } from "./form-model";
+import { GuidePdfActions } from "./GuidePdfActions";
 import { FieldGrid, clusterUsesColumns, displayedQuestionNumbers, questionClusters } from "./shell";
 
 const pageHeading = "text-2xl font-semibold text-primary outline-none";
-
-class GuideDoc {
-  static url(): string {
-    return "https://github.com/dexcopeland/ai-impact-assessment-state-of-maryland/blob/main/docs/user-guide.md";
-  }
-}
 
 export function LandingScreen({ onStart, onGuide }: { onStart: () => void; onGuide: () => void }) {
   return (
@@ -58,7 +53,7 @@ export function LandingScreen({ onStart, onGuide }: { onStart: () => void; onGui
           deploy the system.
         </p>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <GuidePdfActions>
         <Button
           id="start-assessment"
           type="button"
@@ -76,7 +71,7 @@ export function LandingScreen({ onStart, onGuide }: { onStart: () => void; onGui
         >
           Read the guide
         </Button>
-      </div>
+      </GuidePdfActions>
       <Card className="text-base">
         <CardHeader>
           <CardTitle>How it works</CardTitle>
@@ -94,30 +89,6 @@ export function LandingScreen({ onStart, onGuide }: { onStart: () => void; onGui
           </ol>
         </CardContent>
       </Card>
-    </div>
-  );
-}
-
-export function GuideScreen() {
-  return (
-    <div className="flex max-w-3xl flex-col gap-4">
-      <h2 id="section-heading" tabIndex={-1} className={pageHeading}>
-        Guide
-      </h2>
-      <p>
-        The user guide explains what to have ready and how to complete the assessment. It also
-        explains the report package and what to do after you download it.
-      </p>
-      <p>
-        <a
-          href={GuideDoc.url()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-semibold text-primary underline underline-offset-4"
-        >
-          Read the user guide on GitHub (opens in a new tab)
-        </a>
-      </p>
     </div>
   );
 }

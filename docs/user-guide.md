@@ -1,4 +1,4 @@
-# User guide: Maryland Algorithmic Impact Assessment
+# How to Use This Tool
 
 Use this tool to draft an Algorithmic Impact Assessment (AIA) for an artificial intelligence (AI) system at a Maryland state agency.
 
@@ -69,6 +69,12 @@ The first section asks for the ServiceNow request number (RITM). It also asks wh
 Go to [https://dexcopeland.github.io/ai-impact-assessment-state-of-maryland/](https://dexcopeland.github.io/ai-impact-assessment-state-of-maryland/).
 
 Your agency can also run its own copy on an internal site or a single computer. That takes some technical setup; see [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+The first page explains what the tool is for. It has three buttons:
+
+- **Start an assessment** opens the start screen.
+- **Read the guide** opens this guide in the tool. The **Guide** link at the top of every page opens it too. Your answers stay where you left them.
+- **Download guide (PDF)** saves this guide as a PDF. The guide page has the same button.
 
 ![Start screen of the Algorithmic Impact Assessment. The left rail lists sections. The main area offers Start a new assessment, Load an example, and Load a saved file. Save draft and Download report package sit at the bottom of the rail.](images/start-assessment.png)
 
@@ -231,7 +237,7 @@ A certification alone does not satisfy the contract-term statements.
 
 ## What you receive, and what to do with it
 
-The zip holds four documents. You also get each one as a Word file and as a PDF. The on-screen draft shows the same four, one after another.
+The zip holds four documents. You get each one as a Word file and as a PDF. The on-screen draft shows the same four, one after another.
 
 Each document starts with the banner: **Agency draft — not approval. Send DoIT the signed Executive Summary.** An example also says the agency and system are fictional.
 
@@ -296,6 +302,17 @@ The zip is a draft for your agency's records. Work through this list once you ha
 5. Send DoIT a copy of the signed Executive Summary. The website does not send it, and downloading does not send anything to DoIT.
 6. Use the Follow-Up Actions document to assign the open work. The owner and due date, when this assessment records them, are on each follow-up step.
 7. Use Evidence when someone asks what an Executive Summary line was based on.
+
+### When to reassess
+
+The re-check question in the form asks you to acknowledge this rule. Complete a new assessment when any of these change:
+
+- The model version
+- The data
+- The tools or permissions
+- The use
+
+If none of those change, complete one at least once a year, within 12 months of the last assessment.
 
 ## Where your answers live
 

@@ -119,7 +119,8 @@ describe("axe", () => {
     const user = userEvent.setup();
     render(<AssessmentApp />);
     await user.click(screen.getByRole("button", { name: "Read the guide" }));
-    expect(screen.getByRole("heading", { level: 2, name: "Guide" })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 2, name: "How to Use This Tool" })).toBeVisible();
+    expect(screen.getByRole("navigation", { name: "Contents" })).toBeVisible();
     const violations = await AxeCheck.serious();
     expect(violations, AxeCheck.summary(violations)).toEqual([]);
   });

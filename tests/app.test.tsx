@@ -1,14 +1,16 @@
 /** @vitest-environment jsdom */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import userEvent from "@testing-library/user-event";
 import indexJson from "../examples/index.json";
 import { activeSections, sectionHeading } from "../src/content/form";
 import { evaluate } from "../src/engine/evaluate";
+import { GUIDE } from "../src/guide/guide";
 import { type AnswerFile } from "../src/content/types";
 import { AssessmentApp } from "../src/ui/AssessmentApp";
 import { sectionStepLabel } from "../src/ui/form-model";
+import { HashRoute } from "../src/ui/route";
 import { normalizeFile } from "../src/ui/storage";
 
 // jsdom has no ResizeObserver; the sticky-header effect needs the constructor to exist.
@@ -60,6 +62,7 @@ function storedDraft(): Record<string, unknown> {
 }
 
 const NAME_LABEL = "Name of the AI system (required)";
+const GUIDE_TITLE = "How to Use This Tool";
 
 function buttonName(label: string): RegExp {
   return new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -150,14 +153,14 @@ describe("AssessmentApp", () => {
     expect(document.activeElement?.id).toBe("section-heading");
   });
 
-  it("opens the guide placeholder and returns with the browser back button", async () => {
+  it("opens the guide and returns with the browser back button", async () => {
     const user = userEvent.setup();
     render(<AssessmentApp />);
+    expect(screen.getByRole("button", { name: "Download guide (PDF)" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Read the guide" }));
-    expect(screen.getByRole("heading", { level: 2, name: "Guide" })).toBeInTheDocument();
-    const guide = screen.getByRole("link", { name: /user guide on GitHub/i });
-    expect(guide).toHaveAttribute("href", expect.stringContaining("/docs/user-guide.md"));
-    expect(guide).toHaveAttribute("target", "_blank");
+    expect(window.location.hash).toBe("#/guide");
+    expect(screen.getByRole("heading", { level: 2, name: GUIDE_TITLE })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download guide (PDF)" })).toBeInTheDocument();
     expect(document.activeElement?.id).toBe("section-heading");
 
     window.history.back();
@@ -169,6 +172,67 @@ describe("AssessmentApp", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders the whole user guide with a contents list of in-page links", async () => {
+    const user = userEvent.setup();
+    render(<AssessmentApp />);
+    await user.click(screen.getByRole("link", { name: "Guide" }));
+    const contents = screen.getByRole("navigation", { name: "Contents" });
+    const links = within(contents).getAllByRole("link");
+    expect(links.map((link) => link.textContent)).toEqual(
+      GUIDE.headings.map((heading) => heading.text),
+    );
+    for (const [index, heading] of GUIDE.headings.entries()) {
+      expect(HashRoute.anchorId(links[index].getAttribute("href") ?? "")).toBe(heading.id);
+      const target = document.getElementById(heading.id);
+      expect(target?.tagName).toBe(heading.level === 2 ? "H3" : "H4");
+      expect(target).toHaveTextContent(heading.text);
+    }
+    const levels = [...document.querySelectorAll("#guide :is(h1, h2, h3, h4, h5, h6)")].map(
+      (node) => Number(node.tagName.slice(1)),
+    );
+    expect(levels[0]).toBe(2);
+    for (let index = 1; index < levels.length; index += 1) {
+      expect(levels[index] - levels[index - 1]).toBeLessThanOrEqual(1);
+    }
+    expect(screen.getByRole("table")).toHaveTextContent("What you will see");
+    expect(screen.getAllByRole("img").length).toBeGreaterThan(0);
+    for (const external of screen.getAllByRole("link", { name: /CONTRIBUTING\.md/ })) {
+      expect(external).toHaveAttribute(
+        "href",
+        expect.stringMatching(/^https:\/\/github\.com\/.+\/blob\/main\/CONTRIBUTING\.md$/),
+      );
+      expect(external).toHaveAttribute("target", "_blank");
+      expect(external).toHaveAccessibleName(/^CONTRIBUTING\.md ?\(opens in a new tab\)$/);
+    }
+  });
+
+  it("moves focus to a guide section from the contents and keeps the guide route", async () => {
+    const user = userEvent.setup();
+    render(<AssessmentApp />);
+    await user.click(screen.getByRole("button", { name: "Read the guide" }));
+    const contents = screen.getByRole("navigation", { name: "Contents" });
+
+    await user.click(within(contents).getByRole("link", { name: "Prohibited uses" }));
+    const prohibited = screen.getByRole("heading", { level: 3, name: "Prohibited uses" });
+    expect(window.location.hash).toBe("#/guide");
+    expect(prohibited).toHaveAttribute("tabindex", "-1");
+    expect(prohibited).toHaveFocus();
+
+    await user.click(within(contents).getByRole("link", { name: "When to reassess" }));
+    expect(screen.getByRole("heading", { level: 4, name: "When to reassess" })).toHaveFocus();
+    expect(window.location.hash).toBe("#/guide");
+
+    await user.click(screen.getByRole("link", { name: "below" }));
+    expect(prohibited).toHaveFocus();
+    expect(window.location.hash).toBe("#/guide");
+
+    within(contents).getByRole("link", { name: "Vendor certifications" }).focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("heading", { level: 3, name: "Vendor certifications" })).toHaveFocus();
+    expect(window.location.hash).toBe("#/guide");
+    expect(screen.getByRole("heading", { level: 2, name: GUIDE_TITLE })).toBeInTheDocument();
+  });
+
   it("keeps the in-progress section when Guide is opened and the back button returns", async () => {
     const user = userEvent.setup();
     render(<AssessmentApp />);
@@ -177,7 +241,7 @@ describe("AssessmentApp", () => {
     const ritm = screen.getByLabelText("ServiceNow request number (RITM) (required)");
     await user.type(ritm, "RITM0012345");
     await user.click(screen.getByRole("link", { name: "Guide" }));
-    expect(screen.getByRole("heading", { level: 2, name: "Guide" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: GUIDE_TITLE })).toBeInTheDocument();
     expect(
       screen.queryByLabelText("ServiceNow request number (RITM) (required)"),
     ).not.toBeInTheDocument();
@@ -187,7 +251,7 @@ describe("AssessmentApp", () => {
       screen.getByRole("dialog", { name: "Save a draft before going home?" }),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Stay" }));
-    expect(screen.getByRole("heading", { level: 2, name: "Guide" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: GUIDE_TITLE })).toBeInTheDocument();
 
     window.history.back();
     expect(await screen.findByLabelText("ServiceNow request number (RITM) (required)")).toHaveValue(
@@ -257,7 +321,7 @@ describe("AssessmentApp", () => {
     expect(screen.getByRole("main")).toHaveFocus();
     expect(screen.getByRole("heading", { level: 2, name: /Section 1/ })).toBeInTheDocument();
     await user.click(screen.getByRole("link", { name: "Guide" }));
-    expect(screen.getByRole("heading", { level: 2, name: "Guide" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: GUIDE_TITLE })).toBeInTheDocument();
     window.history.back();
     expect(await screen.findByRole("heading", { level: 2, name: /Section 1/ })).toBeInTheDocument();
     const cardHeadings = screen.getAllByRole("heading", { level: 3, name: /Question \d+/ });
@@ -352,7 +416,7 @@ describe("AssessmentApp", () => {
     expect(row).toHaveFocus();
     rowLink.remove();
     await user.click(screen.getByRole("link", { name: "Guide" }));
-    expect(screen.getByRole("heading", { level: 2, name: "Guide" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: GUIDE_TITLE })).toBeInTheDocument();
     window.history.back();
     expect(await screen.findByRole("heading", { name: "Draft report" })).toBeInTheDocument();
     expect(document.getElementById("sec_1")).toBeInTheDocument();
