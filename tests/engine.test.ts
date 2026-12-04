@@ -17,7 +17,7 @@ import {
   statusConflict,
   threatApplies,
 } from "../src/engine/visibility";
-import { appendixAnswer, buildReport } from "../src/engine/report";
+import { QUESTIONS, appendixAnswer, buildReport } from "../src/engine/report";
 import { missing } from "../src/ui/app";
 import { normalizeFile } from "../src/ui/storage";
 import { buildScenario } from "../src/scenarios/build";
@@ -276,6 +276,20 @@ describe("evaluation engine", () => {
       "Unknown (not assigned)",
     );
     expect(result.suggestedLevel).toBe("L3");
+    expect(
+      buildBluf(result).steps.some((step) =>
+        step.text.includes("highest data level in High-risk intake"),
+      ),
+    ).toBe(true);
+    const sectionFor = (n: number) => QUESTIONS.find((question) => question.n === n)?.section;
+    expect(sectionFor(1)).toBe("High-risk intake");
+    expect(sectionFor(2)).toBe("About this request");
+    expect(sectionFor(5)).toBe("High-risk intake");
+    expect(sectionFor(6)).toBe("High-risk intake");
+    expect(sectionFor(13)).toBe("High-risk intake");
+    expect(sectionFor(14)).toBe("Data");
+    expect(sectionFor(16)).toBe("Vendor terms and vendor certifications");
+    expect(QUESTIONS.some((question) => question.section.startsWith("Section "))).toBe(false);
   });
 
   it("uses no date for a State-built system and Not applicable for RP2", () => {

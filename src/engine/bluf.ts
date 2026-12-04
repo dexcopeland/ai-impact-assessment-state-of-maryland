@@ -18,7 +18,7 @@ const CROSS_STEPS: Record<string, string> = {
   "info-only-acts":
     "Resolve the clash in Section 4 between information-only use and output sent to other systems.",
   "level-mismatch":
-    "Confirm the data level in Section 4 and apply the higher safeguards until it is confirmed.",
+    "Confirm the highest data level in High-risk intake and apply the higher safeguards until it is confirmed.",
   "info-only-auto":
     "Resolve the clash in Section 4 between information-only use and outputs with no review.",
 };

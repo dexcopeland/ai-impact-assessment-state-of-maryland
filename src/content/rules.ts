@@ -604,7 +604,7 @@ export const PROPOSED_RULES: { id: string; text: string }[] = [
   },
   {
     id: "level-cross-check",
-    text: "Q14 data types suggest a minimum level. If that level is above Q13, Section 4 says so. The level itself is not changed.",
+    text: "Q14 data types suggest a minimum level. If that level is above Q13, the report says so. The level itself is not changed.",
   },
   {
     id: "threat-fit",
