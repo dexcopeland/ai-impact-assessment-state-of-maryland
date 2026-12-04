@@ -448,6 +448,7 @@ export function outlinedHeading(
       ...(listed
         ? { tocItem: true, tocMargin: level === "h3" ? [14, 1, 0, 1] : [0, 3, 0, 1] }
         : {}),
+      ...(level === "h1" ? {} : { headlineLevel: 1 }),
       outline: true,
       outlineText: text,
       ...(parentId ? { outlineParentId: parentId } : {}),
@@ -675,6 +676,9 @@ export function pageDefinition(
       color: `#${REPORT_STYLE.muted}`,
       margin: [REPORT_STYLE.marginPt, 8, REPORT_STYLE.marginPt, 0],
     }),
+    // A section heading never ends a page on its own.
+    pageBreakBefore: (node: { headlineLevel?: number }, followingNodesOnPage: unknown[]): boolean =>
+      node.headlineLevel === 1 && followingNodesOnPage.length === 0,
     images: { ...images, doitHeader: logoDataUrl },
     content: [{ image: "doitHeader", width: CONTENT_WIDTH_PT, margin: [0, -16, 0, 10] }, ...body],
   };
