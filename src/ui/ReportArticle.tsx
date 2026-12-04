@@ -1,22 +1,17 @@
 import type { ReactNode } from "react";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   contentsEntries,
   metaPair,
   type Block,
   type ReportDoc,
   type SignField,
+  type TableRow,
 } from "../engine/report";
 import { DatePicker } from "./DatePicker";
-import { GrowingTextarea } from "./GrowingTextarea";
 
 export type SignoffEdit = (signId: string, fieldName: string, value: string) => void;
-
-function choiceValue(field: SignField): string {
-  return field.label === "No" ? "no" : "yes";
-}
 
 function fieldLabel(field: SignField): string {
   if (field.kind === "text" && field.label.startsWith("Title")) return "Title";
@@ -38,17 +33,6 @@ function SignControl({
 }) {
   const id = `sign-${field.name}`;
   if (field.kind === "signature") return <SignatureSpace />;
-  if (field.kind === "multiline") {
-    return (
-      <GrowingTextarea
-        id={id}
-        name={field.name}
-        className="sign-comment"
-        value={field.value ?? ""}
-        onChange={(event) => onEdit(signId, field.name, event.target.value)}
-      />
-    );
-  }
   if (field.kind === "date") {
     return (
       <DatePicker
@@ -83,27 +67,18 @@ function SignControl({
       />
     );
   }
-  return null;
+  const unexpected: never = field.kind;
+  return unexpected;
 }
 
-function BoxedFields({
-  title,
-  fields,
-  inline,
-  signId,
-  onEdit,
-}: {
-  title: string;
-  fields: SignField[];
-  inline: boolean;
-  signId: string;
-  onEdit: SignoffEdit;
-}) {
-  if (inline) {
-    const signature = fields.find((field) => field.kind === "signature");
-    return (
+function LeadSign({ block, onEdit }: { block: Block; onEdit: SignoffEdit }) {
+  const fields = block.fields ?? [];
+  const signId = block.signId ?? "";
+  const signature = fields.find((field) => field.kind === "signature");
+  return (
+    <div className="sign-group">
       <section className="sign-box" id={signId === "lead" ? "lead-signoff" : undefined}>
-        {title ? <p className="sign-label">{title}</p> : null}
+        {block.text ? <p className="sign-label">{block.text}</p> : null}
         <div className="sign-inline">
           {fields
             .filter((field) => field.kind !== "signature")
@@ -128,109 +103,44 @@ function BoxedFields({
           </>
         ) : null}
       </section>
-    );
-  }
-  return (
-    <section className="sign-box">
-      {title ? <p className="sign-label">{title}</p> : null}
-      {fields.map((field) => (
-        <Field key={field.name}>
-          <FieldLabel htmlFor={`sign-${field.name}`} className="sign-label">
-            {field.label}
-          </FieldLabel>
-          <SignControl field={field} signId={signId} onEdit={onEdit} />
-        </Field>
-      ))}
-    </section>
-  );
-}
-
-function SignBlock({ block, onEdit }: { block: Block; onEdit: SignoffEdit }) {
-  const fields = block.fields ?? [];
-  const signId = block.signId ?? "";
-  if (!fields.some((field) => field.kind === "choice")) {
-    return (
-      <div className="sign-group">
-        {BoxedFields({ title: block.text, fields, inline: true, signId, onEdit })}
-      </div>
-    );
-  }
-  const group = fields.find((field) => field.group)?.group ?? "ack";
-  const selected = fields.find((field) => field.kind === "choice" && field.selected);
-  const value = selected ? choiceValue(selected) : "";
-  const boxed = fields.filter((field) => field.boxed);
-  return (
-    <div className="sign-group">
-      <div className="ack-row">
-        <p className="ack-statement">{block.text}</p>
-        <div className="ack-controls">
-          <RadioGroup
-            name={group}
-            value={value}
-            className="flex flex-row flex-wrap gap-4"
-            aria-label={`${block.text} acknowledgment`}
-            onValueChange={(next) => {
-              const field = fields.find(
-                (item) => item.kind === "choice" && choiceValue(item) === next,
-              );
-              if (field) onEdit(signId, field.name, next);
-            }}
-          >
-            {fields
-              .filter((field) => field.kind === "choice")
-              .map((field) => {
-                const id = `sign-${field.name}`;
-                return (
-                  <Field
-                    key={field.name}
-                    orientation="horizontal"
-                    className="ack-choice w-auto items-center"
-                  >
-                    <RadioGroupItem id={id} value={choiceValue(field)} />
-                    <FieldLabel htmlFor={id} className="font-normal">
-                      {field.label}
-                    </FieldLabel>
-                  </Field>
-                );
-              })}
-          </RadioGroup>
-          {fields
-            .filter((field) => field.kind === "date")
-            .map((field) => (
-              <Field
-                key={field.name}
-                orientation="horizontal"
-                className="ack-date w-auto items-center"
-              >
-                <FieldLabel htmlFor={`sign-${field.name}`} className="sign-label">
-                  Date
-                </FieldLabel>
-                <SignControl field={field} signId={signId} onEdit={onEdit} />
-              </Field>
-            ))}
-        </div>
-      </div>
-      {boxed.length > 0
-        ? BoxedFields({ title: "", fields: boxed, inline: false, signId, onEdit })
-        : null}
     </div>
   );
 }
 
-function InventoryTable({ rows }: { rows: { field: string; value: string }[] }) {
+function DataTable({
+  caption,
+  columns,
+  rows,
+}: {
+  caption: string;
+  columns: string[];
+  rows: TableRow[];
+}) {
+  const risk = columns[0] === "Priority";
   return (
-    <table className="inventory-table">
+    <table className={risk ? "inventory-table risk-table" : "inventory-table"}>
+      <caption>{caption}</caption>
       <thead>
         <tr>
-          <th scope="col">Field</th>
-          <th scope="col">Value</th>
+          {columns.map((column) => (
+            <th key={column} scope="col">
+              {column}
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody>
-        {rows.map((row) => (
-          <tr key={row.field}>
-            <th scope="row">{row.field}</th>
-            <td>{row.value}</td>
+        {rows.map((row, rowIndex) => (
+          <tr key={row.anchor ?? rowIndex} id={row.anchor}>
+            {row.cells.map((cell, cellIndex) =>
+              cell.scope === "row" ? (
+                <th key={cellIndex} scope="row">
+                  {cell.text}
+                </th>
+              ) : (
+                <td key={cellIndex}>{cell.text}</td>
+              ),
+            )}
           </tr>
         ))}
       </tbody>
@@ -288,10 +198,11 @@ function BlockNode({
   blocks: Block[];
   onEdit: SignoffEdit;
 }) {
-  if (block.type === "sign") return <SignBlock block={block} onEdit={onEdit} />;
+  if (block.type === "sign") return <LeadSign block={block} onEdit={onEdit} />;
   if (block.type === "step") return null;
   if (block.type === "break") return <div className="sheet-break" />;
-  if (block.type === "table") return <InventoryTable rows={block.rows ?? []} />;
+  if (block.type === "table")
+    return <DataTable caption={block.text} columns={block.columns ?? []} rows={block.rows ?? []} />;
   if (block.type === "alert") return <AlertBlock block={block} />;
   if (block.type === "meta") return <MetaList rows={[block]} />;
   if (block.type === "toc") return <ContentsList title={block.text} blocks={blocks} />;

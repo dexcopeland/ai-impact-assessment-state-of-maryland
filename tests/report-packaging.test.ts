@@ -136,27 +136,38 @@ describe("report packaging", () => {
     expect(executive!.blocks[heading - 1]?.type).toBe("break");
     const table = executive!.blocks[heading + 1];
     expect(table?.type).toBe("table");
-    expect(table?.rows?.map((row) => row.field)).toEqual(INVENTORY_FIELDS);
-    expect(table?.rows?.find((row) => row.field === "Name of the system")?.value).toBe(
-      "Benefits Queue Helper (fictional)",
-    );
-    expect(table?.rows?.find((row) => row.field === "Vendor")?.value).toBe(
+    expect(table?.text).toBe("Fields and values for this AI system.");
+    expect(table?.text).not.toBe(executive!.blocks[heading]?.text);
+    expect(
+      executive!.blocks.filter((block) => block.text === "Inventory under SF&P § 3.5-803(b)"),
+    ).toHaveLength(1);
+    expect(table?.columns).toEqual(["Field", "Value"]);
+    expect(table?.rows?.map((row) => row.cells[0]?.text)).toEqual(INVENTORY_FIELDS);
+    expect(
+      table?.rows?.find((row) => row.cells[0]?.text === "Name of the system")?.cells[1]?.text,
+    ).toBe("Benefits Queue Helper (fictional)");
+    expect(table?.rows?.find((row) => row.cells[0]?.text === "Vendor")?.cells[1]?.text).toBe(
       "Not applicable. Built by the State.",
     );
-    expect(table?.rows?.find((row) => row.field === "Capabilities")?.value).toContain(
-      "Ranks or prioritizes",
-    );
     expect(
-      table?.rows?.find((row) => row.field === "Summary of this impact assessment")?.value,
+      table?.rows?.find((row) => row.cells[0]?.text === "Capabilities")?.cells[1]?.text,
+    ).toContain("Ranks or prioritizes");
+    expect(
+      table?.rows?.find((row) => row.cells[0]?.text === "Summary of this impact assessment")
+        ?.cells[1]?.text,
     ).toContain("The path is High.");
     expect(executive!.blocks.some((block) => block.text.startsWith("Capabilities:"))).toBe(true);
 
     const prohibited = buildReport(example("path-prohibited-score"));
+    const prohibitedBlocks =
+      prohibited.documents.find((item) => item.key === "executive")?.blocks ?? [];
+    expect(prohibitedBlocks.some((block) => block.text.startsWith("Inventory under"))).toBe(false);
     expect(
-      prohibited.documents
-        .find((item) => item.key === "executive")
-        ?.blocks.some((block) => block.type === "table"),
+      prohibitedBlocks.some((block) => block.type === "table" && block.columns?.[0] === "Field"),
     ).toBe(false);
+    expect(
+      prohibitedBlocks.some((block) => block.type === "table" && block.columns?.[0] === "Priority"),
+    ).toBe(true);
   });
 
   it("renders the High inventory as a Field | Value table in PDF and Word", async () => {

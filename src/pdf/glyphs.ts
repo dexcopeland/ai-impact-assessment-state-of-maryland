@@ -129,12 +129,16 @@ export function glyphWarnings(blocks: Block[], missing: string[]): GlyphWarning[
   const context = questionContext(blocks);
   blocks.forEach((block, index) => {
     const fieldText = (block.fields ?? []).map((field) => field.value ?? "").join("");
-    const rowText = (block.rows ?? []).map((row) => `${row.field}${row.value}`).join("");
+    const rowText = (block.rows ?? [])
+      .map((row) => row.cells.map((cell) => cell.text).join(""))
+      .join("");
+    const columnText = (block.columns ?? []).join("");
     for (const character of missing) {
       if (
         !block.text.includes(character) &&
         !fieldText.includes(character) &&
-        !rowText.includes(character)
+        !rowText.includes(character) &&
+        !columnText.includes(character)
       )
         continue;
       const bucket = questions.get(character);

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { APPROVAL_BANNED, PROHIBITED } from "../src/content/rules";
 import { BLUF_OUTCOME, buildBluf } from "../src/engine/bluf";
 import { evaluate } from "../src/engine/evaluate";
-import { buildReport } from "../src/engine/report";
+import { blockAnchors, buildReport } from "../src/engine/report";
 import { loadExampleFile } from "../src/examples/load";
 import { buildScenario } from "../src/scenarios/build";
 import { SCENARIOS } from "../src/scenarios/catalog";
@@ -121,6 +121,16 @@ describe("bottom line up front", () => {
     const result = evaluate(buildScenario(scenario!));
     expect(result.prohibited).toBe(true);
     expect(result.mitigations.some((item) => item.id === "M-PROHIBITED")).toBe(true);
+    const riskCells = executive!.blocks
+      .filter((block) => block.type === "table")
+      .flatMap((block) => block.rows ?? [])
+      .flatMap((row) => row.cells);
+    expect(riskCells.some((cell) => cell.text.includes("[P1]"))).toBe(true);
+    const policy = executive!.blocks.find((block) => block.text.startsWith("[P1] "));
+    expect(policy?.text).toContain("Responsible AI Policy");
+    expect(policy?.text).toContain(
+      "https://doit.maryland.gov/policies/ai/Pages/maryland-responsible-ai-policy.aspx",
+    );
     const published = PROHIBITED.find(
       (item) => item.id === "covert_or_realtime_biometric_id_no_consent",
     );
@@ -152,7 +162,10 @@ describe("bottom line up front", () => {
       ),
     ).toBe(true);
     expect(
-      steps.every((step) => step.link && report.blocks.some((block) => block.anchor === step.link)),
+      steps.every(
+        (step) =>
+          step.link && report.blocks.some((block) => blockAnchors(block).includes(step.link!)),
+      ),
     ).toBe(true);
   });
 });
@@ -173,62 +186,37 @@ describe("high path reason", () => {
 });
 
 describe("sign-off boxes", () => {
-  it("uses a compact Yes/No row per mitigation and boxes only the comment and signature", () => {
+  it("keeps the Agency Lead signature and drops per-mitigation sign-offs", () => {
     const scenario = SCENARIOS.find((item) => item.id === "S02");
     expect(scenario).toBeTruthy();
     const report = buildReport(buildScenario(scenario!));
     const signs = report.blocks.filter((block) => block.type === "sign");
-    expect(signs.length).toBeGreaterThan(1);
-    const lead = signs[signs.length - 1];
-    expect(lead.fields?.map((field) => field.label)).toEqual([
+    expect(signs).toHaveLength(1);
+    const lead = signs[0];
+    expect(lead?.signId).toBe("lead");
+    expect(lead?.fields?.map((field) => field.label)).toEqual([
       "Name",
       "Title (printed role)",
       "Email",
       "Date",
       "Agency Lead signature",
     ]);
-    expect(lead.fields?.find((field) => field.name === "lead_name")?.value).toBe("Alex Example");
-    expect(lead.fields?.find((field) => field.name === "lead_title")?.value).toBe(
+    expect(lead?.fields?.find((field) => field.name === "lead_name")?.value).toBe("Alex Example");
+    expect(lead?.fields?.find((field) => field.name === "lead_title")?.value).toBe(
       "Program director",
     );
-    expect(lead.fields?.find((field) => field.name === "lead_email")?.value).toBe(
+    expect(lead?.fields?.find((field) => field.name === "lead_email")?.value).toBe(
       "alex.example@example.gov",
     );
-    expect(lead.fields?.every((field) => field.boxed)).toBe(true);
-    expect(lead.fields?.find((field) => field.label === "Agency Lead signature")?.kind).toBe(
+    expect(lead?.fields?.every((field) => field.boxed)).toBe(true);
+    expect(lead?.fields?.find((field) => field.label === "Agency Lead signature")?.kind).toBe(
       "signature",
-    );
-    const acknowledgments = signs.slice(0, -1);
-    for (const row of acknowledgments) {
-      const fields = row.fields ?? [];
-      expect(fields.filter((field) => field.kind === "choice").map((field) => field.label)).toEqual(
-        ["Yes", "No"],
-      );
-      expect(
-        new Set(fields.filter((field) => field.kind === "choice").map((field) => field.group)).size,
-      ).toBe(1);
-      expect(
-        fields.some((field) => field.kind === "date" && !field.boxed && field.lines === 1),
-      ).toBe(true);
-      expect(
-        fields.some(
-          (field) =>
-            field.label === "Comment" &&
-            field.kind === "multiline" &&
-            field.boxed &&
-            field.lines <= 2,
-        ),
-      ).toBe(true);
-      expect(fields.some((field) => field.kind === "choice" && field.boxed)).toBe(false);
-    }
-    expect(new Set(signs.flatMap((box) => box.fields?.map((field) => field.name) ?? [])).size).toBe(
-      signs.reduce((sum, box) => sum + (box.fields?.length ?? 0), 0),
     );
     const body = report.blocks.map((block) => block.text).join("\n");
     expect(body).not.toContain("________");
     expect(body).not.toContain("Our plan and target date");
     expect(body).not.toContain("Acknowledged (Yes / No)");
-    expect(acknowledgments.every((row) => /^M\d+ – /.test(row.text))).toBe(true);
-    expect(report.checks.find((check) => check.id === "section9")?.ok).toBe(true);
+    expect(report.checks.find((check) => check.id === "section9")).toBeUndefined();
+    expect(report.blocks.some((block) => block.signId && block.signId !== "lead")).toBe(false);
   });
 });

@@ -12,7 +12,7 @@ import { activeSections } from "../content/form";
 import { FIXED } from "../content/rules";
 import { type AnswerFile, type AnswerValue } from "../content/types";
 import { exampleIndex, loadExampleFile } from "../examples/load";
-import { emptySignoff, ensureSignoff, upsertAck } from "../engine/signoff";
+import { emptySignoff, ensureSignoff } from "../engine/signoff";
 import { missing } from "./app";
 import { touchTarget } from "./form-model";
 import { ProgressRail } from "./ProgressRail";
@@ -111,24 +111,18 @@ export function AssessmentApp() {
   }
 
   function editSignoff(signId: string, fieldName: string, value: string): void {
+    if (signId !== "lead") return;
     const next = structuredClone(fileRef.current);
-    if (signId === "lead") {
-      const signoff = ensureSignoff(next);
-      if (fieldName === "lead_name") {
-        signoff.lead_name = value;
-        next.answers.q3_lead_name = value;
-      } else if (fieldName === "lead_title") {
-        signoff.lead_title = value;
-        next.answers.q3_lead_role = value;
-      } else if (fieldName === "lead_email") {
-        next.answers.q3_email = value;
-      } else if (fieldName === "lead_date") signoff.lead_date = value;
-    } else if (signId) {
-      const ack = upsertAck(next, signId);
-      if (fieldName.startsWith("ack_")) ack.choice = value === "no" ? "no" : "yes";
-      else if (fieldName.startsWith("date_")) ack.date = value;
-      else if (fieldName.startsWith("comment_")) ack.comment = value;
-    }
+    const signoff = ensureSignoff(next);
+    if (fieldName === "lead_name") {
+      signoff.lead_name = value;
+      next.answers.q3_lead_name = value;
+    } else if (fieldName === "lead_title") {
+      signoff.lead_title = value;
+      next.answers.q3_lead_role = value;
+    } else if (fieldName === "lead_email") {
+      next.answers.q3_email = value;
+    } else if (fieldName === "lead_date") signoff.lead_date = value;
     commit(next);
   }
 

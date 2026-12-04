@@ -1,7 +1,13 @@
 import pdfMake from "pdfmake/build/pdfmake.js";
 import pdfFonts from "pdfmake/build/vfs_fonts.js";
 import { formatIsoDate } from "../engine/dates";
-import { metaPair, type Block, type ReportView, type SignField } from "../engine/report";
+import {
+  blockAnchors,
+  metaPair,
+  type Block,
+  type ReportView,
+  type SignField,
+} from "../engine/report";
 import { loadReportAsset } from "../report/assets";
 import { CONTENT_WIDTH_PT, REPORT_AGENCY, REPORT_STYLE } from "../report/style";
 import { addAcroFormFields, collectPdf } from "./form-fields";
@@ -156,13 +162,6 @@ function marker(name: string, width: number): PdfContent {
   };
 }
 
-function choiceMark(field: SignField): PdfContent[] {
-  return [
-    { width: "auto", text: field.label, fontSize: 11, margin: [6, 1, 3, 0] },
-    { width: 12, text: " ", id: `fld_${field.name}`, fontSize: 11, margin: [0, 1, 2, 0] },
-  ];
-}
-
 function shownValue(field: SignField): string {
   const raw = (field.value ?? "").trim();
   if (!raw) return "";
@@ -171,153 +170,8 @@ function shownValue(field: SignField): string {
 
 /** True when the PDF should keep a blank AcroForm widget. Filled text is drawn instead, so the box can grow. */
 export function keepsWidget(field: SignField): boolean {
-  if (field.kind === "signature" || field.kind === "choice") return true;
+  if (field.kind === "signature") return true;
   return shownValue(field) === "";
-}
-
-function wrapComment(value: string): string[] {
-  const lines: string[] = [];
-  for (const paragraph of value.split("\n")) {
-    const words = paragraph.split(/\s+/).filter((word) => word.length > 0);
-    if (words.length === 0) {
-      lines.push("");
-      continue;
-    }
-    let line = "";
-    for (const word of words) {
-      const next = line ? `${line} ${word}` : word;
-      if (next.length > 90 && line) {
-        lines.push(line);
-        line = word;
-      } else line = next;
-    }
-    if (line) lines.push(line);
-  }
-  return lines.length > 0 ? lines : [""];
-}
-
-function commentChunk(
-  field: SignField,
-  lines: string[],
-  first: boolean,
-  faces: LoadedFaces,
-  missing: Set<string>,
-): PdfContent {
-  const stack: PdfContent[] = [];
-  if (first) {
-    stack.push({
-      text: paint(field.label, faces, missing),
-      bold: true,
-      fontSize: 11,
-      color: `#${REPORT_STYLE.navy}`,
-      margin: [4, 3, 4, 2],
-    });
-  }
-  for (const line of lines) {
-    stack.push({ text: paint(line || " ", faces, missing), fontSize: 11, margin: [4, 0, 4, 1] });
-  }
-  stack.push({ text: " ", fontSize: 3, margin: [4, 0, 4, 3] });
-  return {
-    table: {
-      widths: ["*"],
-      dontBreakRows: true,
-      body: [[{ stack, fillColor: `#${REPORT_STYLE.shade}` }]],
-    },
-    layout: thinBox,
-    margin: [0, first ? 1 : 0, 0, 2],
-  };
-}
-
-function commentBox(field: SignField, faces: LoadedFaces, missing: Set<string>): PdfContent[] {
-  const value = shownValue(field);
-  if (!value) {
-    return [
-      {
-        table: {
-          widths: ["*"],
-          dontBreakRows: true,
-          body: [
-            [
-              {
-                stack: [
-                  {
-                    text: paint(field.label, faces, missing),
-                    bold: true,
-                    fontSize: 11,
-                    color: `#${REPORT_STYLE.navy}`,
-                    margin: [4, 3, 4, 0],
-                  },
-                  {
-                    text: " ",
-                    id: `fld_${field.name}`,
-                    fontSize: 11,
-                    margin: [4, 0, 4, field.lines * 11],
-                  },
-                ],
-                fillColor: `#${REPORT_STYLE.shade}`,
-              },
-            ],
-          ],
-        },
-        layout: thinBox,
-        margin: [0, 1, 0, 2],
-      },
-    ];
-  }
-  const lines = wrapComment(value);
-  const chunkSize = 24;
-  const chunks: string[][] = [];
-  if (lines.length <= chunkSize + 6) chunks.push(lines);
-  else
-    for (let index = 0; index < lines.length; index += chunkSize)
-      chunks.push(lines.slice(index, index + chunkSize));
-  return chunks.map((chunk, index) => commentChunk(field, chunk, index === 0, faces, missing));
-}
-
-function acknowledgmentRow(
-  block: Block,
-  fields: SignField[],
-  faces: LoadedFaces,
-  missing: Set<string>,
-): PdfContent {
-  const date = fields.find((field) => field.kind === "date");
-  const choices = fields.filter((field) => field.kind === "choice");
-  return {
-    columns: [
-      { width: "*", text: paint(block.text, faces, missing), fontSize: 11, margin: [0, 1, 4, 0] },
-      ...choices.flatMap((field) => choiceMark(field)),
-      ...(date
-        ? shownValue(date)
-          ? [
-              {
-                width: "auto",
-                text: "Date",
-                bold: true,
-                fontSize: 11,
-                margin: [6, 2, 2, 0],
-              } satisfies PdfContent,
-              {
-                width: "auto",
-                text: paint(shownValue(date), faces, missing),
-                fontSize: 11,
-                margin: [2, 2, 0, 0],
-              } satisfies PdfContent,
-            ]
-          : [
-              {
-                width: "auto",
-                text: "Date",
-                bold: true,
-                fontSize: 11,
-                margin: [6, 2, 2, 0],
-              } satisfies PdfContent,
-              marker(date.name, date.width ?? 72),
-            ]
-        : []),
-    ],
-    columnGap: 2,
-    margin: [0, 6, 0, 1],
-  };
 }
 
 function labeledValue(
@@ -377,46 +231,54 @@ function signatureBox(fields: SignField[], faces: LoadedFaces, missing: Set<stri
 
 function signBox(block: Block, faces: LoadedFaces, missing: Set<string>): PdfContent[] {
   const fields = block.fields ?? [];
-  const loose = fields.filter((field) => !field.boxed);
-  const boxed = fields.filter((field) => field.boxed);
-  const parts: PdfContent[] = [];
-  if (loose.length > 0)
-    parts.push({ unbreakable: true, stack: [acknowledgmentRow(block, loose, faces, missing)] });
-  if (loose.length > 0) {
-    for (const field of boxed) parts.push(...commentBox(field, faces, missing));
-  } else if (boxed.length > 0) {
-    const filled = boxed.some((field) => shownValue(field).length > 180);
-    const box = signatureBox(boxed, faces, missing);
-    parts.push(filled ? box : { unbreakable: true, stack: [box] });
-  }
-  return parts.map((part) => ({ ...part, margin: [0, 2, 0, 1] }));
+  if (fields.length === 0) return [];
+  const filled = fields.some((field) => shownValue(field).length > 180);
+  const box = signatureBox(fields, faces, missing);
+  const part = filled ? box : { unbreakable: true, stack: [box] };
+  return [{ ...part, margin: [0, 2, 0, 1] }];
 }
 
-function inventoryTable(block: Block, faces: LoadedFaces, missing: Set<string>): PdfContent {
+function pdfColumnWidths(columns: string[]): string[] {
+  if (columns.length <= 1) return ["*"];
+  if (columns.length === 2) return ["32%", "*"];
+  if (columns[0] === "Priority") return ["13%", "29%", "36%", "*"];
+  const share = `${Math.floor(100 / columns.length)}%`;
+  return columns.map((_, index) => (index === columns.length - 1 ? "*" : share));
+}
+
+function dataTable(block: Block, faces: LoadedFaces, missing: Set<string>): PdfContent {
+  const columns = block.columns ?? [];
   const header = (label: string): PdfContent => ({
     text: paint(label, faces, missing),
     bold: true,
     color: "#FFFFFF",
     fillColor: `#${REPORT_STYLE.navy}`,
-    margin: [6, 5, 6, 5],
+    margin: [4, 4, 4, 4],
   });
-  const cell = (label: string, first: boolean, odd: boolean): PdfContent => ({
+  const cell = (label: string, rowHeader: boolean, odd: boolean, anchor?: string): PdfContent => ({
     text: paint(label, faces, missing),
-    bold: first,
-    color: first ? `#${REPORT_STYLE.navy}` : `#${REPORT_STYLE.body}`,
+    bold: rowHeader,
+    color: rowHeader ? `#${REPORT_STYLE.navy}` : `#${REPORT_STYLE.body}`,
     fillColor: odd ? `#${REPORT_STYLE.shade}` : undefined,
-    margin: [6, 5, 6, 5],
+    margin: [4, 4, 4, 4],
+    ...(anchor ? { id: anchor } : {}),
   });
-  return {
+  const table: PdfContent = {
     table: {
       headerRows: 1,
-      widths: ["32%", "*"],
+      widths: pdfColumnWidths(columns),
       body: [
-        [header("Field"), header("Value")],
-        ...(block.rows ?? []).map((row, index) => [
-          cell(row.field, true, index % 2 === 1),
-          cell(row.value, false, index % 2 === 1),
-        ]),
+        columns.map((label) => header(label)),
+        ...(block.rows ?? []).map((row, index) =>
+          row.cells.map((item, cellIndex) =>
+            cell(
+              item.text,
+              item.scope === "row",
+              index % 2 === 1,
+              cellIndex === 0 ? row.anchor : undefined,
+            ),
+          ),
+        ),
       ],
     },
     layout: {
@@ -425,7 +287,19 @@ function inventoryTable(block: Block, faces: LoadedFaces, missing: Set<string>):
       hLineWidth: () => 0.5,
       vLineWidth: () => 0.5,
     },
-    margin: [0, 4, 0, 10],
+    margin: [0, 0, 0, 8],
+  };
+  if (!block.text) return table;
+  return {
+    stack: [
+      {
+        text: paint(block.text, faces, missing),
+        bold: true,
+        color: `#${REPORT_STYLE.navy}`,
+        margin: [0, 6, 0, 3],
+      },
+      table,
+    ],
   };
 }
 
@@ -519,7 +393,7 @@ function blockContent(
   missing: Set<string>,
 ): PdfContent | PdfContent[] {
   if (block.type === "break") return { text: "", pageBreak: "before" };
-  if (block.type === "table") return inventoryTable(block, faces, missing);
+  if (block.type === "table") return dataTable(block, faces, missing);
   if (block.type === "h1") {
     return [
       {
@@ -622,7 +496,7 @@ function blockContent(
 }
 
 function blocksToPdf(blocks: Block[], faces: LoadedFaces, missing: Set<string>): PdfContent[] {
-  const anchors = new Set(blocks.flatMap((block) => (block.anchor ? [block.anchor] : [])));
+  const anchors = new Set(blocks.flatMap((block) => blockAnchors(block)));
   const hasToc = blocks.some((block) => block.type === "toc");
   const content: PdfContent[] = [];
   let titleId: string | undefined;

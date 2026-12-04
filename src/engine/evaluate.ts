@@ -58,6 +58,7 @@ import {
 } from "./findings";
 import type { AnswerLine } from "./model";
 import { fingerprint } from "./fingerprint";
+import { MitigationPriority } from "./mitigation-priority";
 import type {
   ConfirmFact,
   CriterionResult,
@@ -88,12 +89,6 @@ import {
 
 const C_ORDER: ItemStatus[] = ["Gap", "Partial", "Met"];
 const RP_ORDER: ItemStatus[] = ["Not yet", "Partly in place", "In place"];
-const TIMING_RANK: Record<Timing, number> = {
-  "Before use": 0,
-  "Before purchase": 1,
-  "Before deployment": 2,
-  Ongoing: 3,
-};
 
 function weakest(statuses: ItemStatus[], track: "C" | "RP"): ItemStatus {
   const order = track === "C" ? C_ORDER : RP_ORDER;
@@ -543,24 +538,18 @@ function buildFollowups(items: ResolvedItem[], answers: Answers, extra: Followup
 
 function applyCap(
   list: LiveMitigation[],
+  items: ResolvedItem[],
   well: boolean,
 ): { kept: LiveMitigation[]; capApplied: boolean } {
-  const ongoing = list.find((item) => item.id === "M-ONGOING");
-  const rest = list.filter((item) => item.id !== "M-ONGOING");
-  const ordered = [...rest].sort((a, b) => {
-    const bandA = MITIGATION_BY_ID[a.id]?.capBand ?? 2;
-    const bandB = MITIGATION_BY_ID[b.id]?.capBand ?? 2;
-    if (bandA !== bandB) return bandA - bandB;
-    return TIMING_RANK[a.timing] - TIMING_RANK[b.timing];
-  });
-  const timingOrder: Timing[] = ["Before purchase", "Before use", "Before deployment", "Ongoing"];
-  const sortTiming = (items: LiveMitigation[]) =>
-    [...items].sort((a, b) => timingOrder.indexOf(a.timing) - timingOrder.indexOf(b.timing));
-  if (!well || ordered.length + (ongoing ? 1 : 0) <= 3) {
-    return { kept: sortTiming(ongoing ? [...ordered, ongoing] : ordered), capApplied: false };
+  const ordered = MitigationPriority.sort(list, items);
+  const ongoing = ordered.find((item) => item.id === "M-ONGOING");
+  const rest = ordered.filter((item) => item.id !== "M-ONGOING");
+  if (!well || rest.length + (ongoing ? 1 : 0) <= 3) {
+    return { kept: ordered, capApplied: false };
   }
-  const keptRest = ordered.slice(0, ongoing ? 2 : 3);
-  return { kept: sortTiming(ongoing ? [...keptRest, ongoing] : keptRest), capApplied: true };
+  const keptRest = rest.slice(0, ongoing ? 2 : 3);
+  const kept = MitigationPriority.sort(ongoing ? [...keptRest, ongoing] : keptRest, items);
+  return { kept, capApplied: true };
 }
 
 export function evaluate(file: AnswerFile): Evaluation {
@@ -895,7 +884,7 @@ export function evaluate(file: AnswerFile): Evaluation {
       ...(creditCerts.length > 0 ? { softened: true, creditCerts } : {}),
     });
   }
-  const capped = applyCap(live, wellAnswered);
+  const capped = applyCap(live, items, wellAnswered);
   const keptMitigationIds = new Set(capped.kept.map((item) => item.id));
   const criteria: CriterionResult[] = [
     narrateTo("C1", rights ? "Impact: Yes" : "Impact: No", [], {

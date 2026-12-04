@@ -148,7 +148,6 @@ Read the draft on screen before you download. If required answers are still blan
 
 In the Executive Summary, complete the sign-off before you download:
 
-- For each recommended mitigation, choose Yes or No, pick the date, and type a comment if you have one.
 - Check the Agency Lead's name, role, and email. They come from the form and are printed in the acknowledgment. You can correct them here.
 - Pick the date next to that name.
 - Leave the signature blank. Sign by hand on the printed copy, or in the signature field of the PDF (Portable Document Format).
@@ -245,8 +244,8 @@ It includes:
 - The system name, agency, capabilities, purpose, deployment, and decision role. It includes the ServiceNow request number (RITM). If you leave that number blank, the summary says no request number is recorded.
 - A deadline line tied to SF&P § 3.5-803(e). When the date depends on the procurement date, the line says DoIT AI Governance will confirm it. A system built by the State, with no vendor and no outside model, does not get a date from that subsection.
 - The bottom line up front (BLUF). That block is three sentences: the outcome, the path, and the single most important reason. Follow-up steps come after those three sentences. If nothing is open, the draft says no follow-up step is open.
-- What is in place, where there is room for improvement, and the risks with recommended mitigations. Each item names the Evidence section it comes from.
-- The mitigation acknowledgments and the Agency Lead acknowledgment. That block prints the signer's name, role, and email, then the signature line.
+- What is in place, where there is room for improvement, and one table of risks and recommended practices. The rows are in priority order. Each risk names the Evidence section it comes from. The recommended practice is the MD-AIRF control statement. The last column lists the MD-AIRF control IDs.
+- The Agency Lead acknowledgment. That block prints the signer's name, role, and email, then the signature line.
 - On a High path, an inventory table under SF&P § 3.5-803(b). A Prohibited path does not include that table.
 
 ![The bottom line up front on a High-path draft. Three sentences state the outcome, the path, and the single most important reason. A follow-up line says no follow-up step is open for this fictional example.](images/bluf.png)
@@ -281,18 +280,18 @@ The date is the save date. It does not mean the file was sent to DoIT.
 
 This document lists the follow-up steps, one sentence each. It shows the owner and the due date when the assessment has them. Each step names the Evidence section it comes from. If nothing is open, it says no follow-up step is open.
 
-**What to do with it.** Keep it in the agency's records. Use it to assign the open work. The owner and target date for each recommended mitigation also belong in the Executive Summary acknowledgment.
+**What to do with it.** Keep it in the agency's records. Use it to assign the open work. The owner and due date, when this assessment records them, are on each follow-up step.
 
 ## After you download
 
 The zip is a draft for your agency's records. Work through this list once you have it:
 
 1. Read the on-screen draft before you download. Blank required answers count as gaps, or as not yet in place.
-2. Complete the sign-off in the Executive Summary: choose Yes or No for each recommended mitigation with a date, and check the Agency Lead's name, role, email, and date.
+2. Complete the sign-off in the Executive Summary. Check the Agency Lead's name, role, email, and date.
 3. Leave the signature blank in the file. Sign the printed copy by hand, or sign the signature field of the PDF. The signature is never stored.
 4. Keep the whole package — all four documents — in your agency's records. Keep the answers file too if you may need to resume later.
 5. Send DoIT a copy of the signed Executive Summary. The website does not send it, and downloading does not send anything to DoIT.
-6. Use the Follow-Up Actions document to assign the open work. The owner and target date for each recommended mitigation also belong in the Executive Summary acknowledgment.
+6. Use the Follow-Up Actions document to assign the open work. The owner and due date, when this assessment records them, are on each follow-up step.
 7. Use Evidence when someone asks what an Executive Summary line was based on.
 
 ## Where your answers live
@@ -305,7 +304,7 @@ The working copy is tied to this browser on this computer. Another browser, anot
 
 The Agency Lead's name, role, and email are in the JSON file and in the report. The acknowledgment in the Executive Summary prints all three. The Submission Record copies them with the other answers.
 
-The date and mitigation comments are in the JSON file and in the Executive Summary. The signature is not stored.
+The Agency Lead's date is in the JSON file and in the Executive Summary. The signature is not stored.
 
 Do not put resident data in the file. Role fields ask for a role, not a person's name. The form warns you when a role field looks like a person's name. The Agency Lead name is the exception. The report prints that name with the role and email.
 

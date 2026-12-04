@@ -320,6 +320,18 @@
   border-collapse: collapse;
   margin: 0.4rem 0 1rem;
 }
+.inventory-table caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 700;
+  color: var(--navy);
+  padding: 0.15rem 0 0.4rem;
+}
+.risk-table th:first-child,
+.risk-table td:first-child {
+  width: 5.5rem;
+  white-space: nowrap;
+}
 .inventory-table th,
 .inventory-table td {
   border: 1px solid var(--border);
@@ -352,29 +364,6 @@
 }
 .r-aside {
   margin: 0.1rem 0 0.35rem;
-}
-.ack-row {
-  margin: 0.45rem 0 0.15rem;
-}
-.ack-statement {
-  margin: 0;
-}
-.ack-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem 1rem;
-  align-items: center;
-  margin-top: 0.15rem;
-}
-.ack-choice {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-.ack-date {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
 }
 .sign-box {
   border: 1px solid var(--border);
@@ -414,8 +403,7 @@
 }
 
 .sheet .sign-date,
-.sheet .sign-text,
-.sheet .sign-comment {
+.sheet .sign-text {
   width: 100%;
   min-height: 2.75rem;
   font-family: inherit;
@@ -426,15 +414,6 @@
   border: 1px solid var(--primary);
   border-radius: 0;
   box-shadow: none;
-}
-
-.sheet .sign-comment {
-  field-sizing: content;
-  height: auto;
-  max-height: none;
-  overflow: hidden;
-  resize: none;
-  line-height: 1.35;
 }
 
 .doc-rule {
