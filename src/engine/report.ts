@@ -14,7 +14,6 @@ import {
   TARGETS,
   labelOf,
 } from "../content/catalog";
-import { statementInAudience } from "../content/form";
 import { MdAirfCatalog } from "../content/md-airf/catalog";
 import {
   APPROVAL_BANNED,
@@ -31,7 +30,7 @@ import type { Answers } from "./answers";
 import { many, text } from "./answers";
 import { formatIsoDate, reportDateFromSaved } from "./dates";
 import { buildBluf, pathSentence, type FollowStep } from "./bluf";
-import { certCreditLabels } from "./credits";
+import { CERT_RESULTS_SENTENCE, certCreditSnapshot, creditedStatus } from "./credits";
 import { evaluate, levelSafeguard, optionLabel } from "./evaluate";
 import type { Evaluation, LiveMitigation } from "./model";
 import { ackFor } from "./signoff";
@@ -45,6 +44,7 @@ import {
   statusConflict,
   threatApplies,
   vendorInvolved,
+  vendorProduct,
 } from "./visibility";
 
 export interface SignField {
@@ -431,17 +431,13 @@ function leadSign(file: AnswerFile): Block {
   return block("sign", "Agency Lead sign-off", "template", { fields, signId: "lead" });
 }
 
-function creditPhrase(ids: string[]): string {
-  return `Credited (in-scope ${certCreditLabels(ids)})`;
-}
-
 function evidenceStatus(status: string, lines: { creditCerts?: string[] }[]): string {
   const statements = lines.filter((line) => line.creditCerts !== undefined);
   if (statements.length === 0) return status;
   const allCredited = statements.every((line) => (line.creditCerts ?? []).length > 0);
   if (!allCredited || (status !== "Met" && status !== "In place")) return status;
   const ids = [...new Set(statements.flatMap((line) => line.creditCerts ?? []))];
-  return ids.length > 0 ? creditPhrase(ids) : status;
+  return ids.length > 0 ? creditedStatus(ids) : status;
 }
 
 function answerBlocks(item: {
@@ -463,8 +459,10 @@ function answerBlocks(item: {
     lines.push(block("bullet", `${line.label}: ${line.statement}`, "answer"));
     if (line.evidence) lines.push(block("sub", `Evidence: ${line.evidence}`, "answer"));
     if (line.targetDate) lines.push(block("sub", `Target date: ${line.targetDate}.`, "answer"));
-    if (line.creditCerts && line.creditCerts.length > 0)
-      lines.push(block("sub", `${creditPhrase(line.creditCerts)}.`, "slot"));
+    if (line.creditCerts && line.creditCerts.length > 0) {
+      lines.push(block("sub", `${creditedStatus(line.creditCerts)}.`, "slot"));
+      lines.push(block("sub", CERT_RESULTS_SENTENCE, "slot"));
+    }
   }
   return lines;
 }
@@ -484,12 +482,11 @@ function statementLines(answers: Answers, legacyQ: number): string[] {
   const lines: string[] = [];
   for (const item of Object.values(STATEMENT_BY_ID)) {
     if (item.legacyQ !== legacyQ) continue;
-    if (!statementInAudience(item.id, answers)) continue;
     const keys = Object.keys(answers).filter(
       (key) => key === `st${item.id}` || key.startsWith(`st${item.id}__`),
     );
     const valueKeys = keys.filter((key) => !key.endsWith("__evidence") && !key.endsWith("__date"));
-    if (item.id !== "12e" && item.id !== "16b" && item.id !== "22") {
+    if (item.id !== "16b" && item.id !== "22") {
       const value = text(answers, `st${item.id}`);
       if (!value) continue;
       const choice = item.choices.find((row) => row.value === value);
@@ -611,14 +608,17 @@ export function appendixAnswer(answers: Answers, n: number): string {
   if (n === 16) {
     if (!vendorInvolved(answers))
       lines.push("Not applicable. Built by the State with no outside model or vendor.");
-    push(
-      "Assurances",
-      many(answers, "q16_assurances")
-        .map((id) => labelOf(ASSURANCES, id))
-        .join("; "),
-    );
-    const scope = text(answers, "q16_cert_scope");
-    if (scope) push("Certificate scope covers the product", scope);
+    if (vendorProduct(answers)) {
+      push(
+        "Assurances",
+        many(answers, "q16_assurances")
+          .map((id) => labelOf(ASSURANCES, id))
+          .join("; "),
+      );
+      const credit = certCreditSnapshot(answers);
+      if (credit.scope_statement) push("Certification scope", credit.scope_statement);
+      if (credit.attested) push("Certification results", CERT_RESULTS_SENTENCE);
+    }
     lines.push(...statementLines(answers, 16));
   }
   if (n === 17) push("Deployment status", labelOf(DEPLOYMENT, text(answers, "q17_status")));
@@ -1050,6 +1050,15 @@ function buildExecutive(
           "slot",
         ),
       );
+      if (mit.creditCerts && mit.creditCerts.length > 0) {
+        blocks.push(
+          block(
+            "p",
+            `Evidence: ${creditedStatus(mit.creditCerts)}. ${CERT_RESULTS_SENTENCE}`,
+            "slot",
+          ),
+        );
+      }
       blocks.push(mitigationSign(file, mit, number));
     }
   }
@@ -1510,7 +1519,7 @@ export function selfCheck(
         blufStart > 0 &&
         followAt > 0 &&
         takeawaySentences.length === 3 &&
-        /The path is (?:High|General|Prohibited|not set yet)\./.test(takeawayText) &&
+        /The path is (?:High|Prohibited)\./.test(takeawayText) &&
         takeawayText.includes("The outcome is") &&
         takeawayText.includes("The single most important reason is") &&
         !takeawayText.includes("The risk level is High-risk."),

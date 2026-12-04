@@ -1,6 +1,6 @@
 export const SCHEMA_VERSION = "1.0.0";
 export const FORM_VERSION = "v2-structured-1.0.0";
-export const RULES_VERSION = "1.3.0";
+export const RULES_VERSION = "1.4.0";
 
 export type CriterionStatus = "Met" | "Partial" | "Gap";
 export type RpStatus = "In place" | "Partly in place" | "Not yet" | "Not applicable";
@@ -52,16 +52,20 @@ export interface MitigationDef {
 
 export type AnswerValue = string | string[];
 
-/** Fact-derived assessment route. Certificates never change High to General. */
-export type AssessmentPath = "undetermined" | "general" | "high" | "prohibited";
+/** High-risk, or Prohibited when a listed use is selected. There is no general path. */
+export type AssessmentPath = "high" | "prohibited";
 
-/** Saved on the draft so a later report can name credited controls. Scoring still uses the answers. */
+/** Saved on the draft so a later report can name the certificate used as evidence. */
 export interface CertCreditSnapshot {
   active: boolean;
   certs: string[];
+  /** True when the written in-scope statement is present. */
   product_in_scope: boolean;
+  /** True when the agency attested that results will be provided to DoIT on request. */
+  attested: boolean;
   shortened: string[];
   softened_mitigations: string[];
+  scope_statement: string;
 }
 
 /** One mitigation's acknowledgment, filled in the app before the report is generated. */

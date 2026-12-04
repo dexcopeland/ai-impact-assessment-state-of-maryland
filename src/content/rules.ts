@@ -21,9 +21,6 @@ export const EVIDENCE_CHECK = {
 export const TOKEN_EVIDENCE_NOTE =
   "Proposed rule: blank or token evidence on a strongest statement (under 5 words, or a token such as yes, done, or see above) drops that item to Partial or Partly in place and raises a follow-up. This is not a fact check.";
 
-/** Criterion items whose unknown answer is Partial, not Gap (v18 C5). */
-export const C5_PARTIAL_UNKNOWN = new Set(["12d", "12e"]);
-
 export const RIGHTS_AREAS = [
   "benefits_services",
   "housing",
@@ -218,42 +215,6 @@ export const MITIGATIONS: MitigationDef[] = [
     rpOnly: false,
     timing: "TN",
     capBand: 2,
-  },
-  {
-    id: "M-LANG",
-    title: "Language access",
-    action:
-      "Your agency must tell people when they interact with AI or when AI helps make a decision about them. Use plain language. Your agency must assess how the AI could affect civil rights and civil liberties. Also assess effects on equal opportunity, access to critical resources, and privacy.",
-    owner: "Business owner",
-    sources: ["AIRF-HUM-02", "AIRF-IMP-03"],
-    remaining: "People can still be left out if a language they use is not offered.",
-    rpOnly: false,
-    timing: "TN",
-    capBand: 1,
-  },
-  {
-    id: "M-ACCESS",
-    title: "An access path that fits each named group",
-    action:
-      "Your agency must assess how the AI could affect civil rights and civil liberties. Also assess effects on equal opportunity, access to critical resources, and privacy.",
-    owner: "Business owner",
-    sources: ["AIRF-IMP-03"],
-    remaining: "A path that exists only on paper does not help the group if they cannot reach it.",
-    rpOnly: false,
-    timing: "TN",
-    capBand: 1,
-  },
-  {
-    id: "M-ABUSE",
-    title: "Quick exit, no saved history and safe notices",
-    action:
-      "Your agency must assess how the AI could harm people's safety or well-being. Plan how to prevent each serious harm.",
-    owner: "Agency privacy lead",
-    sources: ["AIRF-IMP-04"],
-    remaining: "A shared device can still reveal use if one of the three controls is missing.",
-    rpOnly: false,
-    timing: "TN",
-    capBand: 0,
   },
   {
     id: "M-DATAQ",
@@ -595,7 +556,7 @@ export const APPROVAL_BANNED = [
 export const PROPOSED_RULES: { id: string; text: string }[] = [
   {
     id: "statement-wording",
-    text: "All 32 safeguard statement sets, including their status and mitigation mappings, are proposals for review.",
+    text: "All 29 safeguard statement sets, including their status and mitigation mappings, are proposals for review.",
   },
   {
     id: "evidence-check",
@@ -631,7 +592,7 @@ export const PROPOSED_RULES: { id: string; text: string }[] = [
   },
   {
     id: "cap-priority",
-    text: "When no C4–C12 item is Gap and no RP item is Not yet, mitigations are capped at 3 including Ongoing. Priority is a prohibited use or abuse-risk control, then a C5 path for a group that uses the system or is acted on as individuals, then other partial items by earliest timing.",
+    text: "When no C4–C12 item is Gap and no RP item is Not yet, mitigations are capped at 3 including Ongoing. Priority is a prohibited-use control, then other partial items by earliest timing.",
   },
   {
     id: "status-conflict",

@@ -13,9 +13,8 @@ import { missing } from "../src/ui/app";
 
 const OPEN = new Set(["Gap", "Partial", "Not yet", "Partly in place"]);
 
-const PATH_TITLE: Record<"high" | "general" | "prohibited", string> = {
+const PATH_TITLE: Record<"high" | "prohibited", string> = {
   high: "High-risk:",
-  general: "General Impact Assessment:",
   prohibited: "Prohibited:",
 };
 
@@ -25,11 +24,9 @@ function openFindings(id: string): number {
 }
 
 describe("loadable examples", () => {
-  it("names High-risk, General Impact Assessment, or Prohibited in each example title", () => {
+  it("names High-risk or Prohibited in each example title", () => {
     for (const spec of EXAMPLES) {
       const derived = deriveAssessmentPath(buildExample(spec).answers);
-      expect(derived.path, spec.id).not.toBe("undetermined");
-      if (derived.path === "undetermined") continue;
       expect(spec.title.startsWith(PATH_TITLE[derived.path]), `${spec.id} ${derived.path}`).toBe(
         true,
       );
@@ -49,15 +46,15 @@ describe("loadable examples", () => {
     expect(exampleIndex.groups.map((group) => group.id)).toEqual(["state", "vendor", "path"]);
     const listed = exampleIndex.groups.flatMap((group) => group.examples.map((item) => item.id));
     expect(listed).toEqual(EXAMPLES.map((spec) => spec.id));
-    expect(listed).toHaveLength(14);
+    expect(listed).toHaveLength(11);
   });
 
   it("reloads a fresh copy after an example is edited", () => {
-    const first = loadExampleFile("state-park-schedule.json");
+    const first = loadExampleFile("state-subsidy-review.json");
     const originalUnit = first.answers.q2_unit;
     first.answers.q2_unit = "edited unit";
     first.example = false;
-    const second = loadExampleFile("state-park-schedule.json");
+    const second = loadExampleFile("state-subsidy-review.json");
     expect(second.answers.q2_unit).toBe(originalUnit);
     expect(second.example).toBe(true);
     expect(first.answers.q2_unit).toBe("edited unit");
@@ -107,10 +104,9 @@ describe("loadable examples", () => {
       expect(bluf).not.toContain("The risk level is High-risk.");
       expect(bluf).not.toMatch(/intake|\bQ1\b/i);
       if (result.path === "high") {
-        expect(bluf, spec.id).toMatch(
-          /High-risk because it impacts rights|High-risk because it impacts safety|High-risk because it impacts rights and safety|Unknown answer forces that path|basis for a decision or action/,
+        expect(bluf, spec.id).toContain(
+          "High-risk because the department classified it before this assessment",
         );
-        expect(bluf, spec.id).toMatch(/Q8|Q10|Q6|Q7/);
         expect(bluf, spec.id).not.toMatch(/not in place|partly in place|do not agree/);
       }
       expect(
@@ -147,21 +143,17 @@ describe("loadable examples", () => {
       expect(rows[0].steps).toBe(0);
       expect(rows[0].outcome).toContain("coded safeguards are in place");
       expect(rows[1].outcome).toContain("ready only with conditions");
-      expect(rows[2].c1).toBe("Impact: No");
-      expect(rows[2].c2).toBe("Impact: No");
-      expect(rows[2].c3).toBe("Impact: No");
-      expect(rows[2].outcome).toContain("ready only with conditions");
-      expect(rows[4].outcome).toBe(BLUF_OUTCOME.highGaps);
-      expect(new Set(rows.map((row) => row.reason)).size).toBe(rows.length);
+      expect(rows[rows.length - 1].outcome).toBe(BLUF_OUTCOME.highGaps);
+      expect(rows.every((row) => row.reason.includes("department classified"))).toBe(true);
       expect(
         rows[0].c1 === "Impact: Yes" ||
           rows[0].c2 === "Impact: Yes" ||
           rows[0].c3 === "Impact: Yes",
       ).toBe(true);
       expect(
-        rows[4].c1 === "Impact: Yes" ||
-          rows[4].c2 === "Impact: Yes" ||
-          rows[4].c3 === "Impact: Yes",
+        rows[rows.length - 1].c1 === "Impact: Yes" ||
+          rows[rows.length - 1].c2 === "Impact: Yes" ||
+          rows[rows.length - 1].c3 === "Impact: Yes",
       ).toBe(true);
     }
   });
@@ -189,11 +181,10 @@ describe("loadable examples", () => {
         ),
       ).toEqual([]);
 
-      const thin = evaluate(loadExampleFile(group.examples[4].file));
+      const thinEntry = group.examples[group.examples.length - 1];
+      const thin = evaluate(loadExampleFile(thinEntry.file));
       expect(thin.items.some((item) => item.evidenceFailed || item.unanswered)).toBe(true);
-      expect(openFindings(group.examples[4].id)).toBeGreaterThan(
-        openFindings(group.examples[0].id),
-      );
+      expect(openFindings(thinEntry.id)).toBeGreaterThan(openFindings(group.examples[0].id));
     }
   });
 });

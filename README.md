@@ -10,7 +10,7 @@ Every screen shows this line: **Agency draft — not approval. Send DoIT the sig
 
 ## User guide
 
-**[Read the user guide](docs/user-guide.md)** — it walks through the tool end to end: what to have ready, how the tool chooses High or General, what the four documents in the zip are, and what to do with the package once you download it.
+**[Read the user guide](docs/user-guide.md)** — it walks through the tool end to end: what to have ready, the high-risk assessment, what the four documents in the zip are, and what to do with the package once you download it.
 
 ## Documentation
 

@@ -15,6 +15,7 @@ describe("question cards", () => {
   it("groups visible fields that share a question number", () => {
     const clusters = questionClusters(visibleFields(SECTIONS[0]!, {}));
     expect(clusters.map((cluster) => cluster.map((field) => field.id))).toEqual([
+      ["q1_intake"],
       ["q2_agency", "q2_unit", "q2_role"],
       ["q3_is_lead"],
     ]);
@@ -23,6 +24,7 @@ describe("question cards", () => {
         (cluster) => cluster.map((field) => field.id),
       );
       expect(shown).toEqual([
+        ["q1_intake"],
         ["q2_agency", "q2_unit", "q2_role"],
         ["q3_is_lead", "q3_lead_name", "q3_lead_role", "q3_email"],
       ]);

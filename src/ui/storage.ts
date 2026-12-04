@@ -2,6 +2,7 @@ import { SECTIONS, type Field } from "../content/form";
 import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION, type AnswerFile } from "../content/types";
 import type { Answers } from "../engine/answers";
 import { many, text } from "../engine/answers";
+import { dropLegacyScopeAnswer } from "../engine/credits";
 import { stampAssessment } from "../engine/draft-state";
 import { normalizeSignoff } from "../engine/signoff";
 
@@ -87,6 +88,7 @@ export function normalizeFile(value: unknown): AnswerFile {
   const answers = sanitizeCatalogAnswers(
     record.answers && typeof record.answers === "object" ? { ...(record.answers as Answers) } : {},
   );
+  dropLegacyScopeAnswer(answers);
   const signoff = normalizeSignoff(record.signoff);
   return stampAssessment({
     schema_version: SCHEMA_VERSION,

@@ -61,7 +61,6 @@ export function buildScenario(spec: ScenarioSpec): AnswerFile {
     q14_sources: "Example public source list.",
     q15_where: "state_data_center",
     q16_assurances: ["none"],
-    q16_cert_scope: "unknown",
     q17_status: "planning",
     q18_procured: "not_yet",
     q19_start: "",

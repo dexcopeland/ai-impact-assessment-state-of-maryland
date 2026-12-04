@@ -43,6 +43,12 @@ export function vendorInvolved(answers: Answers): boolean {
   return text(answers, "q5_builder") !== "state_built";
 }
 
+/** A vendor product, including one the agency changed. State-built and outside-model builds are not. */
+export function vendorProduct(answers: Answers): boolean {
+  const builder = text(answers, "q5_builder");
+  return builder === "vendor_product" || builder === "vendor_product_agency_changed";
+}
+
 export function selectedGroups(answers: Answers): string[] {
   return many(answers, "q9_groups").filter(
     (id) => id !== "unknown" && GROUPS.some((group) => group.id === id),
@@ -80,9 +86,6 @@ export function statusConflict(answers: Answers): boolean {
 
 export function showStatement(id: string, answers: Answers): boolean {
   if (id === "12a" || id === "12b" || id === "12c") return outsideYes(answers);
-  if (id === "12d")
-    return outsideYes(answers) && selectedGroups(answers).includes("limited_english");
-  if (id === "12f") return selectedGroups(answers).includes("abuse_risk");
   if (id === "14c") return has(answers, "q6_capabilities", "retrieves_documents");
   if (id === "15a") return dataLevel(answers) !== "L1";
   if (id === "15c") return privacyTrack(answers);

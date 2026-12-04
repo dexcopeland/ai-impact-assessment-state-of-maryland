@@ -1,9 +1,11 @@
 import findingsJson from "../../content/findings.json";
 import { LEVELS, ROLES, TARGETS, labelOf } from "../content/catalog";
 import { AREAS, MITIGATION_BY_ID } from "../content/rules";
+import { GROUPS, RELATIONS } from "../content/statements";
 import type { AnswerLine, ResolvedItem } from "./model";
 import type { Answers } from "./answers";
 import { many, text } from "./answers";
+import { selectedGroups } from "./visibility";
 
 interface FindingEntry {
   phrases?: Record<string, string>;
@@ -178,6 +180,14 @@ export function q8Lines(answers: Answers): AnswerLine[] {
   if (target) lines.push(line("What the output picks", target));
   if (how) lines.push(line("How", how));
   return lines;
+}
+
+export function q9Lines(answers: Answers): AnswerLine[] {
+  return selectedGroups(answers).map((id) => {
+    const name = GROUPS.find((group) => group.id === id)?.label ?? id;
+    const relation = labelOf(RELATIONS, text(answers, `q9_rel__${id}`));
+    return line(name, relation || "No relation selected");
+  });
 }
 
 export function q10Lines(answers: Answers): AnswerLine[] {

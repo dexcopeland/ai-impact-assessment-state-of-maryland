@@ -68,7 +68,7 @@ describe("report packaging", () => {
   });
 
   it("states the executive purpose for the agency, separate from the system purpose", () => {
-    const file = example("path-general-grounds");
+    const file = example("path-high-benefits");
     const report = buildReport(file);
     const executive = report.documents.find((item) => item.key === "executive");
     expect(executive).toBeTruthy();
@@ -90,8 +90,6 @@ describe("report packaging", () => {
   });
 
   it("locks the seven BLUF lines to outcome, path, and primary reason", () => {
-    const unknowns = example("path-general-grounds");
-    unknowns.answers.q10_role = "unknown";
     const partial = scenario("S01");
     partial.answers.st11a = "sample";
     delete partial.answers.st11a__evidence;
@@ -104,19 +102,8 @@ describe("report packaging", () => {
       { file: scenario("S02"), outcome: BLUF_OUTCOME.highGaps, path: "The path is High." },
       { file: partial, outcome: BLUF_OUTCOME.highConditions, path: "The path is High." },
       { file: scenario("S01"), outcome: BLUF_OUTCOME.highClean, path: "The path is High." },
-      {
-        file: example("state-park-schedule"),
-        outcome: BLUF_OUTCOME.generalConditions,
-        path: "The path is General.",
-      },
-      {
-        file: example("path-general-grounds"),
-        outcome: BLUF_OUTCOME.generalClean,
-        path: "The path is General.",
-      },
-      { file: unknowns, outcome: BLUF_OUTCOME.highUnknowns, path: "The path is High." },
     ] as const;
-    expect(new Set(cases.map((item) => item.outcome)).size).toBe(7);
+    expect(new Set(cases.map((item) => item.outcome)).size).toBe(4);
     for (const item of cases) {
       const result = evaluate(item.file);
       const bluf = buildBluf(result);
@@ -128,25 +115,17 @@ describe("report packaging", () => {
       expect(bluf.sentences.join(" "), item.outcome).not.toContain("The risk level is High-risk.");
       expect(bluf.sentences.join(" "), item.outcome).not.toMatch(/intake|\bQ1\b/i);
       if (item.path === "The path is High.") {
-        expect(bluf.sentences[2], item.outcome).toContain("High-risk because");
+        expect(bluf.sentences[2], item.outcome).toContain(
+          "the department classified it before this assessment",
+        );
         expect(bluf.sentences[2], item.outcome).not.toMatch(/not in place|partly in place/);
-        if (item.outcome === BLUF_OUTCOME.highUnknowns) {
-          expect(bluf.sentences[2], item.outcome).toMatch(/Unknown/);
-          expect(bluf.sentences[2], item.outcome).toMatch(/Q8|Q10|Q7/);
-        } else {
-          expect(bluf.sentences[2], item.outcome).toMatch(/impacts rights|impacts safety/);
-          expect(bluf.sentences[2], item.outcome).toContain("Q8");
-        }
       }
       const report = buildReport(item.file);
       expect(report.checks.find((check) => check.id === "bluf")?.ok, item.outcome).toBe(true);
     }
-    const unknownResult = evaluate(unknowns);
-    expect(unknownResult.pathReasons.every((reason) => reason.endsWith("Unknown."))).toBe(true);
-    expect(buildBluf(unknownResult).sentences[2]).toContain("Unknown");
   });
 
-  it("prints the § 3.5-803(b) inventory on its own page for High and omits it for General", () => {
+  it("prints the § 3.5-803(b) inventory on its own page for High and omits it for Prohibited", () => {
     const high = buildReport(example("path-high-benefits"));
     const executive = high.documents.find((item) => item.key === "executive");
     expect(executive).toBeTruthy();
@@ -171,13 +150,6 @@ describe("report packaging", () => {
       table?.rows?.find((row) => row.field === "Summary of this impact assessment")?.value,
     ).toContain("The path is High.");
     expect(executive!.blocks.some((block) => block.text.startsWith("Capabilities:"))).toBe(true);
-
-    const general = buildReport(example("path-general-grounds"));
-    const generalExec = general.documents.find((item) => item.key === "executive");
-    expect(generalExec?.blocks.some((block) => block.type === "table")).toBe(false);
-    expect(generalExec?.blocks.some((block) => block.type === "break")).toBe(false);
-    expect(generalExec?.blocks.some((block) => block.text.includes("§ 3.5-803(b)"))).toBe(false);
-    expect(generalExec?.blocks.some((block) => block.text.startsWith("Capabilities:"))).toBe(true);
 
     const prohibited = buildReport(example("path-prohibited-score"));
     expect(
@@ -263,7 +235,10 @@ describe("report packaging", () => {
     expect(evidence).toBeTruthy();
     const blocks = evidence!.blocks;
     const text = blocks.map((block) => block.text).join("\n");
-    expect(text).toContain("Credited (in-scope SOC 2 and ISO/IEC 27001).");
+    expect(text).toContain("Credited (SOC 2 and ISO/IEC 27001).");
+    expect(text).toContain(
+      "The agency holds the certification results and will provide them to DoIT on request.",
+    );
     expect(text).not.toContain("Met by agency");
     const encryption = blocks.findIndex(
       (block) =>
@@ -272,9 +247,7 @@ describe("report packaging", () => {
     expect(encryption).toBeGreaterThan(0);
     const encryptionFollows = blocks.slice(encryption + 1, encryption + 4);
     expect(
-      encryptionFollows.some(
-        (block) => block.text === "Credited (in-scope SOC 2 and ISO/IEC 27001).",
-      ),
+      encryptionFollows.some((block) => block.text === "Credited (SOC 2 and ISO/IEC 27001)."),
     ).toBe(true);
     const human = blocks.findIndex(
       (block) =>
@@ -284,11 +257,11 @@ describe("report packaging", () => {
     expect(human).toBeGreaterThan(0);
     const nextBullet = blocks.findIndex((block, index) => index > human && block.type === "bullet");
     const humanFollows = blocks.slice(human + 1, nextBullet === -1 ? undefined : nextBullet);
-    expect(humanFollows.some((block) => block.text.includes("Credited (in-scope"))).toBe(false);
+    expect(humanFollows.some((block) => block.text.startsWith("Credited ("))).toBe(false);
     const practice = blocks.find(
       (block) => block.type === "label" && block.text.startsWith("RP1 "),
     );
-    expect(practice?.text).toContain("Not applicable");
+    expect(practice?.text).toContain("Credited (");
     expect(practice?.text).not.toContain("Met");
   });
 });

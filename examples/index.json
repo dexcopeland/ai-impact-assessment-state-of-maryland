@@ -24,12 +24,6 @@
           "file": "state-road-notice.json"
         },
         {
-          "id": "state-park-schedule",
-          "title": "General Impact Assessment: Park mowing schedule helper (state-built system)",
-          "description": "Crew leads use a state-built forecast of mowing time. It does not decide a service for a person.",
-          "file": "state-park-schedule.json"
-        },
-        {
           "id": "state-visit-window",
           "title": "High-risk: Visitation window suggester (state-built system)",
           "description": "A state-built scheduler, calling an outside model, suggests visitation windows for a custody supervisor to accept or change.",
@@ -60,12 +54,6 @@
           "file": "vendor-injury-summary.json"
         },
         {
-          "id": "vendor-library-forecast",
-          "title": "General Impact Assessment: Library hold-time forecast (vendor product)",
-          "description": "Branch leads see a vendor forecast of how long a hold might take. No case decision is made.",
-          "file": "vendor-library-forecast.json"
-        },
-        {
           "id": "vendor-waitlist",
           "title": "High-risk: Rental assistance waitlist sorter (vendor product)",
           "description": "A vendor product sorts rental-assistance applicants. Review covers a sample, and several controls are still open.",
@@ -90,12 +78,6 @@
           "file": "path-high-benefits.json"
         },
         {
-          "id": "path-general-grounds",
-          "title": "General Impact Assessment: Grounds forecast (path example)",
-          "description": "Crew leads see a state-built forecast of mowing time. It does not decide a service for a person.",
-          "file": "path-general-grounds.json"
-        },
-        {
           "id": "path-prohibited-score",
           "title": "Prohibited: Social scoring tool (path example)",
           "description": "A state-built tool scores personal traits. That use is on the prohibited list.",
@@ -103,8 +85,8 @@
         },
         {
           "id": "path-cert-vendor",
-          "title": "General Impact Assessment: Certified hold forecast (path example, in-scope certificates)",
-          "description": "A vendor forecast shows hold time. SOC 2 and ISO/IEC 27001 cover this product. The path stays General.",
+          "title": "High-risk: Certified hold forecast (path example, attested certifications)",
+          "description": "A vendor forecast shows hold time. SOC 2 and ISO/IEC 27001 are named, the product is stated as in scope, and the agency attests that the results are available to DoIT.",
           "file": "path-cert-vendor.json"
         }
       ]

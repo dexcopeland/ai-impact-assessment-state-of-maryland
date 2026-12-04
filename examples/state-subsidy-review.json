@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "form_version": "v2-structured-1.0.0",
-  "rules_version": "1.3.0",
+  "rules_version": "1.4.0",
   "saved_at": "2026-11-02T00:00:00.000Z",
   "example": true,
   "example_label": "Example data. Fictional agency and AI system. Not a real assessment.",
@@ -86,10 +86,6 @@
     "st12b__evidence": "Subsidy control file SR-14 record for 12b, tested 12 March 2026, owner: benefits supervisor. The record supports the selected statement.",
     "st12c": "reviewed",
     "st12c__evidence": "Subsidy control file SR-14 record for 12c, tested 12 March 2026, owner: benefits supervisor. The record supports the selected statement.",
-    "st12d": "checked",
-    "st12d__evidence": "Subsidy control file SR-14 record for 12d, tested 12 March 2026, owner: benefits supervisor. The record supports the selected statement.",
-    "st12e__low_income": "fits",
-    "st12e__limited_english": "fits",
     "st14a": "scheduled",
     "st14a__evidence": "Subsidy control file SR-14 record for 14a, tested 12 March 2026, owner: benefits supervisor. The record supports the selected statement.",
     "st14b": "logged",
@@ -134,14 +130,15 @@
   },
   "assessment_path": "high",
   "assessment_path_reasons": [
-    "Q8 names Benefits or public services, and Q10 says the output recommends or scores and staff decide, so this is a rights impact and the output is a basis for a decision or action.",
-    "Q6 ranks or prioritizes individuals, and Q10 says the output recommends or scores and staff decide, so individual ranking is a basis for a decision or action."
+    "This use is assessed as high-risk because the department classified it before this assessment."
   ],
   "cert_credits": {
     "active": false,
     "certs": [],
     "product_in_scope": false,
+    "attested": false,
     "shortened": [],
-    "softened_mitigations": []
+    "softened_mitigations": [],
+    "scope_statement": ""
   }
 }

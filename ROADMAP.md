@@ -6,13 +6,13 @@ Open follow-up work is tracked in this file. The labels below are suggestions fo
 
 **Suggested label:** `content`
 
-All 32 statement sets in `src/content/statements.ts` are proposals (`proposed: true`). DoIT AI Governance still needs to sign off on the wording, the status on each line, and the mitigation each line triggers. See `content/RULES.md`.
+All 29 statement sets in `src/content/statements.ts` are proposals (`proposed: true`). DoIT AI Governance still needs to sign off on the wording, the status on each line, and the mitigation each line triggers. See `content/RULES.md`.
 
 ## Full prohibited-use list
 
 **Suggested label:** `content`
 
-Encoded in rules version 1.2.1. Q7 lists the five Prohibited Uses from the Responsible AI Policy, Version 1.0, Date Issued 05/23/25, section Prohibited Uses (https://doit.maryland.gov/policies/ai/Pages/maryland-responsible-ai-policy.aspx), plus None of these and Unknown. The biometric-combo blocker was removed. It is not one of those published purposes. Biometric identification or individual ranking still sets High when the output is a basis for a decision or action.
+Encoded in rules version 1.4.0. Q7 lists the five Prohibited Uses from the Responsible AI Policy, Version 1.0, Date Issued 05/23/25, section Prohibited Uses (https://doit.maryland.gov/policies/ai/Pages/maryland-responsible-ai-policy.aspx), plus None of these and Unknown. The biometric-combo blocker was removed. It is not one of those published purposes. A selected use sets Prohibited. Every other assessment is high-risk.
 
 ## Proposed rules needing sign-off
 

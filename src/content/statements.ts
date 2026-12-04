@@ -289,96 +289,6 @@ export const STATEMENTS: StatementDef[] = [
     ],
   }),
   define({
-    id: "12d",
-    legacyQ: 12,
-    title: "Language access",
-    feeds: ["C5"],
-    timing: "TN",
-    track: "C",
-    unknownStatus: partial,
-    unknownMitigation: "M-LANG",
-    rows: [
-      choice("english_only", "Notices and contact are in English only.", gap, "M-LANG"),
-      choice(
-        "on_request",
-        "Interpreters are available only if someone asks, and this is not offered.",
-        partial,
-        "M-LANG",
-      ),
-      choice(
-        "untested",
-        "Translated materials exist, but speakers of those languages have not checked them.",
-        partial,
-        "M-LANG",
-      ),
-      choice(
-        "checked",
-        "Notices and contact are offered in named languages, checked by speakers or interpreters.",
-        met,
-        null,
-        "ev",
-      ),
-    ],
-  }),
-  define({
-    id: "12e",
-    legacyQ: 12,
-    title: "Access path for this group",
-    feeds: ["C5"],
-    timing: "TN",
-    track: "C",
-    unknownStatus: partial,
-    unknownMitigation: "M-ACCESS",
-    rows: [
-      choice(
-        "shut_out",
-        "Our practice shuts this group out, for example online only for people without internet.",
-        gap,
-        "M-ACCESS",
-      ),
-      choice("no_path", "There is no path that fits this group.", partial, "M-ACCESS"),
-      choice(
-        "hard",
-        "A path exists, but this group would have trouble using it.",
-        partial,
-        "M-ACCESS",
-      ),
-      choice(
-        "fits",
-        "A path that fits this group is in place, such as paper, phone, in person, accessible formats or an interpreter.",
-        met,
-        null,
-      ),
-    ],
-  }),
-  define({
-    id: "12f",
-    legacyQ: 12,
-    title: "Safety for people at risk of abuse",
-    feeds: ["C10"],
-    timing: "TN",
-    track: "C",
-    unknownStatus: gap,
-    unknownMitigation: "M-ABUSE",
-    rows: [
-      choice(
-        "none",
-        "None of these is in place: quick exit, no saved history on the device or account, notices that cannot reveal use.",
-        gap,
-        "M-ABUSE",
-      ),
-      choice("some", "One or two of the three are in place.", partial, "M-ABUSE"),
-      choice("planned", "All three are planned, with a date.", partial, "M-ABUSE", "date"),
-      choice(
-        "all",
-        "Quick exit, no saved chat or search history, and notices that cannot reveal use to the person causing harm are all in place.",
-        met,
-        null,
-        "ev",
-      ),
-    ],
-  }),
-  define({
     id: "14a",
     legacyQ: 14,
     title: "Data sources and quality checks",
@@ -1037,12 +947,8 @@ export const GROUPS: { id: string; label: string }[] = [
   { id: "incarcerated", label: "Incarcerated people" },
 ];
 
-export const RELATIONS: { id: string; label: string; individual: boolean }[] = [
-  { id: "uses_system", label: "They use the AI system", individual: true },
-  {
-    id: "acted_on_individually",
-    label: "The output acts on them as individuals",
-    individual: true,
-  },
-  { id: "affected_in_general", label: "They are affected only in general", individual: false },
+export const RELATIONS: { id: string; label: string }[] = [
+  { id: "uses_system", label: "They use the AI system" },
+  { id: "acted_on_individually", label: "The output acts on them as individuals" },
+  { id: "affected_in_general", label: "They are affected only in general" },
 ];
