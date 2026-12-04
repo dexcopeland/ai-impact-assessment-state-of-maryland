@@ -1065,7 +1065,7 @@ function buildExecutive(
       block("h2", "Inventory under SF&P § 3.5-803(b)", "template", { anchor: "sec_inventory" }),
     );
     blocks.push(
-      block("table", "Inventory under SF&P § 3.5-803(b)", "answer", {
+      block("table", "Fields and values for this AI system.", "answer", {
         columns: ["Field", "Value"],
         rows: inventoryRows(answers, result),
       }),

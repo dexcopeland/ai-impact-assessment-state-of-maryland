@@ -136,6 +136,11 @@ describe("report packaging", () => {
     expect(executive!.blocks[heading - 1]?.type).toBe("break");
     const table = executive!.blocks[heading + 1];
     expect(table?.type).toBe("table");
+    expect(table?.text).toBe("Fields and values for this AI system.");
+    expect(table?.text).not.toBe(executive!.blocks[heading]?.text);
+    expect(
+      executive!.blocks.filter((block) => block.text === "Inventory under SF&P § 3.5-803(b)"),
+    ).toHaveLength(1);
     expect(table?.columns).toEqual(["Field", "Value"]);
     expect(table?.rows?.map((row) => row.cells[0]?.text)).toEqual(INVENTORY_FIELDS);
     expect(
