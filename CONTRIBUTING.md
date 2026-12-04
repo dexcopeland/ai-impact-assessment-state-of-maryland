@@ -88,7 +88,7 @@ Current versions in `src/content/types.ts`:
 
 - Schema `1.0.0`. An answers file with the same major version still opens.
 - Form `v2-structured-1.0.0`.
-- Rules `1.4.0`. The report cites MD-AIRF draft 0.3.1 (commit `ef41f53bf877cd9835522c9e2385d68a558cd2b1`), which is not a released catalog.
+- Rules `1.5.0`. The report cites MD-AIRF draft 0.3.1 (commit `ef41f53bf877cd9835522c9e2385d68a558cd2b1`), which is not a released catalog.
 
 Bump `RULES_VERSION` when a rule or statement changes. Loading a file stamps it with the current rules version. The Executive Summary shows a response ID. It does not print the rules version. If the answers have no response id, the id is `DRAFT-` plus a fingerprint of the answers. That fingerprint lets you compare two runs of the same file. It is not a seal.
 

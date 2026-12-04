@@ -37,6 +37,22 @@ export function clusterUsesColumns(fields: { type: string }[]): boolean {
   return fields.length > 1 && fields.every((field) => COLUMN_TYPES.has(field.type));
 }
 
+/** Pairs short fields so each row shares label, helper, and input tracks. */
+export class FieldGrid {
+  static pairs<T>(fields: T[]): T[][] {
+    const rows: T[][] = [];
+    for (let index = 0; index < fields.length; index += 2)
+      rows.push(fields.slice(index, index + 2));
+    return rows;
+  }
+
+  static cell(column: number, row: number): string {
+    const columnClass = column === 1 ? "md:col-start-1" : "md:col-start-2";
+    const rowClass = row === 1 ? "md:row-start-1" : row === 2 ? "md:row-start-2" : "md:row-start-3";
+    return `${columnClass} ${rowClass} md:min-w-0`;
+  }
+}
+
 /** How far a restored draft can jump: through the first incomplete section, or the last section when every one is complete. */
 export function initialMaxReached(missingCounts: number[]): number {
   if (missingCounts.length === 0) return 0;

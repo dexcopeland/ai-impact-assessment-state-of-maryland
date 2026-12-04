@@ -27,7 +27,7 @@ import type { Answers } from "../engine/answers";
 import { exampleIndex } from "../examples/load";
 import { FieldControl } from "./fields";
 import { touchTarget } from "./form-model";
-import { clusterUsesColumns, displayedQuestionNumbers, questionClusters } from "./shell";
+import { FieldGrid, clusterUsesColumns, displayedQuestionNumbers, questionClusters } from "./shell";
 
 const exampleItems = [
   { value: null, label: "Choose an example" },
@@ -182,11 +182,33 @@ function QuestionCard({
         <CardTitle>Question {number}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className={columns ? "grid grid-cols-1 gap-4 md:grid-cols-2" : "flex flex-col gap-4"}>
-          {fields.map((field) => (
-            <FieldControl key={field.id} field={field} answers={answers} onAnswer={onAnswer} />
-          ))}
-        </div>
+        {columns ? (
+          <div className="flex flex-col gap-4">
+            {FieldGrid.pairs(fields).map((pair) => (
+              <div
+                key={pair.map((field) => field.id).join("-")}
+                data-field-grid="aligned"
+                className="grid grid-cols-1 gap-4 md:grid-cols-2 md:grid-rows-[auto_auto_auto] md:items-start md:gap-x-4 md:gap-y-2"
+              >
+                {pair.map((field, index) => (
+                  <FieldControl
+                    key={field.id}
+                    field={field}
+                    answers={answers}
+                    onAnswer={onAnswer}
+                    column={index + 1}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {fields.map((field) => (
+              <FieldControl key={field.id} field={field} answers={answers} onAnswer={onAnswer} />
+            ))}
+          </div>
+        )}
       </CardContent>
     </Card>
   );

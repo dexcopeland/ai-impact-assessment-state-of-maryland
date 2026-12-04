@@ -105,6 +105,26 @@ describe("draft storage", () => {
     expect(loaded.answers.q25_confirm).toEqual(["confirm"]);
   });
 
+  it("drops a saved re-check radio answer and keeps a real acknowledgement", () => {
+    for (const legacy of ["none", "yearly_only", "some", "all_four", "unknown"]) {
+      const loaded = normalizeFile({
+        schema_version: SCHEMA_VERSION,
+        answers: { st24a: legacy },
+      });
+      expect(loaded.answers.st24a, legacy).toBeUndefined();
+    }
+    const kept = normalizeFile({
+      schema_version: SCHEMA_VERSION,
+      answers: { st24a: ["ack", "all_four"] },
+    });
+    expect(kept.answers.st24a).toEqual(["ack"]);
+    const asText = normalizeFile({
+      schema_version: SCHEMA_VERSION,
+      answers: { st24a: "ack" },
+    });
+    expect(asText.answers.st24a).toEqual(["ack"]);
+  });
+
   it("clears a saved yes, no, or unknown certificate scope before credit", () => {
     for (const legacy of ["yes", "no", "unknown", " Yes "]) {
       const loaded = normalizeFile({

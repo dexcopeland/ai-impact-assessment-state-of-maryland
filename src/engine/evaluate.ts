@@ -42,6 +42,7 @@ import {
 import type { Answers } from "./answers";
 import { has, many, text } from "./answers";
 import { applyCertCredit, certCreditSnapshot, mitigationCreditCerts } from "./credits";
+import { RecheckAcknowledgement } from "./recheck";
 import { deriveAssessmentPath } from "./path";
 import {
   areaLabels,
@@ -168,6 +169,8 @@ export function instanceKeys(answers: Answers): { key: string; statementId: stri
 }
 
 function resolveOne(def: StatementDef, instance: Instance, answers: Answers): ResolvedItem {
+  if (def.id === RecheckAcknowledgement.statementId)
+    return RecheckAcknowledgement.resolve(def, answers);
   const raw = text(answers, `st${instance.instanceId}`);
   const evidence = text(answers, `st${instance.instanceId}__evidence`);
   const targetDate = text(answers, `st${instance.instanceId}__date`);
@@ -497,7 +500,12 @@ function buildFollowups(items: ResolvedItem[], answers: Answers, extra: Followup
       continue;
     }
     if (item.unanswered) {
-      add(item.legacyQ, `What is in place today for ${item.context || item.title}?`);
+      add(
+        item.legacyQ,
+        item.statementId === RecheckAcknowledgement.statementId
+          ? RecheckAcknowledgement.followup
+          : `What is in place today for ${item.context || item.title}?`,
+      );
       continue;
     }
     if (item.targetDate === "" && item.needsFollowup) {

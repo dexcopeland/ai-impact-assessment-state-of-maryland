@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "form_version": "v2-structured-1.0.0",
-  "rules_version": "1.4.0",
+  "rules_version": "1.5.0",
   "md_airf": {
     "name": "MD-AIRF",
     "version": "0.3.1",
@@ -1357,37 +1357,9 @@
       "proposed": true,
       "choices": [
         {
-          "value": "none",
-          "status": "Not yet",
-          "mitigation": "M-CHANGE",
-          "asks": null,
-          "sets_gate": null
-        },
-        {
-          "value": "yearly_only",
-          "status": "Partly in place",
-          "mitigation": "M-CHANGE",
-          "asks": null,
-          "sets_gate": null
-        },
-        {
-          "value": "some",
-          "status": "Partly in place",
-          "mitigation": "M-CHANGE",
-          "asks": null,
-          "sets_gate": null
-        },
-        {
-          "value": "all_four",
+          "value": "ack",
           "status": "In place",
           "mitigation": null,
-          "asks": null,
-          "sets_gate": null
-        },
-        {
-          "value": "unknown",
-          "status": "Not yet",
-          "mitigation": "M-CHANGE",
           "asks": null,
           "sets_gate": null
         }

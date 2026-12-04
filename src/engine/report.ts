@@ -28,6 +28,7 @@ import { GROUPS, RELATIONS, STATEMENT_BY_ID, THREATS } from "../content/statemen
 import type { AnswerFile } from "../content/types";
 import type { Answers } from "./answers";
 import { many, text } from "./answers";
+import { RecheckAcknowledgement } from "./recheck";
 import { formatIsoDate, reportDateFromSaved } from "./dates";
 import { Ritm } from "./ritm";
 import { buildBluf, pathSentence, type FollowStep } from "./bluf";
@@ -244,7 +245,7 @@ const QUESTIONS: { n: number; section: string; text: string; rp?: string }[] = [
   {
     n: 24,
     section: "Risks and safeguards",
-    text: "What changes would make you re-check this assessment (for example, a new model version, new data, new tools or permissions, or a new use)? What happens to the models, data and logs when the AI system is retired?",
+    text: "Do you acknowledge that a reassessment is required when the model version, data, tools or permissions, or use changes, and at least once a year within 12 months of the last assessment? What happens to the models, data and logs when the AI system is retired?",
     rp: "RP8",
   },
   {
@@ -462,6 +463,10 @@ function statementLines(answers: Answers, legacyQ: number): string[] {
       (key) => key === `st${item.id}` || key.startsWith(`st${item.id}__`),
     );
     const valueKeys = keys.filter((key) => !key.endsWith("__evidence") && !key.endsWith("__date"));
+    if (item.id === RecheckAcknowledgement.statementId) {
+      lines.push(RecheckAcknowledgement.appendixLine(answers));
+      continue;
+    }
     if (item.id !== "16b" && item.id !== "22") {
       const value = text(answers, `st${item.id}`);
       if (!value) continue;

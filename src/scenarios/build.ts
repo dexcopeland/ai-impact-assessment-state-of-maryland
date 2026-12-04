@@ -2,6 +2,7 @@ import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION, type AnswerFile } from "..
 import { STATEMENT_BY_ID } from "../content/statements";
 import type { Answers } from "../engine/answers";
 import { text } from "../engine/answers";
+import { RecheckAcknowledgement } from "../engine/recheck";
 import { Ritm } from "../engine/ritm";
 import { instanceKeys } from "../engine/evaluate";
 
@@ -78,6 +79,12 @@ export function buildScenario(spec: ScenarioSpec): AnswerFile {
     ...spec.answers,
   };
   for (const instance of instanceKeys(answers)) {
+    if (instance.statementId === RecheckAcknowledgement.statementId) {
+      if (answers[instance.key] === undefined && spec.profile === "good") {
+        answers[instance.key] = [RecheckAcknowledgement.optionId];
+      }
+      continue;
+    }
     if (text(answers, instance.key)) continue;
     const def = STATEMENT_BY_ID[instance.statementId];
     if (!def) continue;

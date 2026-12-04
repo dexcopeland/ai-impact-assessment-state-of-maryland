@@ -112,9 +112,9 @@
       "Not applicable": "This recommended practice does not apply to this AI system."
     },
     "RP8": {
-      "In place": "A new model, new data, new tools, or a new use triggers a re-check, and retirement covers models, data, stores, and logs.",
-      "Partly in place": "Re-check triggers or the retirement plan are incomplete. {{detail}}",
-      "Not yet": "Re-check triggers or the retirement plan are absent or not determined. {{detail}}",
+      "In place": "The agency acknowledged that a reassessment is required when the model version, data, tools or permissions, or use changes, and at least once a year. The retirement plan covers models, data, stores, and logs.",
+      "Partly in place": "The re-check acknowledgement or the retirement plan is incomplete. {{detail}}",
+      "Not yet": "The re-check acknowledgement or the retirement plan is missing or not determined. {{detail}}",
       "Not applicable": "This recommended practice does not apply to this AI system."
     }
   }

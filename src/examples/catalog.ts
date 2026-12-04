@@ -148,6 +148,7 @@ export const EXAMPLES: ExampleSpec[] = [
       q20_harm:
         "A wrong window could block a visit or crowd a room. Families and incarcerated people bear that cost. Several controls are still open.",
       q20_types: ["rights_harm", "wrong_decision"],
+      st24a: [],
     },
     statements: {
       st11a: "sample",
@@ -168,7 +169,6 @@ export const EXAMPLES: ExampleSpec[] = [
       st21c: "none",
       st22f: "none",
       st23a: "none",
-      st24a: "none",
       st24b: "none",
       st20a: "talked",
     },

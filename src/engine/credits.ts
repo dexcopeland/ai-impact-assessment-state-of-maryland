@@ -71,7 +71,7 @@ export const MITIGATION_CREDIT: Record<string, readonly (readonly string[])[]> =
 /**
  * Asked even when a certificate covers nearby controls.
  * Human review, data level, prohibited use, training on State data, retrieval limits,
- * accuracy for this workflow, and deployment approval.
+ * accuracy for this workflow, deployment approval, and the re-check acknowledgement.
  */
 export const NEVER_WAIVE_FIELDS = new Set([
   "q7b_prohibited",
@@ -86,6 +86,7 @@ export const NEVER_WAIVE_FIELDS = new Set([
   "st14c",
   "st16a",
   "st21a",
+  "st24a",
   "q17_status",
   "q19_prior",
   "q19_start",
