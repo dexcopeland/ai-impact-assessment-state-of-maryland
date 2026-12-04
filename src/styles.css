@@ -58,11 +58,6 @@
   --accent-warm: var(--md-gold);
   --accent-warm-dark: var(--md-gold-dark);
   --primary-lightest: var(--md-primary-lightest);
-  --chart-1: var(--md-primary);
-  --chart-2: var(--md-navy);
-  --chart-3: var(--md-muted);
-  --chart-4: var(--md-success-darker);
-  --chart-5: var(--md-error-dark);
   --sidebar: var(--md-primary-lightest);
   --sidebar-foreground: var(--md-ink);
   --sidebar-primary: var(--md-primary);
@@ -105,11 +100,6 @@
   --color-accent-cool: var(--accent-cool);
   --color-accent-warm: var(--accent-warm);
   --color-accent-warm-dark: var(--accent-warm-dark);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -122,9 +112,6 @@
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 @layer base {
