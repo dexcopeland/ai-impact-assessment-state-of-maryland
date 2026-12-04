@@ -29,6 +29,7 @@ import type { AnswerFile } from "../content/types";
 import type { Answers } from "./answers";
 import { many, text } from "./answers";
 import { formatIsoDate, reportDateFromSaved } from "./dates";
+import { Ritm } from "./ritm";
 import { buildBluf, pathSentence, type FollowStep } from "./bluf";
 import { CERT_RESULTS_SENTENCE, certCreditSnapshot, creditedStatus } from "./credits";
 import { evaluate, levelSafeguard, optionLabel } from "./evaluate";
@@ -129,7 +130,11 @@ export interface ReportView {
 }
 
 const QUESTIONS: { n: number; section: string; text: string; rp?: string }[] = [
-  { n: 1, section: "Section 1: About this request", text: "Intake reference number" },
+  {
+    n: 1,
+    section: "Section 1: High-risk intake",
+    text: "ServiceNow request number (RITM) for the high-risk classification",
+  },
   { n: 2, section: "Section 1: About this request", text: "Your agency or unit, and your role" },
   {
     n: 3,
@@ -523,7 +528,7 @@ export function appendixAnswer(answers: Answers, n: number): string {
   const push = (label: string, value: string) => {
     if (value.trim()) lines.push(`${label}: ${value.trim()}`);
   };
-  if (n === 1) push("Intake reference", text(answers, "q1_intake"));
+  if (n === 1) push("ServiceNow request number (RITM)", Ritm.display(text(answers, "q1_intake")));
   if (n === 2) {
     push("Agency", text(answers, "q2_agency"));
     push("Unit", text(answers, "q2_unit"));
@@ -550,7 +555,7 @@ export function appendixAnswer(answers: Answers, n: number): string {
     if (caps.length) lines.push(`Capabilities: ${caps.join("; ")}`);
     const facts = many(answers, "q6_design_facts").map((id) => labelOf(DESIGN_FACTS, id));
     if (facts.length) lines.push(`Design facts: ${facts.join("; ")}`);
-    push("Method", labelOf(METHODS, text(answers, "q6_method")));
+    push("AI type", labelOf(METHODS, text(answers, "q6_method")));
     push("Where it runs", labelOf(HOSTING, text(answers, "q6_hosting")));
     push("Description", text(answers, "q6_description"));
   }
@@ -961,7 +966,7 @@ function buildExecutive(
     blocks.push(
       block(
         "p",
-        `Intake reference (Q1): ${text(answers, "q1_intake") || FIXED.noIntake}`,
+        `ServiceNow request number (RITM): ${Ritm.display(text(answers, "q1_intake")) || FIXED.noIntake}`,
         "answer",
       ),
     );

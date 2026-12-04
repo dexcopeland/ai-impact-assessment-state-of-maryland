@@ -7,7 +7,7 @@
   "example_label": "Example data. Fictional agency and AI system. Not a real assessment.",
   "answers": {
     "response_id": "EXAMPLE-path-high-benefits",
-    "q1_intake": "EXAMPLE-HR-2026-path-high-benefits",
+    "q1_intake": "RITM7523703",
     "q2_agency": "Maryland Benefit Queue Office (fictional)",
     "q2_unit": "Queue unit (fictional)",
     "q2_role": "Agency Lead",

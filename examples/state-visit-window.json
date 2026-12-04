@@ -7,7 +7,7 @@
   "example_label": "Example data. Fictional agency and AI system. Not a real assessment.",
   "answers": {
     "response_id": "EXAMPLE-state-visit-window",
-    "q1_intake": "EXAMPLE-HR-2026-state-visit-window",
+    "q1_intake": "RITM9241154",
     "q2_agency": "Maryland Custody Scheduling Desk (fictional)",
     "q2_unit": "Visitation unit (fictional)",
     "q2_role": "Agency Lead",

@@ -24,7 +24,7 @@ const CROSS_STEPS: Record<string, string> = {
 };
 
 const FOLLOW_STEPS: Record<number, FollowStep> = {
-  1: { link: "sec_1", text: "Record the intake reference in Section 1." },
+  1: { link: "sec_1", text: "Record the ServiceNow request number (RITM) in Section 1." },
   7: { link: "sec_4", text: "Say whether a prohibited use applies, as Section 4 records." },
   9: { link: "check_C5", text: "Name the affected groups for C5." },
   10: { link: "check_C4", text: "State the decision role for C4." },

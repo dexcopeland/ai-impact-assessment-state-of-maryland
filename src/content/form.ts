@@ -20,6 +20,7 @@ import { CONTRACT_TERMS, GROUPS, THREATS } from "./statements";
 import type { Answers } from "../engine/answers";
 import { text } from "../engine/answers";
 import { assuranceSelected, certCreditActive, shortenedFieldIds } from "../engine/credits";
+import { Ritm } from "../engine/ritm";
 import {
   selectedGroups,
   showProcessingPlace,
@@ -69,18 +70,52 @@ export function samePlaceLabel(answers: Answers): string {
 }
 export const SECTIONS: FormSection[] = [
   {
-    id: "about",
-    title: "Section 1: About this request",
+    id: "intake",
+    title: "Section 1: High-risk intake",
     fields: [
       {
         id: "q1_intake",
         legacyQ: 1,
         type: "short",
-        label: "Intake reference number",
-        help: "Optional. If this system already has an intake reference, record it. Leave this blank if you do not.",
+        label: "ServiceNow request number (RITM)",
+        required: true,
+        help: `The request number for this high-risk classification. It looks like ${Ritm.EXAMPLE}. This form does not open ServiceNow.`,
         autocomplete: "off",
         spellcheck: false,
       },
+      {
+        id: "q5_builder",
+        legacyQ: 5,
+        type: "radio",
+        label: "Who built it?",
+        required: true,
+        options: BUILDERS,
+        help: "Built by the State means no vendor and no outside model. An outside model API is not the same thing. A vendor product opens the certification section. Built by the State hides vendor terms and certifications.",
+      },
+      {
+        id: "q6_method",
+        legacyQ: 6,
+        type: "radio",
+        label: "AI type",
+        required: true,
+        options: METHODS,
+        help: "This answer decides which security threats are shown later.",
+      },
+      {
+        id: "q13_level",
+        legacyQ: 13,
+        type: "radio",
+        label: "Highest data level",
+        required: true,
+        options: LEVELS,
+        help: "Level 1 hides the encryption question. Level 3, Level 4, and Unknown show the privacy review.",
+      },
+    ],
+  },
+  {
+    id: "about",
+    title: "Section 2: About this request",
+    fields: [
       {
         id: "q2_agency",
         legacyQ: 2,
@@ -153,7 +188,7 @@ export const SECTIONS: FormSection[] = [
   },
   {
     id: "system",
-    title: "Section 2: The AI system",
+    title: "Section 3: The AI system",
     fields: [
       {
         id: "q4_name",
@@ -162,15 +197,6 @@ export const SECTIONS: FormSection[] = [
         label: "Name of the AI system",
         required: true,
         help: "The name staff use. This becomes the report title. This is example-safe public inventory text: leave out security settings.",
-      },
-      {
-        id: "q5_builder",
-        legacyQ: 5,
-        type: "radio",
-        label: "Who built it?",
-        required: true,
-        options: BUILDERS,
-        help: "Built by the State means no vendor and no outside model. An outside model API is not the same thing.",
       },
       {
         id: "q5_vendor",
@@ -205,14 +231,6 @@ export const SECTIONS: FormSection[] = [
         label: "Which design facts are true today?",
         options: DESIGN_FACTS,
         help: "Pick only facts you can point to. They can excuse a specific security threat. They never excuse human review, bias testing, accuracy, accountability or the data level.",
-      },
-      {
-        id: "q6_method",
-        legacyQ: 6,
-        type: "radio",
-        label: "Method",
-        required: true,
-        options: METHODS,
       },
       {
         id: "q6_hosting",
@@ -305,7 +323,7 @@ export const SECTIONS: FormSection[] = [
   },
   {
     id: "decisions",
-    title: "Section 3: Decisions and oversight",
+    title: "Section 4: Decisions and oversight",
     fields: [
       {
         id: "q11_reviewer",
@@ -389,17 +407,8 @@ export const SECTIONS: FormSection[] = [
   },
   {
     id: "data",
-    title: "Section 4: Data and vendor",
+    title: "Section 5: Data",
     fields: [
-      {
-        id: "q13_level",
-        legacyQ: 13,
-        type: "radio",
-        label: "Highest data level",
-        required: true,
-        options: LEVELS,
-        help: "The level sets safeguards.",
-      },
       {
         id: "q14_data_types",
         legacyQ: 14,
@@ -506,14 +515,12 @@ export const SECTIONS: FormSection[] = [
         required: true,
         help: "Proposed item. DoIT has not signed off on this mapping.",
       },
-      {
-        id: "q16_note",
-        legacyQ: 16,
-        type: "info",
-        label: "Vendor terms do not apply",
-        show: (answers) => text(answers, "q5_builder") === "state_built",
-        help: "Q5 is built by the State with no outside model, so the vendor statements and the certification questions stay hidden. RP2 is not applicable. A state-built system gets no certificate credit.",
-      },
+    ],
+  },
+  {
+    id: "vendor-terms",
+    title: "Section 6: Vendor terms",
+    fields: [
       {
         id: "st16a",
         legacyQ: 16,
@@ -523,6 +530,23 @@ export const SECTIONS: FormSection[] = [
         required: true,
         show: (answers) => showStatement("16a", answers),
       },
+      {
+        id: "st16b",
+        legacyQ: 16,
+        type: "statement",
+        statementId: "16b",
+        repeat: "term",
+        label: "Contract terms",
+        required: true,
+        show: (answers) => showStatement("16b", answers),
+        help: "Recommended practice (RP2). One set for each term. A certificate alone never counts as the signed term.",
+      },
+    ],
+  },
+  {
+    id: "vendor-certs",
+    title: "Section 7: Vendor certifications",
+    fields: [
       {
         id: "q16_assurances",
         legacyQ: 16,
@@ -565,22 +589,11 @@ export const SECTIONS: FormSection[] = [
         show: certCreditActive,
         help: "Questions tied to the covered MD-AIRF controls stay off this screen. Saved answers remain in the file. The certification does not close an item by itself. Human review, data level, prohibited use, training on State data, document limits, accuracy for this workflow, and deployment approval stay on screen.",
       },
-      {
-        id: "st16b",
-        legacyQ: 16,
-        type: "statement",
-        statementId: "16b",
-        repeat: "term",
-        label: "Contract terms",
-        required: true,
-        show: (answers) => showStatement("16b", answers),
-        help: "Recommended practice (RP2). One set for each term. A certificate alone never counts as the signed term.",
-      },
     ],
   },
   {
     id: "status",
-    title: "Section 5: Status",
+    title: "Section 8: Status",
     fields: [
       {
         id: "q17_status",
@@ -622,7 +635,7 @@ export const SECTIONS: FormSection[] = [
   },
   {
     id: "risks",
-    title: "Section 6: Risks and safeguards",
+    title: "Section 9: Risks and safeguards",
     fields: [
       {
         id: "q20_harm",
@@ -774,7 +787,7 @@ export const SECTIONS: FormSection[] = [
   },
   {
     id: "attest",
-    title: "Section 7: Attestation",
+    title: "Section 10: Attestation",
     fields: [
       {
         id: "q25_confirm",

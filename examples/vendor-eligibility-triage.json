@@ -7,7 +7,7 @@
   "example_label": "Example data. Fictional agency and AI system. Not a real assessment.",
   "answers": {
     "response_id": "EXAMPLE-vendor-eligibility-triage",
-    "q1_intake": "EXAMPLE-HR-2026-vendor-eligibility-triage",
+    "q1_intake": "RITM5339867",
     "q2_agency": "Maryland Benefit File Review Office (fictional)",
     "q2_unit": "Eligibility unit (fictional)",
     "q2_role": "Agency Lead",

@@ -7,7 +7,7 @@
   "example_label": "Example data. Fictional agency and AI system. Not a real assessment.",
   "answers": {
     "response_id": "EXAMPLE-vendor-injury-summary",
-    "q1_intake": "EXAMPLE-HR-2026-vendor-injury-summary",
+    "q1_intake": "RITM6558711",
     "q2_agency": "Maryland Workplace Harm Review Desk (fictional)",
     "q2_unit": "Injury review unit (fictional)",
     "q2_role": "Agency Lead",

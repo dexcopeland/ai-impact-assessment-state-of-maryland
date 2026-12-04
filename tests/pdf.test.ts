@@ -72,7 +72,7 @@ describe("PDF report", () => {
     expect(evidence.flat).toContain("Recommended practice checks (MD-AIRF draft 0.3.1)");
     expect(submission.flat).toContain("Assessment Submission Record:");
     expect(submission.flat).toContain("Submission date:");
-    expect(submission.flat).toContain("Q1. Intake reference number");
+    expect(submission.flat).toContain("Q1. ServiceNow request number (RITM)");
     expect(followup.flat).toContain("Follow-Up Actions:");
     expect(followup.flat).toContain("No follow-up step is open.");
     for (const part of report.documents) {

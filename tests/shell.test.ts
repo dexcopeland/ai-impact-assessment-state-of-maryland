@@ -13,18 +13,27 @@ import {
 
 describe("question cards", () => {
   it("groups visible fields that share a question number", () => {
-    const clusters = questionClusters(visibleFields(SECTIONS[0]!, {}));
+    const intake = SECTIONS.find((section) => section.id === "intake");
+    const about = SECTIONS.find((section) => section.id === "about");
+    expect(intake).toBeDefined();
+    expect(about).toBeDefined();
+    const clusters = questionClusters(visibleFields(intake!, {}));
     expect(clusters.map((cluster) => cluster.map((field) => field.id))).toEqual([
       ["q1_intake"],
-      ["q2_agency", "q2_unit", "q2_role"],
-      ["q3_is_lead"],
+      ["q5_builder"],
+      ["q6_method"],
+      ["q13_level"],
     ]);
+    expect(
+      questionClusters(visibleFields(about!, {})).map((cluster) =>
+        cluster.map((field) => field.id),
+      ),
+    ).toEqual([["q2_agency", "q2_unit", "q2_role"], ["q3_is_lead"]]);
     for (const answer of ["yes", "no"]) {
-      const shown = questionClusters(visibleFields(SECTIONS[0]!, { q3_is_lead: answer })).map(
-        (cluster) => cluster.map((field) => field.id),
+      const shown = questionClusters(visibleFields(about!, { q3_is_lead: answer })).map((cluster) =>
+        cluster.map((field) => field.id),
       );
       expect(shown).toEqual([
-        ["q1_intake"],
         ["q2_agency", "q2_unit", "q2_role"],
         ["q3_is_lead", "q3_lead_name", "q3_lead_role", "q3_email"],
       ]);
@@ -52,8 +61,8 @@ describe("question cards", () => {
     expect(clusters.map((cluster) => cluster[0]?.legacyQ)).toEqual([4, 5, 6, 7, 8, 9, 10]);
     expect(clusters.map((cluster) => cluster.map((field) => field.id))).toEqual([
       ["q4_name"],
-      ["q5_builder", "q5_changes"],
-      ["q6_capabilities", "q6_design_facts", "q6_method", "q6_hosting", "q6_description"],
+      ["q5_changes"],
+      ["q6_capabilities", "q6_design_facts", "q6_hosting", "q6_description"],
       ["q7_purpose", "q7b_prohibited"],
       ["q8_areas", "q8_target", "q8_how"],
       ["q9_groups", "q9_other"],

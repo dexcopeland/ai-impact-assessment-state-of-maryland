@@ -765,9 +765,9 @@ describe("non-catalog Q13 values", () => {
     expect(loaded.answers.q12_outside).toBeUndefined();
     expect(loaded.answers.q8_areas).toEqual(["none"]);
     expect(loaded.answers.q25_confirm).toEqual(["confirm"]);
-    const data = SECTIONS.find((section) => section.id === "data");
-    expect(data).toBeDefined();
-    expect(missing(data!, loaded.answers)).toContain("Highest data level");
+    const intake = SECTIONS.find((section) => section.id === "intake");
+    expect(intake).toBeDefined();
+    expect(missing(intake!, loaded.answers)).toContain("Highest data level");
     expect(evaluate(loaded).criteria.find((item) => item.id === "C10")?.status).toBe("Gap");
   });
 });

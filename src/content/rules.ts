@@ -521,7 +521,7 @@ export const FIXED = {
   acknowledge:
     "I acknowledge the risks and recommended mitigations in this report and accept responsibility for the plans above before this AI system moves forward.",
   leadNote: "If the Agency Lead did not submit the form, the Agency Lead still signs.",
-  noIntake: "No intake reference is recorded.",
+  noIntake: "No ServiceNow request number (RITM) is recorded.",
   noDate:
     "The § 3.5-803(e) deadline depends on the procurement date; DoIT AI Governance will confirm it.",
   appendixNote:
