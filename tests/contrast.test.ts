@@ -119,4 +119,10 @@ describe("MDWDS contrast", () => {
   it("respects prefers-reduced-motion", () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
   });
+
+  it("does not draw an outline box on the page heading", () => {
+    expect(css).toMatch(
+      /#section-heading\[tabindex="-1"\]:is\(:focus, :focus-visible\) \{\s*outline: none !important;/,
+    );
+  });
 });

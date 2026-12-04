@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,7 +19,8 @@ import { touchTarget } from "./form-model";
 import { ProgressRail } from "./ProgressRail";
 import { downloadReportPackage } from "./report-package";
 import { ReportScreen } from "./ReportScreen";
-import { FormScreen, HomeScreen, LoadFileCard } from "./screens";
+import { HashRoute, type AppRoute } from "./route";
+import { FormScreen, GuideScreen, HomeScreen, LandingScreen, LoadFileCard } from "./screens";
 import { initialMaxReached, persistAdvance, reachedAfterOpen } from "./shell";
 import {
   autosave,
@@ -44,6 +46,7 @@ export function AssessmentApp() {
   // The browser's copy, as of the last write that succeeded. Read once, then
   // updated wherever the browser's copy is replaced or cleared.
   const [saved, setSaved] = useState<AnswerFile | null>(() => autoload());
+  const [route, setRoute] = useState<AppRoute>(() => HashRoute.read());
   const [screen, setScreen] = useState<Screen>("home");
   const [sectionIndex, setSectionIndex] = useState(0);
   const [saveNote, setSaveNote] = useState("Nothing is stored on a server.");
@@ -58,11 +61,28 @@ export function AssessmentApp() {
   const [exportNote, setExportNote] = useState("");
   const fileRef = useRef(file);
   const headerRef = useRef<HTMLElement>(null);
+  const routeFocusReady = useRef(false);
+
+  useEffect(() => {
+    HashRoute.install();
+    const sync = () => setRoute(HashRoute.read());
+    window.addEventListener("hashchange", sync);
+    sync();
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
 
   useEffect(() => {
     if (focusNonce === 0) return;
     document.getElementById("section-heading")?.focus();
   }, [focusNonce]);
+
+  useEffect(() => {
+    if (!routeFocusReady.current) {
+      routeFocusReady.current = true;
+      return;
+    }
+    document.getElementById("section-heading")?.focus();
+  }, [route]);
 
   useEffect(() => {
     const header = headerRef.current;
@@ -253,11 +273,22 @@ export function AssessmentApp() {
     setExportNote(note);
   }
 
+  function openStart(): void {
+    // Commit the start screen before the hash changes, so returning from an
+    // in-progress section does not flash that section.
+    flushSync(() => {
+      setScreen("home");
+      setFormError("");
+    });
+    HashRoute.go("start");
+  }
+
   function finishHome(message?: string): void {
     setScreen("home");
     setFormError("");
     if (message) setHeaderNote(message);
     setLeaveOpen(false);
+    HashRoute.go("landing");
     focusNext();
   }
 
@@ -293,12 +324,20 @@ export function AssessmentApp() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 max-[42rem]:w-full">
+              <a
+                id="go-guide"
+                href={HashRoute.href("guide")}
+                aria-current={route === "guide" ? "page" : undefined}
+                className={`${touchTarget} inline-flex items-center justify-center rounded-lg px-3 font-semibold underline decoration-2 underline-offset-4 max-[42rem]:w-full`}
+              >
+                Guide
+              </a>
               <Button
                 id="go-home"
                 type="button"
                 variant="secondary"
                 className={`${touchTarget} max-[42rem]:w-full`}
-                disabled={screen === "home"}
+                disabled={route === "landing"}
                 onClick={requestHome}
               >
                 Home
@@ -313,23 +352,36 @@ export function AssessmentApp() {
           {FIXED.draftBanner}
         </div>
       </header>
-      <div id="app-shell" className="grid items-start lg:grid-cols-[18.5rem_minmax(0,1fr)]">
-        <ProgressRail
-          screen={screen}
-          sectionIndex={sectionIndex}
-          answers={file.answers}
-          maxReached={maxReached}
-          reportUnlocked={reportUnlocked}
-          actionsDisabled={noAnswers}
-          exportNote={exportNote}
-          onOpenSection={openSection}
-          onOpenReport={showReport}
-          onSave={saveDraft}
-          onZip={() => void downloadPackage()}
-        />
+      <div
+        id="app-shell"
+        className={
+          route === "start"
+            ? "grid items-start lg:grid-cols-[18.5rem_minmax(0,1fr)]"
+            : "grid items-start"
+        }
+      >
+        {route === "start" ? (
+          <ProgressRail
+            screen={screen}
+            sectionIndex={sectionIndex}
+            answers={file.answers}
+            maxReached={maxReached}
+            reportUnlocked={reportUnlocked}
+            actionsDisabled={noAnswers}
+            exportNote={exportNote}
+            onOpenSection={openSection}
+            onOpenReport={showReport}
+            onSave={saveDraft}
+            onZip={() => void downloadPackage()}
+          />
+        ) : null}
         <main id="main" tabIndex={-1} className="min-w-0 px-4 py-5 pb-14 lg:px-8 outline-none">
           <div id="assessment-column" className="mx-auto flex w-full max-w-[76rem] flex-col gap-4">
-            {screen === "home" ? (
+            {route === "landing" ? (
+              <LandingScreen onStart={openStart} onGuide={() => HashRoute.go("guide")} />
+            ) : null}
+            {route === "guide" ? <GuideScreen /> : null}
+            {route === "start" && screen === "home" ? (
               <HomeScreen
                 saved={saved}
                 onStart={startNew}
@@ -339,7 +391,7 @@ export function AssessmentApp() {
                 loadMessage={loadMessage}
               />
             ) : null}
-            {screen === "form" ? (
+            {route === "start" && screen === "form" ? (
               <>
                 <FormScreen
                   file={file}
@@ -353,7 +405,7 @@ export function AssessmentApp() {
                 <LoadFileCard onLoadFile={readFile} message={loadMessage} />
               </>
             ) : null}
-            {screen === "report" ? (
+            {route === "start" && screen === "report" ? (
               <ReportScreen
                 file={file}
                 exportNote={exportNote}

@@ -40,15 +40,40 @@ async function axeSerious(label) {
   for (const violation of violations) failures.push(`${label}: ${violation}`);
 }
 
+async function axeBoth(label) {
+  await page.setViewport({ width: 1280, height: 900 });
+  await axeSerious(`${label} desktop`);
+  await page.setViewport({ width: 390, height: 800 });
+  await axeSerious(`${label} narrow`);
+  await page.setViewport({ width: 1280, height: 900 });
+}
+
 await page.goto(base, { waitUntil: "networkidle0" });
-await axeSerious("intake");
+await page.waitForSelector("#section-heading");
+await axeBoth("landing");
 const title = await page.title();
 const homeText = await page.$eval("body", (node) => node.innerText);
 if (!homeText.includes(banner)) failures.push("Home banner missing.");
+if (!homeText.includes("Maryland Algorithmic Impact Assessment"))
+  failures.push("Landing page is missing the tool name.");
+if (!homeText.includes("How it works")) failures.push("Landing page is missing How it works.");
 if (homeText.includes("Draft for DoIT AI Governance review."))
   failures.push("Old DoIT-review framing is still on the home screen.");
 if (!title.includes("Algorithmic Impact Assessment")) failures.push(`Unexpected title: ${title}`);
 await page.screenshot({ path: `${outDir}/01-home.png` });
+await page.click("#read-guide");
+await page.waitForFunction(() => location.hash === "#/guide");
+await axeBoth("guide");
+await page.goBack();
+await page.waitForSelector("#start-assessment");
+await page.click("#start-assessment");
+await page.waitForSelector("#example-select");
+const headingOutline = await page.$eval("#section-heading", (node) => {
+  if (node instanceof HTMLElement) node.focus();
+  return getComputedStyle(node).outlineStyle;
+});
+if (headingOutline !== "none") failures.push(`Page heading outline is ${headingOutline}.`);
+await axeBoth("start");
 
 const sticky = await page.$eval("#site-header", (node) => getComputedStyle(node).position);
 if (sticky !== "sticky") failures.push(`Header is ${sticky}, expected sticky.`);
@@ -114,6 +139,17 @@ if (!highRailPath.includes("Path: High")) failures.push(`Rail path note missing:
 if (!(await page.$("#q1_intake"))) failures.push("High path hid the ServiceNow request number.");
 const ritmValue = await page.$eval("#q1_intake", (node) => node.value);
 if (!/^RITM\d{7,}$/.test(ritmValue)) failures.push(`Example RITM is missing: ${ritmValue}`);
+await page.click("#go-guide");
+await page.waitForFunction(() => location.hash === "#/guide");
+await page.goBack();
+await page.waitForFunction(
+  (expected) => {
+    const field = document.querySelector("#q1_intake");
+    return field instanceof HTMLInputElement && field.value === expected;
+  },
+  {},
+  ritmValue,
+);
 const highRail = await page.$eval("#progress-rail", (node) => node.innerText);
 if (!highRail.includes("Status")) failures.push("High rail is missing the status section.");
 const railProgress = await page.$eval(
@@ -206,6 +242,7 @@ await axeSerious("report");
 
 await page.setViewport({ width: 390, height: 800 });
 await page.screenshot({ path: `${outDir}/04-report-mobile.png` });
+await axeSerious("report narrow");
 
 const client = await page.createCDPSession();
 await client.send("Page.setDownloadBehavior", { behavior: "allow", downloadPath: outDir });
@@ -236,6 +273,8 @@ await page.screenshot({ path: `${outDir}/05-vendor-certification.png` });
 await axeSerious("form section");
 
 await page.click("#go-home");
+await page.waitForSelector("#start-assessment");
+await page.click("#start-assessment");
 await page.waitForSelector("#example-select");
 await page.click("#example-select");
 await page.waitForSelector("[data-slot='select-item']");
@@ -295,6 +334,9 @@ try {
     .catch(() => false);
   if (!skipLanded) failures.push("The skip link did not move keyboard focus to #main.");
 
+  await tabUntil(() => document.activeElement?.id === "start-assessment", "Start an assessment");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("#example-select");
   await tabUntil(() => document.activeElement?.id === "example-select", "the example select");
   await page.keyboard.press("Enter");
   await page.waitForSelector("[data-slot='select-item']", { timeout: 5000 }).catch(async () => {
