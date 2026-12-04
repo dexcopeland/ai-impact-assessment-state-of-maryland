@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { SECTIONS, activeSections, visibleFields } from "../src/content/form";
+import { SECTIONS, activeSections, samePlaceLabel, visibleFields } from "../src/content/form";
+import { STATEMENTS } from "../src/content/statements";
+import { ATTESTATION_BLOCK, ATTESTATION_DOWNLOAD } from "../src/ui/report-package";
 import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION, type AnswerFile } from "../src/content/types";
 import {
   clusterUsesColumns,
@@ -89,6 +91,23 @@ describe("question cards", () => {
     expect(state.has("q16_assurances")).toBe(false);
     expect(vendor.get("q1_intake")).toBe(1);
     expect(state.get("q1_intake")).toBe(1);
+  });
+
+  it("names questions in on-screen help instead of a stored question number", () => {
+    expect(samePlaceLabel({})).toBe(
+      "Is the data processed in the same place it runs (Where it runs)?",
+    );
+    expect(samePlaceLabel({ q6_hosting: "state_data_center" })).toContain("State data center");
+    for (const field of SECTIONS.flatMap((section) => section.fields)) {
+      expect(field.help ?? "", field.id).not.toMatch(/\bQ\d+\b/);
+    }
+    const excused = STATEMENTS.find((item) => item.id === "22")?.choices.find(
+      (choice) => choice.value === "does_not_apply",
+    );
+    expect(excused?.text).toBe("Does not apply, because of a design fact you selected.");
+    expect(ATTESTATION_BLOCK).not.toMatch(/\bQ\d+\b/);
+    expect(ATTESTATION_DOWNLOAD).toContain("attestation");
+    expect(ATTESTATION_DOWNLOAD).not.toMatch(/\bQ\d+\b/);
   });
 
   it("keeps the system fields grouped by their stored question numbers", () => {

@@ -65,7 +65,7 @@ const inPilotOrLive = (answers: Answers) =>
 
 export function samePlaceLabel(answers: Answers): string {
   const place = labelOf(HOSTING, text(answers, "q6_hosting"));
-  const named = place && place !== text(answers, "q6_hosting") ? place : "the place named in Q6";
+  const named = place && place !== text(answers, "q6_hosting") ? place : "Where it runs";
   return `Is the data processed in the same place it runs (${named})?`;
 }
 export const SECTIONS: FormSection[] = [
@@ -416,7 +416,7 @@ export const SECTIONS: FormSection[] = [
         label: "Which kinds of data does it use?",
         required: true,
         options: DATA_TYPES,
-        help: "The rules suggest a minimum level from these types and compare it with Q13.",
+        help: "The rules suggest a minimum level from these types and compare it with the highest data level.",
       },
       {
         id: "q14_overlays",
@@ -467,7 +467,7 @@ export const SECTIONS: FormSection[] = [
         legend: samePlaceLabel,
         required: true,
         options: YES_NO,
-        help: "Yes uses the place named in Q6. No asks for the processing place. If an older file names a different place, this question is left unanswered and that place stays on screen until you choose Yes or No.",
+        help: "Yes uses the place named under Where it runs. No asks for the processing place. If an older file names a different place, this question is left unanswered and that place stays on screen until you choose Yes or No.",
       },
       {
         id: "q15_where",
@@ -611,7 +611,7 @@ export const SECTIONS: FormSection[] = [
         required: true,
         options: PROCUREMENT,
         show: (answers) => !stateBuilt(answers),
-        help: "Hidden when Q5 is built by the State with no vendor and no outside model. Unknown uses the no-date sentence. That option is proposed.",
+        help: "Hidden when who built it is Built by the State, with no vendor and no outside model. Unknown uses the no-date sentence. That option is proposed.",
       },
       {
         id: "q19_start",
@@ -710,7 +710,7 @@ export const SECTIONS: FormSection[] = [
         repeat: "threat",
         label: "Protections for each threat",
         required: true,
-        help: "Recommended practice (RP5). Only threats that fit the Q6 answers are shown. A hidden threat is excluded because of those answers. The fit rules are proposed. Does not apply, when the agency selects it, still needs the matching design fact. Do not describe an attack.",
+        help: "Recommended practice (RP5). Only threats that fit the AI type and the capability answers are shown. A hidden threat is excluded because of those answers. The fit rules are proposed. Does not apply, when you select it, still needs the matching design fact. Do not describe an attack.",
       },
       {
         id: "st22f",

@@ -161,7 +161,7 @@ The on-screen draft shows all four documents on one page. **Draft checks** is a 
 
 Choose **Download report package (.zip)** at the bottom of the rail.
 
-Confirm the attestation (question 25) first. Until you do, the zip stays off. The page says: "The report package stays off until Q25 is confirmed." You can still read the on-screen draft. The tool labels that block as a proposed rule.
+Confirm the attestation first. Until you do, the zip stays off. The page says: "The report package stays off until the attestation is confirmed." You can still read the on-screen draft. The tool labels that block as a proposed rule.
 
 The zip is built in your browser. It holds four PDFs and the same four documents as Word files. The names come from the system name. A file looks like `Benefits-Eligibility-Triage-fictional-1-Executive-Summary.pdf`. The zip looks like `Benefits-Eligibility-Triage-fictional-report-package.zip`.
 

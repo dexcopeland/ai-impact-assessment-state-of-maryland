@@ -7,7 +7,7 @@ import { buildReport } from "../engine/report";
 import { missing } from "./app";
 import { touchTarget } from "./form-model";
 import { ReportArticle, type SignoffEdit } from "./ReportArticle";
-import { reportDownloadBlocked } from "./report-package";
+import { ATTESTATION_BLOCK, reportDownloadBlocked } from "./report-package";
 
 export function ReportScreen({
   file,
@@ -44,9 +44,7 @@ export function ReportScreen({
           Back to answers
         </Button>
       </div>
-      {blocked ? (
-        <p className="no-print">The report package stays off until Q25 is confirmed.</p>
-      ) : null}
+      {blocked ? <p className="no-print">{ATTESTATION_BLOCK}</p> : null}
       <p className="status min-h-6">{exportNote}</p>
       <p className="no-print">
         The name, role, and email from the form appear in the Agency Lead acknowledgment. Fill the

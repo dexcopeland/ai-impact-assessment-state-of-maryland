@@ -745,7 +745,7 @@ export const STATEMENTS: StatementDef[] = [
       choice("all", "Protection is in place for all inputs and outputs.", inPlace, null, "evopt"),
       choice(
         "does_not_apply",
-        "Does not apply, because of a design fact ticked in Q6.",
+        "Does not apply, because of a design fact you selected.",
         inPlace,
         null,
       ),
