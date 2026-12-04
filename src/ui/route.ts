@@ -39,6 +39,19 @@ export class HashRoute {
   }
 
   /**
+   * The element id an in-page link points at. Only a `#` fragment that is not a page route
+   * counts; URLs, `mailto:`, and `?query` links return null and navigate normally.
+   */
+  static anchorId(href: string): string | null {
+    if (!href.startsWith("#") || HashRoute.parse(href) !== null) return null;
+    try {
+      return decodeURIComponent(href.slice(1)) || null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
    * Move to an in-page target without replacing the page hash.
    * Otherwise Back and refresh lose `#/start` or `#/guide`.
    */
@@ -48,14 +61,7 @@ export class HashRoute {
     if (!(event.target instanceof Element)) return;
     const anchor = event.target.closest("a");
     if (!(anchor instanceof HTMLAnchorElement)) return;
-    const href = anchor.getAttribute("href");
-    if (!href || HashRoute.parse(href) !== null) return;
-    let id = "";
-    try {
-      id = decodeURIComponent(href.slice(1));
-    } catch {
-      return;
-    }
+    const id = HashRoute.anchorId(anchor.getAttribute("href") ?? "");
     if (!id) return;
     const node = document.getElementById(id);
     if (!(node instanceof HTMLElement)) return;
