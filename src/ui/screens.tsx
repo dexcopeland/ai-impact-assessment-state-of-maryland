@@ -272,7 +272,12 @@ export function FormScreen({
               Back
             </Button>
           ) : null}
-          <Button type="button" className={touchTarget} onClick={onNext}>
+          <Button
+            type="button"
+            className={touchTarget}
+            aria-describedby={formError ? "form-error" : undefined}
+            onClick={onNext}
+          >
             {last ? "Review and create draft" : "Save and continue"}
           </Button>
         </div>

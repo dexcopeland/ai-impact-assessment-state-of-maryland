@@ -30,11 +30,13 @@ export function DatePicker({
   value,
   onChange,
   className,
+  describedBy,
 }: {
   id: string;
   value: string;
   onChange: (value: string) => void;
   className?: string;
+  describedBy?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState(value);
@@ -59,6 +61,7 @@ export function DatePicker({
               selected ? "text-foreground" : "text-muted-foreground",
               className,
             )}
+            aria-describedby={describedBy}
           />
         }
       >

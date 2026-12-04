@@ -88,6 +88,13 @@ function requiredSuffix(field: FormField): string {
   return field.required ? " (required)" : "";
 }
 
+class FieldA11y {
+  static describedBy(...ids: Array<string | undefined>): string | undefined {
+    const value = ids.filter((id) => id).join(" ");
+    return value || undefined;
+  }
+}
+
 function TextField({
   field,
   answers,
@@ -103,6 +110,8 @@ function TextField({
     field.role ? roleWarning(value) : field.id === "q1_intake" ? Ritm.problem(value) : "",
   );
   const label = field.label + requiredSuffix(field);
+  const warningId = warning ? `${field.id}-warning` : undefined;
+  const describedBy = FieldA11y.describedBy(field.help ? helpId : undefined, warningId);
   const noteFormat = (next: string) => {
     if (field.role) setWarning(roleWarning(next));
     else if (field.id === "q1_intake") setWarning(Ritm.problem(next));
@@ -121,14 +130,20 @@ function TextField({
           id={field.id}
           name={field.id}
           value={value}
-          aria-describedby={field.help ? helpId : undefined}
+          aria-describedby={describedBy}
+          aria-invalid={warning ? true : undefined}
           className="min-h-32"
           onChange={(event) => onAnswer(field.id, event.target.value)}
           onBlur={(event) => noteFormat(event.target.value)}
         />
       ) : null}
       {field.type === "date" ? (
-        <DatePicker id={field.id} value={value} onChange={(next) => onAnswer(field.id, next)} />
+        <DatePicker
+          id={field.id}
+          value={value}
+          describedBy={field.help ? helpId : undefined}
+          onChange={(next) => onAnswer(field.id, next)}
+        />
       ) : null}
       {field.type === "short" || field.type === "email" ? (
         <Input
@@ -140,17 +155,15 @@ function TextField({
           spellCheck={field.spellcheck === false ? false : undefined}
           autoCapitalize={field.spellcheck === false ? "off" : undefined}
           autoCorrect={field.spellcheck === false ? "off" : undefined}
-          aria-describedby={field.help ? helpId : undefined}
-          aria-invalid={field.id === "q1_intake" && warning ? true : undefined}
+          aria-describedby={describedBy}
+          aria-invalid={warning ? true : undefined}
           onChange={(event) => onAnswer(field.id, event.target.value)}
           onBlur={(event) => noteFormat(event.target.value)}
         />
       ) : null}
       {warning ? (
         <Alert>
-          <AlertDescription id={`${field.id}-warning`} role="status">
-            {warning}
-          </AlertDescription>
+          <AlertDescription id={`${field.id}-warning`}>{warning}</AlertDescription>
         </Alert>
       ) : null}
     </Field>
@@ -274,6 +287,7 @@ function GroupsField({
                 id={id}
                 name={field.id}
                 checked={checked}
+                aria-describedby={field.help ? helpId : undefined}
                 className="mt-1"
                 onCheckedChange={(next) =>
                   onAnswer(field.id, toggleCheck(answers, field.id, option.id, next))
@@ -344,7 +358,7 @@ function StatementField({
               help={index === 0 ? field.help : undefined}
               helpLabel={instance.title}
             >
-              {instance.title}
+              {field.required ? `${instance.title} (required)` : instance.title}
             </QuestionLegend>
             {field.help && index === 0 ? (
               <FieldDescription id={helpId}>{field.help}</FieldDescription>
@@ -425,6 +439,7 @@ function EvidenceLine({
         name={fieldKey}
         value={value}
         aria-describedby={hintId}
+        aria-required={required ? true : undefined}
         onChange={(event) => onAnswer(fieldKey, event.target.value)}
       />
     </Field>
