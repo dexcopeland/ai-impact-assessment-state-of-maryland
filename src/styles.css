@@ -530,9 +530,10 @@
   box-shadow: none !important;
 }
 
-#section-heading:focus {
-  outline: 3px solid var(--ring) !important;
-  outline-offset: 2px !important;
+/* tabindex=-1 headings are not controls. Focus moves here for screen readers
+   and must not draw a ring, including when a keypress makes it :focus-visible. */
+#section-heading[tabindex="-1"]:is(:focus, :focus-visible) {
+  outline: none !important;
 }
 
 /* Primary blue on navy is about 2:1. Cyan on navy clears 3:1. */
