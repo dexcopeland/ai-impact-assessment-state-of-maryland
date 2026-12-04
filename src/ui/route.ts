@@ -37,4 +37,30 @@ export class HashRoute {
     const next = `${window.location.pathname}${window.location.search}#/`;
     window.history.replaceState(window.history.state, "", next);
   }
+
+  /**
+   * Move to an in-page target without replacing the page hash.
+   * Otherwise Back and refresh lose `#/start` or `#/guide`.
+   */
+  static followInPageAnchor(event: MouseEvent): void {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!(event.target instanceof Element)) return;
+    const anchor = event.target.closest("a");
+    if (!(anchor instanceof HTMLAnchorElement)) return;
+    const href = anchor.getAttribute("href");
+    if (!href || HashRoute.parse(href) !== null) return;
+    let id = "";
+    try {
+      id = decodeURIComponent(href.slice(1));
+    } catch {
+      return;
+    }
+    if (!id) return;
+    const node = document.getElementById(id);
+    if (!(node instanceof HTMLElement)) return;
+    event.preventDefault();
+    if (node.hasAttribute("tabindex")) node.focus();
+    if (typeof node.scrollIntoView === "function") node.scrollIntoView();
+  }
 }

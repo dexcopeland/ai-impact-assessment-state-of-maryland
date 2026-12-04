@@ -70,8 +70,12 @@ export function AssessmentApp() {
       if (next) setRoute(next);
     };
     window.addEventListener("hashchange", sync);
+    window.addEventListener("click", HashRoute.followInPageAnchor);
     sync();
-    return () => window.removeEventListener("hashchange", sync);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("click", HashRoute.followInPageAnchor);
+    };
   }, []);
 
   useEffect(() => {
