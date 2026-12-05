@@ -16,7 +16,6 @@ export class RecheckAcknowledgement {
     "I acknowledge that I must complete a reassessment when any of these changes happen: a new model version, new data, new tools or permissions, or a new use. If none of these changes happen, I must still complete a reassessment at least once a year, within 12 months of the last assessment.";
   static readonly followup =
     "Check the acknowledgement that a reassessment is required after a listed change and at least once a year.";
-  static readonly legacyValues = new Set(["none", "yearly_only", "some", "all_four", "unknown"]);
 
   static checked(answers: Answers): boolean {
     return has(answers, this.fieldId, this.optionId);
@@ -27,7 +26,7 @@ export class RecheckAcknowledgement {
     const value = answers[this.fieldId];
     if (typeof value === "string") {
       const trimmed = value.trim();
-      const acknowledged = trimmed === this.optionId && !this.legacyValues.has(trimmed);
+      const acknowledged = trimmed === this.optionId;
       answers[this.fieldId] = acknowledged ? [this.optionId] : [];
       if (!this.checked(answers)) delete answers[this.fieldId];
       return;

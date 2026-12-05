@@ -267,7 +267,7 @@ function block(
   return { type, text, source, ...extra };
 }
 
-/** Label and value of a meta row. The full line stays in `text` for plain-text export. */
+/** Label and value of a meta row. */
 export function metaPair(item: Block): { label: string; value: string } {
   const label = item.label ?? "";
   if (label) {
@@ -964,15 +964,13 @@ function buildExecutive(
       "answer",
     ),
   );
-  if (result.path === "high" || result.path === "prohibited") {
-    blocks.push(
-      block(
-        "p",
-        `ServiceNow request number (RITM): ${Ritm.display(text(answers, "q1_intake")) || FIXED.noIntake}`,
-        "answer",
-      ),
-    );
-  }
+  blocks.push(
+    block(
+      "p",
+      `ServiceNow request number (RITM): ${Ritm.display(text(answers, "q1_intake")) || FIXED.noIntake}`,
+      "answer",
+    ),
+  );
   const areaNames =
     many(answers, "q8_areas")
       .map((id) => AREAS.find((area) => area.id === id)?.label ?? id)
