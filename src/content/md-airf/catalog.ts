@@ -58,7 +58,6 @@ const FRAMEWORK_LABEL: Record<string, string> = {
 
 export class MdAirfCatalog {
   static readonly COMMIT = "ef41f53bf877cd9835522c9e2385d68a558cd2b1";
-  static readonly SOURCE = "https://github.com/dexcopeland/MD-AIRF";
 
   private static readonly file = rawCatalog as AirfFile;
   private static byId: Map<string, AirfControl> | null = null;
@@ -103,10 +102,6 @@ export class MdAirfCatalog {
 
   static onAiaProfile(id: string): boolean {
     return this.control(id)?.profiles.includes("aia") ?? false;
-  }
-
-  static statements(ids: readonly string[]): string {
-    return ids.map((id) => this.control(id)?.statement ?? "").join(" ");
   }
 
   static label(id: string): string {

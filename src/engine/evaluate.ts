@@ -184,7 +184,6 @@ function resolveOne(def: StatementDef, instance: Instance, answers: Answers): Re
     targetDate,
     feeds: def.feeds,
     track: def.track,
-    designFact: undefined,
   };
 
   if (instance.q6Excluded) {
@@ -209,7 +208,6 @@ function resolveOne(def: StatementDef, instance: Instance, answers: Answers): Re
       base.mitigation = null;
       base.needsFollowup = false;
       base.unanswered = false;
-      base.designFact = fact;
     } else {
       base.status = "Not yet";
       base.mitigation = null;
@@ -469,11 +467,26 @@ function deadline(answers: Answers): {
   };
 }
 
-function gate(id: string, name: string, because: string, proposed: boolean): GateHit {
-  return { id, name, because, proposed };
+function gate(id: string, because: string): GateHit {
+  return { id, because };
 }
 
-function buildFollowups(items: ResolvedItem[], answers: Answers, extra: Followup[]): Followup[] {
+const preferred: Record<number, string[]> = {
+  10: ["M-REVIEW"],
+  11: ["M-REVIEW", "M-TRAIN"],
+  12: ["M-NOTICE", "M-CONTEST"],
+  13: ["M-PRIVACY", "M-ENCRYPT"],
+  14: ["M-DATAQ"],
+  15: ["M-ENCRYPT", "M-PRIVACY"],
+  16: ["M-NOTRAIN", "M-CONTRACT"],
+  20: ["M-IMPACT"],
+  21: ["M-BIAS", "M-ACCURACY", "M-LOG"],
+  22: ["M-SEC"],
+  23: ["M-OWNER", "M-INCIDENT"],
+  24: ["M-CHANGE"],
+};
+
+function buildFollowups(items: ResolvedItem[], extra: Followup[]): Followup[] {
   const byQ = new Map<number, string[]>();
   const add = (q: number, line: string) => {
     const list = byQ.get(q) ?? [];
@@ -503,24 +516,6 @@ function buildFollowups(items: ResolvedItem[], answers: Answers, extra: Followup
     }
   }
   for (const item of extra) add(item.q, item.text.replace(/^Q\d+:\s*/, ""));
-  const preferred: Record<number, string[]> = {
-    10: ["M-REVIEW"],
-    11: ["M-REVIEW", "M-TRAIN"],
-    12: ["M-NOTICE", "M-CONTEST"],
-    13: ["M-PRIVACY", "M-ENCRYPT"],
-    14: ["M-DATAQ"],
-    15: ["M-ENCRYPT", "M-PRIVACY"],
-    16: ["M-NOTRAIN", "M-CONTRACT"],
-    18: [],
-    20: ["M-IMPACT"],
-    21: ["M-BIAS", "M-ACCURACY", "M-LOG"],
-    22: ["M-SEC"],
-    23: ["M-OWNER", "M-INCIDENT"],
-    24: ["M-CHANGE"],
-    1: [],
-    7: [],
-    9: [],
-  };
   const followups: Followup[] = [];
   for (const [q, lines] of [...byQ.entries()].sort((a, b) => a[0] - b[0])) {
     if (q === 25) continue;
@@ -577,26 +572,14 @@ export function evaluate(file: AnswerFile): Evaluation {
   const conflict = statusConflict(answers);
   const gates: GateHit[] = [];
   if (areas.some((id) => G1_AREAS.includes(id))) {
-    gates.push(
-      gate(
-        "G1",
-        "benefits, health, housing, financial or legal rights, or employment",
-        "Q8 names an area in this gate.",
-        false,
-      ),
-    );
+    gates.push(gate("G1", "Q8 names an area in this gate."));
   }
   if (areas.some((id) => id === "safety" || id === "critical_infrastructure")) {
-    gates.push(gate("G2", "safety", "Q8 names safety or critical infrastructure.", false));
+    gates.push(gate("G2", "Q8 names safety or critical infrastructure."));
   }
   if (areas.some((id) => G3_AREAS.includes(id))) {
     gates.push(
-      gate(
-        "G3",
-        "law enforcement, investigation, identification or automated tickets",
-        "Q8 names an area in this gate. Regulatory inspection alone does not set G3.",
-        false,
-      ),
+      gate("G3", "Q8 names an area in this gate. Regulatory inspection alone does not set G3."),
     );
   }
   const g4Because: string[] = [];
@@ -615,34 +598,14 @@ export function evaluate(file: AnswerFile): Evaluation {
       "Q6 says the output is sent to other systems that act on it, and Q10 says information only",
     );
   if (g4Because.length > 0) {
-    const onlyCross = g4Because.length === 1 && g4Cross;
-    gates.push(
-      gate(
-        "G4",
-        "decides or acts without meaningful human review",
-        g4Because.join("; "),
-        onlyCross,
-      ),
-    );
+    gates.push(gate("G4", g4Because.join("; ")));
   }
   if (text(answers, "q8_target") === "places_or_groups" || text(answers, "q8_target") === "both") {
-    gates.push(
-      gate(
-        "G5",
-        "targeting places or groups",
-        "Q8 says the output picks places, areas or groups.",
-        false,
-      ),
-    );
+    gates.push(gate("G5", "Q8 says the output picks places, areas or groups."));
   }
   if (caps.includes("matches_records") && areas.some((id) => G6_AREAS.includes(id))) {
     gates.push(
-      gate(
-        "G6",
-        "record matching with possible adverse action",
-        "Q6 matches records and Q8 names an area where that match can lead to action.",
-        true,
-      ),
+      gate("G6", "Q6 matches records and Q8 names an area where that match can lead to action."),
     );
   }
   if (
@@ -651,7 +614,7 @@ export function evaluate(file: AnswerFile): Evaluation {
     areas.includes("unknown") ||
     text(answers, "q8_target") === "unknown"
   ) {
-    gates.push(gate("G7", "decision role or impact unknown", "Q8 or Q10 is Unknown.", false));
+    gates.push(gate("G7", "Q8 or Q10 is Unknown."));
   }
 
   const prohibitedIds = many(answers, "q7b_prohibited").filter((id) =>
@@ -874,12 +837,11 @@ export function evaluate(file: AnswerFile): Evaluation {
       action: def.action,
       owner: def.owner,
       sources: def.sources,
-      remaining: def.remaining,
       timing: pickTiming(def.timing, answers, conflict),
       rpOnly: def.rpOnly,
       covers: [...covers],
       quotes,
-      ...(creditCerts.length > 0 ? { softened: true, creditCerts } : {}),
+      ...(creditCerts.length > 0 ? { creditCerts } : {}),
     });
   }
   const capped = applyCap(live, items, wellAnswered);
@@ -1048,7 +1010,7 @@ export function evaluate(file: AnswerFile): Evaluation {
       mitigationId: "M-REVIEW",
     });
   }
-  let followups = buildFollowups(items, answers, extraFollow);
+  let followups = buildFollowups(items, extraFollow);
   const keptIds = new Set(capped.kept.map((item) => item.id));
   followups = followups.map((item) => ({
     ...item,
@@ -1079,7 +1041,6 @@ export function evaluate(file: AnswerFile): Evaluation {
   if (conflict) {
     crossChecks.push({
       id: "status-conflict",
-      proposed: true,
       message:
         "Q17 says Planning or Procuring, and Q19 gives a start date. Timing in this draft uses Before use until the agency confirms the status.",
     });
@@ -1087,7 +1048,6 @@ export function evaluate(file: AnswerFile): Evaluation {
   if (outsideContradiction(answers)) {
     crossChecks.push({
       id: "outside-people",
-      proposed: true,
       message:
         "Q12 says no one outside the agency is affected, and Q9 names a group other than State employees.",
     });
@@ -1095,7 +1055,6 @@ export function evaluate(file: AnswerFile): Evaluation {
   if (g4Cross) {
     crossChecks.push({
       id: "info-only-acts",
-      proposed: true,
       message:
         "Q10 says the output is information only, and Q6 says it is sent to other systems that act on it.",
     });
@@ -1103,7 +1062,6 @@ export function evaluate(file: AnswerFile): Evaluation {
   if (suggestedHigher && suggested) {
     crossChecks.push({
       id: "level-mismatch",
-      proposed: true,
       message: `The data described in Q14 suggests at least ${LEVEL_LABEL[suggested]}. Q13 says ${LEVEL_LABEL[level] ?? level}. Apply the higher safeguards until the agency confirms the level.`,
     });
   }
@@ -1113,7 +1071,6 @@ export function evaluate(file: AnswerFile): Evaluation {
   ) {
     crossChecks.push({
       id: "info-only-auto",
-      proposed: true,
       message:
         "Q10 says the output is information only, and Q11 says outputs take effect with no review before they take effect.",
     });
@@ -1152,21 +1109,7 @@ export function evaluate(file: AnswerFile): Evaluation {
 }
 
 function preferredBackup(q: number, kept: Set<string>): string {
-  const map: Record<number, string[]> = {
-    10: ["M-REVIEW"],
-    11: ["M-REVIEW", "M-TRAIN"],
-    12: ["M-NOTICE", "M-CONTEST"],
-    13: ["M-PRIVACY", "M-ENCRYPT"],
-    14: ["M-DATAQ"],
-    15: ["M-ENCRYPT", "M-PRIVACY"],
-    16: ["M-NOTRAIN", "M-CONTRACT"],
-    20: ["M-IMPACT"],
-    21: ["M-BIAS", "M-ACCURACY", "M-LOG"],
-    22: ["M-SEC"],
-    23: ["M-OWNER", "M-INCIDENT"],
-    24: ["M-CHANGE"],
-  };
-  return (map[q] ?? []).find((id) => kept.has(id)) ?? "";
+  return (preferred[q] ?? []).find((id) => kept.has(id)) ?? "";
 }
 
 export function levelSafeguard(level: string): string {

@@ -24,7 +24,6 @@ export interface ResolvedItem {
   targetDate: string;
   feeds: string[];
   track: Track;
-  designFact?: string;
   /** Hidden because the Q6 answers do not fit this threat. The saved statement is ignored. */
   q6Excluded?: boolean;
   /** An evidenced certificate covers this control. The status is one step softer and is not marked met. */
@@ -34,15 +33,12 @@ export interface ResolvedItem {
 
 export interface GateHit {
   id: string;
-  name: string;
   because: string;
-  proposed: boolean;
 }
 
 export interface CrossCheck {
   id: string;
   message: string;
-  proposed: boolean;
 }
 
 export interface LiveMitigation {
@@ -51,13 +47,11 @@ export interface LiveMitigation {
   action: string;
   owner: string;
   sources: string[];
-  remaining: string;
   timing: Timing;
   rpOnly: boolean;
   covers: string[];
   quotes: { q: number; text: string }[];
   /** An evidenced certificate covers this safeguard. The action text stays the MD-AIRF statement. */
-  softened?: boolean;
   creditCerts?: string[];
 }
 

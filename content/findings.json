@@ -1,6 +1,6 @@
 {
   "findings_version": "1.2.0",
-  "note": "One plain-language template per status. Slots: {{areas}}, {{detail}}, {{situation}}. Do not put the agency's verbatim answer in these templates. That text belongs in Answer relied on.",
+  "note": "One plain-language template per status. Slots: {{areas}}, {{detail}}. Do not put the agency's verbatim answer in these templates. That text belongs in Answer relied on.",
   "criteria": {
     "C1": {
       "Impact: Yes": "Rights are affected. The output can reach {{areas}}.",

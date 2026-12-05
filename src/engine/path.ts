@@ -5,11 +5,7 @@ import { many } from "./answers";
 
 export interface PathDerivation {
   path: AssessmentPath;
-  reasons: string[];
 }
-
-const HIGH_REASON =
-  "This use is assessed as high-risk because the department classified it before this assessment.";
 
 /**
  * High or Prohibited. Every assessment is high-risk.
@@ -18,9 +14,9 @@ const HIGH_REASON =
 export function deriveAssessmentPath(answers: Answers): PathDerivation {
   const picked = many(answers, "q7b_prohibited");
   if (picked.some((id) => PROHIBITED.some((item) => item.id === id))) {
-    return { path: "prohibited", reasons: ["A prohibited use is selected."] };
+    return { path: "prohibited" };
   }
-  return { path: "high", reasons: [HIGH_REASON] };
+  return { path: "high" };
 }
 
 export function pathNote(path: AssessmentPath): string {
