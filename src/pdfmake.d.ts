@@ -1,6 +1,5 @@
 declare module "pdfmake/build/pdfmake.js" {
   interface PdfDocument {
-    getBuffer(): Promise<Uint8Array>;
     getStream(): Promise<unknown>;
   }
 

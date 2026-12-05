@@ -11,11 +11,6 @@ interface PdfPage {
   annotations: unknown[];
 }
 
-interface PdfRef {
-  data: Record<string, unknown>;
-  end(chunk?: string): void;
-}
-
 interface PdfKitDoc {
   initForm(): PdfKitDoc;
   switchToPage(index: number): PdfPage;
@@ -28,7 +23,6 @@ interface PdfKitDoc {
     options?: Record<string, unknown>,
   ): unknown;
   annotate(x: number, y: number, w: number, h: number, options: Record<string, unknown>): unknown;
-  ref(data: Record<string, unknown>): PdfRef;
   _fieldDict(
     name: string,
     type: string | null,

@@ -390,7 +390,7 @@ function paragraphFrom(block: Block, anchors: Set<string>, blocks: Block[]): Fil
           bottom: { color: REPORT_STYLE.primary, space: 1, style: BorderStyle.SINGLE, size: 12 },
         },
         spacing: { after: 200 },
-        children: childrenOf(block, { size: REPORT_STYLE.titlePt * 2, bold: true, color: NAVY }),
+        children: childrenOf(block, { size: REPORT_HALF.title, bold: true, color: NAVY }),
       }),
     ];
   }
@@ -413,7 +413,7 @@ function paragraphFrom(block: Block, anchors: Set<string>, blocks: Block[]): Fil
         heading: HeadingLevel.HEADING_2,
         spacing: { before: 200, after: 80 },
         children: childrenOf(block, {
-          size: Math.round(REPORT_STYLE.subheadPt * 2),
+          size: REPORT_HALF.subhead,
           bold: true,
           color: NAVY,
         }),
@@ -487,7 +487,6 @@ function paragraphFrom(block: Block, anchors: Set<string>, blocks: Block[]): Fil
     ];
   }
   if (block.type === "alert") return [alertTable(block)];
-  if (block.type === "meta") return [metaTable([block])];
   if (block.type === "toc") return contentsParagraphs(blocks);
   if (block.type === "note") {
     return [
