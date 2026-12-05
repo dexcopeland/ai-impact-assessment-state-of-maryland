@@ -2,7 +2,7 @@
 
 Use this tool to draft an Algorithmic Impact Assessment (AIA) for an artificial intelligence (AI) system at a Maryland state agency. You answer a form in your browser. The page writes the draft from your answers with fixed rules. Nothing is sent to a server.
 
-The finished draft is a four-document package — Executive Summary, Evidence, Assessment Submission Record, and Follow-Up Actions — delivered in a zip as PDF and Word files.
+The finished draft is a zip of four documents: Executive Summary, Evidence, Assessment Submission Record, and Follow-Up Actions. You get each document as a PDF and a Word file. The zip also includes `0-What-to-Do-Next.pdf`.
 
 Open the tool: [https://dexcopeland.github.io/ai-impact-assessment-state-of-maryland/](https://dexcopeland.github.io/ai-impact-assessment-state-of-maryland/)
 

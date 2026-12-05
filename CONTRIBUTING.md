@@ -80,7 +80,7 @@ Prettier ignores those generated files. After a content edit, run the matching c
 | Screens, rail, save, and zip actions                           | `src/ui/`                                 |
 | Example drafts                                                 | `src/examples/catalog.ts` and `examples/` |
 
-The page is a client-side questionnaire with a JSON save file and deterministic scoring, in the shape of Canada's [AIA tool](https://github.com/canada-ca/aia-eia-js). The output is the four-document package described in the [user guide](docs/user-guide.md).
+The page is a client-side questionnaire with a JSON save file and deterministic scoring, in the shape of Canada's [AIA tool](https://github.com/canada-ca/aia-eia-js). The zip holds the four-document package described in the [user guide](docs/user-guide.md). It also includes `0-What-to-Do-Next.pdf`.
 
 ## Versions
 

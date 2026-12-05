@@ -379,7 +379,6 @@ export function contentsNode(title: string): PdfContent {
 
 export type HeadingLevel = "h1" | "h2" | "h3";
 
-/** Title, section, and subsection headings, as every package PDF draws them. */
 export function headingContent(
   level: HeadingLevel,
   text: string,
@@ -464,9 +463,6 @@ function blockContent(
 ): PdfContent | PdfContent[] {
   if (block.type === "break") return { text: "", pageBreak: "before" };
   if (block.type === "table") return dataTable(block, faces, missing);
-  if (block.type === "h1" || block.type === "h2" || block.type === "h3") {
-    return headingContent(block.type, block.text, block.anchor, faces, missing);
-  }
   if (block.type === "label") {
     return withId(
       {
@@ -608,10 +604,8 @@ export function bulletItem(stack: PdfContent[]): PdfContent {
   };
 }
 
-/** The running header and footer fields every package PDF prints. */
 export type PageFrame = Pick<ReportView, "systemName" | "documentTitle" | "reportDate">;
 
-/** Letter page, letterhead, running header, and footer around a document body. */
 export function pageDefinition(
   doc: PageFrame,
   body: PdfContent[],
