@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { touchTarget } from "./form-model";
 import { downloadGuidePdf } from "./guide-download";
 
-/** A row of page actions that ends with Download guide (PDF), and its status line. */
 export function GuidePdfActions({ children }: { children?: ReactNode }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
