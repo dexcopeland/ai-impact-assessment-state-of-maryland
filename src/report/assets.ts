@@ -1,5 +1,5 @@
 /**
- * Report fonts and the DoIT letterhead.
+ * Report fonts, the DoIT letterhead, and other files the PDFs embed.
  * Each URL is a static `new URL(...)` so the browser build emits the file.
  * Node tests read the file URL from disk. The fs import stays dynamic so the
  * browser bundle does not pull in node:fs. That is a platform split, not a cycle.
@@ -15,13 +15,16 @@ const REPORT_ASSETS = {
 
 export type ReportAssetName = keyof typeof REPORT_ASSETS;
 
-export async function loadReportAsset(filename: ReportAssetName): Promise<Uint8Array> {
-  const url = REPORT_ASSETS[filename];
+export async function loadAssetBytes(url: URL): Promise<Uint8Array> {
   if (url.protocol === "file:") {
     const { readFile } = await import("node:fs/promises");
     return new Uint8Array(await readFile(url));
   }
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`Could not load ${filename}`);
+  if (!response.ok) throw new Error(`Could not load ${url.pathname}`);
   return new Uint8Array(await response.arrayBuffer());
+}
+
+export async function loadReportAsset(filename: ReportAssetName): Promise<Uint8Array> {
+  return loadAssetBytes(REPORT_ASSETS[filename]);
 }

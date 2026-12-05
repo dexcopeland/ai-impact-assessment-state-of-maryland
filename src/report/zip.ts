@@ -3,6 +3,7 @@ import { reportToDocxBlob } from "../docx/build-docx";
 import { documentView, reportFileStem, type ReportDoc } from "../engine/report";
 import { reportToPdfBytes } from "../pdf/build-pdf";
 import type { GlyphWarning } from "../pdf/glyphs";
+import { NEXT_STEPS_SLUG, nextStepsView } from "./next-steps";
 
 export function uniqueWarnings(warnings: GlyphWarning[]): GlyphWarning[] {
   const map = new Map<string, Set<string>>();
@@ -17,14 +18,28 @@ export function uniqueWarnings(warnings: GlyphWarning[]): GlyphWarning[] {
   }));
 }
 
-/** Four PDFs and the same four documents as Word files, zipped in the browser. */
+export function nextStepsFileName(systemName: string): string {
+  return `${reportFileStem(systemName)}-${NEXT_STEPS_SLUG}.pdf`;
+}
+
+/**
+ * The What to Do Next PDF, then four PDFs and the same four documents as Word files,
+ * zipped in the browser.
+ */
 export async function reportPackageZip(
   doc: ReportDoc,
 ): Promise<{ blob: Blob; warnings: GlyphWarning[]; names: string[] }> {
   const stem = reportFileStem(doc.systemName);
   const files: Record<string, Uint8Array> = {};
   const warnings: GlyphWarning[] = [];
-  const names: string[] = [];
+  const nextName = nextStepsFileName(doc.systemName);
+  const names: string[] = [nextName];
+  for (const part of doc.documents) {
+    names.push(`${stem}-${part.slug}.pdf`, `${stem}-${part.slug}.docx`);
+  }
+  const next = await reportToPdfBytes(nextStepsView(doc, names));
+  warnings.push(...next.warnings);
+  files[nextName] = next.bytes;
   for (const part of doc.documents) {
     const view = documentView(doc, part);
     const pdfName = `${stem}-${part.slug}.pdf`;
@@ -34,7 +49,6 @@ export async function reportPackageZip(
     files[pdfName] = pdf.bytes;
     const docx = await reportToDocxBlob(view);
     files[docxName] = new Uint8Array(await docx.arrayBuffer());
-    names.push(pdfName, docxName);
   }
   const zipped = zipSync(files, { level: 6 });
   const copy = new Uint8Array(zipped.byteLength);

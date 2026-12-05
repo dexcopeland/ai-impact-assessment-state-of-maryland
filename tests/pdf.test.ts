@@ -8,7 +8,13 @@ import {
   type ReportDoc,
   type ReportDocument,
 } from "../src/engine/report";
-import { reportToPdfBytes } from "../src/pdf/build-pdf";
+import {
+  ensureFonts,
+  outlinedHeading,
+  pageDefinition,
+  renderPdf,
+  reportToPdfBytes,
+} from "../src/pdf/build-pdf";
 import { buildScenario } from "../src/scenarios/build";
 import { SCENARIOS } from "../src/scenarios/catalog";
 
@@ -143,5 +149,35 @@ describe("PDF report", () => {
     expect(steps.length).toBeGreaterThan(0);
     const anchors = new Set(report.blocks.flatMap((block) => blockAnchors(block)));
     for (const step of steps) expect(step.link && anchors.has(step.link)).toBe(true);
+  });
+
+  it("starts a new page instead of ending a page with a section heading", async () => {
+    const faces = await ensureFonts();
+    const missing = new Set<string>();
+    const topics = Array.from({ length: 40 }, (_, index) => index + 1);
+    const body = topics.flatMap((topic) => [
+      ...outlinedHeading(
+        "h2",
+        `Topic ${topic} heading`,
+        undefined,
+        undefined,
+        false,
+        faces,
+        missing,
+      ),
+      {
+        text: `Topic ${topic} body. ${"Filler words for this line. ".repeat(3 + ((topic * 7) % 11))}`,
+      },
+    ]);
+    const frame = { systemName: "Layout", documentTitle: "Layout", reportDate: "4 December 2026" };
+    const bytes = await renderPdf(pageDefinition(frame, body, faces, missing));
+    const parser = new PDFParse({ data: bytes });
+    const { pages } = await parser.getText();
+    await parser.destroy();
+    expect(pages.length).toBeGreaterThan(3);
+    for (const topic of topics) {
+      const page = pages.find((item) => item.text.includes(`Topic ${topic} heading`));
+      expect(page?.text, `Topic ${topic}`).toContain(`Topic ${topic} body.`);
+    }
   });
 });

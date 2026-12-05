@@ -3,9 +3,9 @@ import { PDFParse } from "pdf-parse";
 import { describe, expect, it } from "vitest";
 import { normalizeFile } from "../src/ui/storage";
 import { evaluate } from "../src/engine/evaluate";
-import { buildReport, documentView } from "../src/engine/report";
+import { buildReport, documentView, reportFileStem } from "../src/engine/report";
 import { reportToPdfBytes } from "../src/pdf/build-pdf";
-import { packageZipName, reportPackageZip } from "../src/report/zip";
+import { nextStepsFileName, packageZipName, reportPackageZip } from "../src/report/zip";
 import { buildScenario } from "../src/scenarios/build";
 import { SCENARIOS } from "../src/scenarios/catalog";
 
@@ -60,13 +60,14 @@ describe("report package", () => {
     expect(raw).not.toContain("(comment_1)");
   });
 
-  it("zips four PDFs and four Word files named from the system", async () => {
+  it("zips What to Do Next, four PDFs, and four Word files named from the system", async () => {
     const scenario = SCENARIOS.find((item) => item.id === "S01");
     expect(scenario).toBeTruthy();
     const report = buildReport(buildScenario(scenario!));
     const { blob, names } = await reportPackageZip(report);
     expect(packageZipName(report.systemName)).toMatch(/-report-package\.zip$/);
     expect(names).toEqual([
+      nextStepsFileName(report.systemName),
       expect.stringMatching(/-1-Executive-Summary\.pdf$/),
       expect.stringMatching(/-1-Executive-Summary\.docx$/),
       expect.stringMatching(/-2-Evidence\.pdf$/),
@@ -76,9 +77,23 @@ describe("report package", () => {
       expect.stringMatching(/-4-Follow-Up-Actions\.pdf$/),
       expect.stringMatching(/-4-Follow-Up-Actions\.docx$/),
     ]);
+    expect(names[0]).toMatch(/-0-What-to-Do-Next\.pdf$/);
     const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));
     expect(Object.keys(files).sort()).toEqual([...names].sort());
-    expect(Buffer.from(files[names[0]].subarray(0, 5)).toString("utf8")).toBe("%PDF-");
-    expect(files[names[1]][0]).toBe(0x50);
+    for (const name of names.filter((item) => item.endsWith(".pdf"))) {
+      expect(Buffer.from(files[name].subarray(0, 5)).toString("utf8")).toBe("%PDF-");
+    }
+    expect(files[names[2]][0]).toBe(0x50);
+
+    const parser = new PDFParse({ data: files[names[0]] });
+    const next = (await parser.getText()).text.replace(/\s+/g, " ");
+    await parser.destroy();
+    expect(next).toContain(`What to Do Next: ${report.systemName}`);
+    expect(next).toContain(`File names. Each starts with ${reportFileStem(report.systemName)}.`);
+    for (const name of names) {
+      expect(next).toContain(name.slice(reportFileStem(report.systemName).length + 1));
+    }
+    expect(next).toContain("Send DoIT a copy of the signed Executive Summary.");
+    expect(next).toContain("When to reassess");
   });
 });

@@ -1,4 +1,4 @@
-# User guide: Maryland Algorithmic Impact Assessment
+# How to Use This Tool
 
 Use this tool to draft an Algorithmic Impact Assessment (AIA) for an artificial intelligence (AI) system at a Maryland state agency.
 
@@ -69,6 +69,12 @@ The first section asks for the ServiceNow request number (RITM). It also asks wh
 Go to [https://dexcopeland.github.io/ai-impact-assessment-state-of-maryland/](https://dexcopeland.github.io/ai-impact-assessment-state-of-maryland/).
 
 Your agency can also run its own copy on an internal site or a single computer. That takes some technical setup; see [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+The first page explains what the tool is for. It has three buttons:
+
+- **Start an assessment** opens the start screen.
+- **Read the guide** opens this guide in the tool. The **Guide** link at the top of every page opens it too. Your answers stay where you left them.
+- **Download guide (PDF)** saves this guide as a PDF. The guide page has the same button.
 
 ![Start screen of the Algorithmic Impact Assessment. The left rail lists sections. The main area offers Start a new assessment, Load an example, and Load a saved file. Save draft and Download report package sit at the bottom of the rail.](images/start-assessment.png)
 
@@ -164,7 +170,7 @@ Choose **Download report package (.zip)** at the bottom of the rail.
 
 Confirm the attestation first. Until you do, the zip stays off. The page says: "The report package stays off until the attestation is confirmed." You can still read the on-screen draft. The tool labels that block as a proposed rule.
 
-The zip is built in your browser. It holds four PDFs and the same four documents as Word files. The names come from the system name. A file looks like `Benefits-Eligibility-Triage-fictional-1-Executive-Summary.pdf`. The zip looks like `Benefits-Eligibility-Triage-fictional-report-package.zip`.
+The zip is built in your browser. It holds four PDFs and the same four documents as Word files. It also holds a short What to Do Next PDF. The names come from the system name. A file looks like `Benefits-Eligibility-Triage-fictional-1-Executive-Summary.pdf`. The zip looks like `Benefits-Eligibility-Triage-fictional-report-package.zip`.
 
 Each PDF is US Letter. The header names the system and the document. The footer shows the report date and the page number, in the form "Page 1 of 4."
 
@@ -231,7 +237,7 @@ A certification alone does not satisfy the contract-term statements.
 
 ## What you receive, and what to do with it
 
-The zip holds four documents. You also get each one as a Word file and as a PDF. The on-screen draft shows the same four, one after another.
+The zip holds four documents. You get each one as a Word file and as a PDF. The on-screen draft shows the same four, one after another. The zip also holds a short What to Do Next PDF.
 
 Each document starts with the banner: **Agency draft — not approval. Send DoIT the signed Executive Summary.** An example also says the agency and system are fictional.
 
@@ -285,17 +291,34 @@ This document lists the follow-up steps, one sentence each. It shows the owner a
 
 **What to do with it.** Keep it in the agency's records. Use it to assign the open work. The owner and due date, when this assessment records them, are on each follow-up step.
 
+### What to Do Next
+
+This short PDF lists the files in the zip and what to do with each one. It also lists the steps after you download and when to reassess. Its words come from this guide.
+
+**What to do with it.** Read it first. Keep it with the rest of the package.
+
 ## After you download
 
 The zip is a draft for your agency's records. Work through this list once you have it:
 
-1. Read the on-screen draft before you download. Blank required answers count as gaps, or as not yet in place.
+1. Read the draft. Blank required answers count as gaps, or as not yet in place.
 2. Complete the sign-off in the Executive Summary. Check the Agency Lead's name, role, email, and date.
 3. Leave the signature blank in the file. Sign the printed copy by hand, or sign the signature field of the PDF. The signature is never stored.
 4. Keep the whole package — all four documents — in your agency's records. Keep the answers file too if you may need to resume later.
 5. Send DoIT a copy of the signed Executive Summary. The website does not send it, and downloading does not send anything to DoIT.
 6. Use the Follow-Up Actions document to assign the open work. The owner and due date, when this assessment records them, are on each follow-up step.
 7. Use Evidence when someone asks what an Executive Summary line was based on.
+
+### When to reassess
+
+The re-check question in the form asks you to acknowledge this rule. Complete a new assessment when any of these change:
+
+- The model version
+- The data
+- The tools or permissions
+- The use
+
+If none of those change, complete one at least once a year, within 12 months of the last assessment.
 
 ## Where your answers live
 
