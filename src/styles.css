@@ -10,13 +10,11 @@
      gold sits on navy, cyan is the focus ring on navy, and text uses darker shades. */
   --md-primary: #005ea2;
   --md-primary-dark: #1a4480;
-  --md-primary-darker: #162e51;
   --md-primary-lighter: #d9e8f6;
   --md-primary-lightest: #eff6fb;
   --md-red: #e41d3d;
   --md-navy: #162e51;
   --md-cyan: #00bde3;
-  --md-cyan-dark: #07648d;
   --md-gold: #e5a000;
   --md-gold-dark: #936f38;
   --md-ink: #1b1b1b;
@@ -51,7 +49,6 @@
   --radius: 0.5rem;
   --banner: var(--md-warning);
   --banner-foreground: var(--md-ink);
-  --banner-border: var(--md-red);
   --success: var(--md-success-darker);
   --navy: var(--md-navy);
   --accent-cool: var(--md-cyan);
@@ -60,12 +57,7 @@
   --primary-lightest: var(--md-primary-lightest);
   --sidebar: var(--md-primary-lightest);
   --sidebar-foreground: var(--md-ink);
-  --sidebar-primary: var(--md-primary);
-  --sidebar-primary-foreground: var(--md-white);
-  --sidebar-accent: var(--md-primary-lighter);
-  --sidebar-accent-foreground: var(--md-navy);
   --sidebar-border: var(--md-base);
-  --sidebar-ring: var(--md-primary);
   --sticky-header-height: 9rem;
 }
 
@@ -93,7 +85,6 @@
   --color-ring: var(--ring);
   --color-banner: var(--banner);
   --color-banner-foreground: var(--banner-foreground);
-  --color-banner-border: var(--banner-border);
   --color-success: var(--success);
   --color-navy: var(--navy);
   --color-md-red: var(--md-red);
@@ -102,12 +93,7 @@
   --color-accent-warm-dark: var(--accent-warm-dark);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);

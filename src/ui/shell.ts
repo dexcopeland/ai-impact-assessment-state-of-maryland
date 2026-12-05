@@ -82,7 +82,6 @@ export function reportCanOpen(state: {
   return state.navigationEnabled && state.reportUnlocked;
 }
 
-/** Stamp the draft as the current versions' record of this moment. */
 export function stampDraft(file: AnswerFile, now = new Date().toISOString()): AnswerFile {
   return stampAssessment({
     ...file,

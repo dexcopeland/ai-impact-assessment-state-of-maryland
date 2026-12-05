@@ -76,34 +76,32 @@ function LeadSign({ block, onEdit }: { block: Block; onEdit: SignoffEdit }) {
   const signId = block.signId ?? "";
   const signature = fields.find((field) => field.kind === "signature");
   return (
-    <div className="sign-group">
-      <section className="sign-box" id={signId === "lead" ? "lead-signoff" : undefined}>
-        {block.text ? <p className="sign-label">{block.text}</p> : null}
-        <div className="sign-inline">
-          {fields
-            .filter((field) => field.kind !== "signature")
-            .map((field) => (
-              <Field key={field.name} className="sign-inline-item">
-                <FieldLabel htmlFor={`sign-${field.name}`} className="sign-label">
-                  {fieldLabel(field)}
-                </FieldLabel>
-                <SignControl field={field} signId={signId} onEdit={onEdit} />
-              </Field>
-            ))}
-        </div>
-        {signature ? (
-          <>
-            <p className="sign-label" id="lead-signature-label">
-              {signature.label}
-            </p>
-            <p className="sign-hint">
-              Leave this blank. Sign it by hand on the printed copy, or in the PDF.
-            </p>
-            <SignatureSpace />
-          </>
-        ) : null}
-      </section>
-    </div>
+    <section className="sign-box" id={signId === "lead" ? "lead-signoff" : undefined}>
+      {block.text ? <p className="sign-label">{block.text}</p> : null}
+      <div className="sign-inline">
+        {fields
+          .filter((field) => field.kind !== "signature")
+          .map((field) => (
+            <Field key={field.name} className="sign-inline-item">
+              <FieldLabel htmlFor={`sign-${field.name}`} className="sign-label">
+                {fieldLabel(field)}
+              </FieldLabel>
+              <SignControl field={field} signId={signId} onEdit={onEdit} />
+            </Field>
+          ))}
+      </div>
+      {signature ? (
+        <>
+          <p className="sign-label" id="lead-signature-label">
+            {signature.label}
+          </p>
+          <p className="sign-hint">
+            Leave this blank. Sign it by hand on the printed copy, or in the PDF.
+          </p>
+          <SignatureSpace />
+        </>
+      ) : null}
+    </section>
   );
 }
 
@@ -189,22 +187,22 @@ function ContentsList({ title, blocks }: { title: string; blocks: Block[] }) {
   );
 }
 
+type ShownBlock = Block & { type: Exclude<Block["type"], "step" | "meta"> };
+
 function BlockNode({
   block,
   blocks,
   onEdit,
 }: {
-  block: Block;
+  block: ShownBlock;
   blocks: Block[];
   onEdit: SignoffEdit;
 }) {
   if (block.type === "sign") return <LeadSign block={block} onEdit={onEdit} />;
-  if (block.type === "step") return null;
   if (block.type === "break") return <div className="sheet-break" />;
   if (block.type === "table")
     return <DataTable caption={block.text} columns={block.columns ?? []} rows={block.rows ?? []} />;
   if (block.type === "alert") return <AlertBlock block={block} />;
-  if (block.type === "meta") return <MetaList rows={[block]} />;
   if (block.type === "toc") return <ContentsList title={block.text} blocks={blocks} />;
   const className = block.text.startsWith("Aligned to:")
     ? `r-${block.type} r-aligned`
@@ -212,7 +210,7 @@ function BlockNode({
   const content = block.text;
   if (block.type === "h1")
     return (
-      <h1 id={block.anchor} className={`${className} report-title`}>
+      <h1 id={block.anchor} className={className}>
         {content}
       </h1>
     );
@@ -289,7 +287,12 @@ function Blocks({ blocks, onEdit }: { blocks: Block[]; onEdit: SignoffEdit }) {
       continue;
     }
     nodes.push(
-      <BlockNode key={`${block.type}-${index}`} block={block} blocks={blocks} onEdit={onEdit} />,
+      <BlockNode
+        key={`${block.type}-${index}`}
+        block={block as ShownBlock}
+        blocks={blocks}
+        onEdit={onEdit}
+      />,
     );
   }
   flush();
@@ -300,7 +303,7 @@ export function ReportArticle({ doc, onEdit }: { doc: ReportDoc; onEdit: Signoff
   return (
     <article className="sheet" id="report">
       {doc.documents.map((part, index) => (
-        <section key={part.key} className="doc-part" aria-label={part.title}>
+        <section key={part.key} aria-label={part.title}>
           {index > 0 ? <hr className="doc-rule" /> : null}
           <Blocks blocks={part.blocks} onEdit={onEdit} />
         </section>

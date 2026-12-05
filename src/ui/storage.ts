@@ -6,6 +6,7 @@ import { dropLegacyScopeAnswer } from "../engine/credits";
 import { RecheckAcknowledgement } from "../engine/recheck";
 import { stampAssessment } from "../engine/draft-state";
 import { normalizeSignoff } from "../engine/signoff";
+import { downloadBlob } from "./download";
 
 const KEY = "md-aia-draft-v1";
 
@@ -105,14 +106,11 @@ export function normalizeFile(value: unknown): AnswerFile {
 }
 
 export function downloadJson(file: AnswerFile): void {
-  const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
   const name = String(file.answers.q4_name ?? "assessment")
     .replace(/[^\w.-]+/g, "-")
     .slice(0, 60);
-  link.href = url;
-  link.download = `AIA-answers-${name || "draft"}.json`;
-  link.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(
+    new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }),
+    `AIA-answers-${name || "draft"}.json`,
+  );
 }
