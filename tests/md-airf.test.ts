@@ -20,7 +20,7 @@ describe("MD-AIRF catalog pin", () => {
   });
 
   it("prints the draft catalog version and MD-AIRF control IDs on the report", () => {
-    const spec = EXAMPLES.find((item) => item.id === "state-subsidy-review");
+    const spec = EXAMPLES.find((item) => item.id === "state-claims-fraud-flag");
     expect(spec).toBeTruthy();
     const text = buildReport(buildExample(spec!))
       .blocks.map((block) => block.text)

@@ -35,7 +35,6 @@ import type { Answers } from "./answers";
 import { has, many, text } from "./answers";
 import { applyCertCredit, certCreditSnapshot, mitigationCreditCerts } from "./credits";
 import { RecheckAcknowledgement } from "./recheck";
-import { deriveAssessmentPath } from "./path";
 import {
   areaLabels,
   buildDetail,
@@ -547,7 +546,6 @@ function applyCap(
 
 export function evaluate(file: AnswerFile): Evaluation {
   const answers = file.answers ?? {};
-  const derivedPath = deriveAssessmentPath(answers);
   const items = instancesFor(answers).map((instance) =>
     applyCertCredit(resolveOne(STATEMENT_BY_ID[instance.statementId], instance, answers), answers),
   );
@@ -621,9 +619,9 @@ export function evaluate(file: AnswerFile): Evaluation {
     PROHIBITED.some((item) => item.id === id),
   );
   const prohibited = prohibitedIds.length > 0;
-  const prohibitedLabels = prohibitedIds.map(
-    (id) => PROHIBITED.find((item) => item.id === id)?.label ?? id,
-  );
+  const prohibitedUses = prohibitedIds.flatMap((id) => PROHIBITED.filter((item) => item.id === id));
+  const prohibitedLabels = prohibitedUses.map((item) => item.label);
+  const prohibitedNames = prohibitedUses.map((item) => item.name);
 
   const level = dataLevel(answers);
   const suggested = suggestedLevel(answers);
@@ -1081,6 +1079,7 @@ export function evaluate(file: AnswerFile): Evaluation {
     responseId,
     prohibited,
     prohibitedLabels,
+    prohibitedNames,
     area: { rights, safety, label: areaLabel },
     speech,
     gates,
@@ -1095,6 +1094,9 @@ export function evaluate(file: AnswerFile): Evaluation {
     deadlineLine: due.line,
     summaryDeadline: due.summary,
     priorDeployment: prior,
+    priorUnanswered: prior !== null && priorValue !== "no",
+    unansweredQuestions:
+      items.some((item) => item.unanswered && !item.notApplicable) || extraFollow.length > 0,
     crossChecks,
     items,
     mitigations: capped.kept,
@@ -1103,7 +1105,6 @@ export function evaluate(file: AnswerFile): Evaluation {
     capApplied: capped.capApplied,
     attestation: has(answers, "q25_confirm", "confirm"),
     statusConflict: conflict,
-    path: derivedPath.path,
     certCredits: certCreditSnapshot(answers),
   };
 }

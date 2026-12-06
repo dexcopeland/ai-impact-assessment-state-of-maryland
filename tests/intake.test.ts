@@ -59,7 +59,7 @@ describe("high-risk intake", () => {
     expect(Ritm.problem("EXAMPLE-HR-2026")).toContain("RITM0012345");
     expect(Ritm.display("ritm0001234")).toBe("RITM0001234");
     expect(Ritm.display("not-a-number")).toContain("not a ServiceNow request number");
-    expect(Ritm.example("path-cert-vendor")).toMatch(/^RITM\d{7}$/);
+    expect(Ritm.example("vendor-call-summary")).toMatch(/^RITM\d{7}$/);
 
     const answers = { q1_intake: "ritm0001234", q4_name: "Desk tool (fictional)" };
     expect(appendixAnswer(answers, 1)).toContain("RITM0001234");

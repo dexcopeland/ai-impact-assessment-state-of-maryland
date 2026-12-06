@@ -25,6 +25,7 @@
   --md-white: #ffffff;
   --md-warning: #faf3d1;
   --md-error-dark: #b50909;
+  --md-error-lighter: #f4e3db;
   --md-success-darker: #216e1f;
 
   --background: var(--md-page);
@@ -43,6 +44,7 @@
   --accent: var(--md-primary-lighter);
   --accent-foreground: var(--md-navy);
   --destructive: var(--md-error-dark);
+  --destructive-lighter: var(--md-error-lighter);
   --border: var(--md-base);
   --input: var(--md-base);
   --ring: var(--md-primary);
@@ -336,6 +338,10 @@
   border-left-color: var(--accent-warm-dark);
   background: var(--banner);
   font-weight: 400;
+}
+.r-alert-danger {
+  border-left-color: var(--destructive);
+  background: var(--destructive-lighter);
 }
 .r-meta {
   display: grid;

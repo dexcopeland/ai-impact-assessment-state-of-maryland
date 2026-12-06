@@ -4,10 +4,10 @@ import { PDFParse } from "pdf-parse";
 import { describe, expect, it } from "vitest";
 import { FIXED } from "../src/content/rules";
 import { reportToDocxBlob } from "../src/docx/build-docx";
-import { BLUF_OUTCOME, buildBluf, pathSentence } from "../src/engine/bluf";
 import { NEVER_WAIVE_FIELDS } from "../src/engine/credits";
 import { evaluate } from "../src/engine/evaluate";
 import { buildReport, documentView } from "../src/engine/report";
+import { READINESS_LABEL, readiness, summarySentences } from "../src/engine/summary";
 import { buildExample } from "../src/examples/build";
 import { EXAMPLES } from "../src/examples/catalog";
 import { reportToPdfBytes } from "../src/pdf/build-pdf";
@@ -32,6 +32,10 @@ function example(id: string) {
   return buildExample(spec!);
 }
 
+function sentences(value: string): string[] {
+  return value.split(/(?<=[.!?])\s+/).filter(Boolean);
+}
+
 function scenario(id: string) {
   const spec = SCENARIOS.find((item) => item.id === id);
   expect(spec, id).toBeTruthy();
@@ -41,7 +45,7 @@ function scenario(id: string) {
 describe("report packaging", () => {
   it("uses one agency draft banner and drops DoIT-review framing", () => {
     expect(FIXED.draftBanner).toBe(BANNER);
-    const report = buildReport(example("path-high-benefits"));
+    const report = buildReport(example("state-claims-fraud-flag"));
     for (const part of report.documents) {
       const alerts = part.blocks.filter((block) => block.type === "alert");
       expect(alerts[0]?.text).toBe(BANNER);
@@ -68,17 +72,15 @@ describe("report packaging", () => {
   });
 
   it("states the executive purpose for the agency, separate from the system purpose", () => {
-    const file = example("path-high-benefits");
+    const file = example("state-claims-fraud-flag");
     const report = buildReport(file);
     const executive = report.documents.find((item) => item.key === "executive");
     expect(executive).toBeTruthy();
     const purpose = FIXED.purpose[0];
     expect(purpose).toContain("This summary is for the agency.");
-    expect(purpose).toContain("It is not an approval");
-    expect(purpose).toContain("Assign an owner and a target date");
-    expect(purpose).toContain("The Agency Lead signs");
+    expect(purpose).toContain("It is not an approval.");
     expect(purpose).toContain("Keep the full report package in the agency's records.");
-    expect(purpose).toContain("Send DoIT a copy of the signed Executive Summary.");
+    expect(sentences(purpose).every((line) => line.split(/\s+/).length <= 20)).toBe(true);
     expect(executive!.blocks.some((block) => block.text === purpose)).toBe(true);
     const systemPurpose = executive!.blocks.find((block) => block.text.startsWith("Purpose:"));
     expect(systemPurpose?.text).toContain(String(file.answers.q7_purpose));
@@ -87,46 +89,39 @@ describe("report packaging", () => {
     const system = executive!.blocks.findIndex((block) => block.text === "The AI system");
     expect(about).toBeGreaterThanOrEqual(0);
     expect(system).toBeGreaterThan(about);
+    const body = executive!.blocks.map((block) => block.text).join("\n");
+    expect(body.split("Send DoIT a copy of the signed Executive Summary").length - 1).toBe(0);
+    expect(body).toContain("send DoIT a copy of the signed Executive Summary.");
+    expect(body).toContain(FIXED.draftBanner);
   });
 
-  it("locks the seven BLUF lines to outcome, path, and primary reason", () => {
+  it("states readiness and the main gaps in at most two sentences for every status", () => {
     const partial = scenario("S01");
     partial.answers.st11a = "sample";
     delete partial.answers.st11a__evidence;
     const cases = [
-      {
-        file: example("path-prohibited-score"),
-        outcome: BLUF_OUTCOME.prohibited,
-        path: "The path is Prohibited.",
-      },
-      { file: scenario("S02"), outcome: BLUF_OUTCOME.highGaps, path: "The path is High." },
-      { file: partial, outcome: BLUF_OUTCOME.highConditions, path: "The path is High." },
-      { file: scenario("S01"), outcome: BLUF_OUTCOME.highClean, path: "The path is High." },
+      { file: example("vendor-interview-ranker"), status: "not_ready", flagged: true },
+      { file: scenario("S02"), status: "not_ready", flagged: false },
+      { file: partial, status: "conditions", flagged: false },
+      { file: scenario("S01"), status: "ready", flagged: false },
     ] as const;
-    expect(new Set(cases.map((item) => item.outcome)).size).toBe(4);
     for (const item of cases) {
       const result = evaluate(item.file);
-      const bluf = buildBluf(result);
-      expect(bluf.sentences, item.outcome).toHaveLength(3);
-      expect(bluf.sentences[0], item.outcome).toBe(item.outcome);
-      expect(bluf.sentences[1], item.outcome).toBe(item.path);
-      expect(bluf.sentences[1], item.outcome).toBe(pathSentence(result.path));
-      expect(bluf.sentences[2], item.outcome).toContain("The single most important reason is");
-      expect(bluf.sentences.join(" "), item.outcome).not.toContain("The risk level is High-risk.");
-      expect(bluf.sentences.join(" "), item.outcome).not.toMatch(/intake|\bQ1\b/i);
-      if (item.path === "The path is High.") {
-        expect(bluf.sentences[2], item.outcome).toContain(
-          "the department classified it before this assessment",
-        );
-        expect(bluf.sentences[2], item.outcome).not.toMatch(/not in place|partly in place/);
-      }
+      expect(readiness(result), item.status).toBe(item.status);
+      expect(result.prohibited, item.status).toBe(item.flagged);
+      const summary = summarySentences(result);
+      expect(summary, item.status).toHaveLength(2);
+      expect(summary[0], item.status).toBe(`Status: ${READINESS_LABEL[item.status]}.`);
+      expect(summary.join(" "), item.status).not.toMatch(
+        /\bpath\b|single most important reason|department classified|The risk level is High-risk|intake|\bQ1\b/i,
+      );
       const report = buildReport(item.file);
-      expect(report.checks.find((check) => check.id === "bluf")?.ok, item.outcome).toBe(true);
+      expect(report.checks.find((check) => check.id === "summary")?.ok, item.status).toBe(true);
     }
   });
 
-  it("prints the § 3.5-803(b) inventory on its own page for High and omits it for Prohibited", () => {
-    const high = buildReport(example("path-high-benefits"));
+  it("prints the § 3.5-803(b) inventory on its own page, including when a prohibited use is flagged", () => {
+    const high = buildReport(example("state-claims-fraud-flag"));
     const executive = high.documents.find((item) => item.key === "executive");
     expect(executive).toBeTruthy();
     const heading = executive!.blocks.findIndex(
@@ -145,33 +140,40 @@ describe("report packaging", () => {
     expect(table?.rows?.map((row) => row.cells[0]?.text)).toEqual(INVENTORY_FIELDS);
     expect(
       table?.rows?.find((row) => row.cells[0]?.text === "Name of the system")?.cells[1]?.text,
-    ).toBe("Benefits Queue Helper (fictional)");
+    ).toBe("Claims Fraud-Risk Flag (fictional)");
     expect(table?.rows?.find((row) => row.cells[0]?.text === "Vendor")?.cells[1]?.text).toBe(
       "Not applicable. Built by the State.",
     );
     expect(
       table?.rows?.find((row) => row.cells[0]?.text === "Capabilities")?.cells[1]?.text,
-    ).toContain("Ranks or prioritizes");
+    ).toContain("Classifies, scores or flags");
     expect(
       table?.rows?.find((row) => row.cells[0]?.text === "Summary of this impact assessment")
         ?.cells[1]?.text,
-    ).toContain("The path is High.");
+    ).toMatch(/^Status: Not ready\. The main gaps are /);
     expect(executive!.blocks.some((block) => block.text.startsWith("Capabilities:"))).toBe(true);
 
-    const prohibited = buildReport(example("path-prohibited-score"));
+    const prohibited = buildReport(example("vendor-interview-ranker"));
     const prohibitedBlocks =
       prohibited.documents.find((item) => item.key === "executive")?.blocks ?? [];
-    expect(prohibitedBlocks.some((block) => block.text.startsWith("Inventory under"))).toBe(false);
     expect(
-      prohibitedBlocks.some((block) => block.type === "table" && block.columns?.[0] === "Field"),
-    ).toBe(false);
+      prohibitedBlocks.filter((block) => block.text === "Inventory under SF&P § 3.5-803(b)"),
+    ).toHaveLength(1);
+    const prohibitedInventory = prohibitedBlocks.find(
+      (block) => block.type === "table" && block.columns?.[0] === "Field",
+    );
+    expect(
+      prohibitedInventory?.rows?.find(
+        (row) => row.cells[0]?.text === "Summary of this impact assessment",
+      )?.cells[1]?.text,
+    ).toContain("flagged a prohibited use, emotion analysis");
     expect(
       prohibitedBlocks.some((block) => block.type === "table" && block.columns?.[0] === "Priority"),
     ).toBe(true);
   });
 
-  it("renders the High inventory as a Field | Value table in PDF and Word", async () => {
-    const report = buildReport(example("path-high-benefits"));
+  it("renders the inventory as a Field | Value table in PDF and Word", async () => {
+    const report = buildReport(example("state-claims-fraud-flag"));
     const part = report.documents.find((item) => item.key === "executive");
     expect(part).toBeTruthy();
     const view = documentView(report, part!);
@@ -185,7 +187,7 @@ describe("report packaging", () => {
     expect(flat).toContain("Field");
     expect(flat).toContain("Value");
     expect(flat).toContain("Name of the system");
-    expect(flat).toContain("Benefits Queue Helper (fictional)");
+    expect(flat).toContain("Claims Fraud-Risk Flag (fictional)");
 
     const blob = await reportToDocxBlob(view);
     const xml = strFromU8(unzipSync(new Uint8Array(await blob.arrayBuffer()))["word/document.xml"]);
@@ -198,7 +200,7 @@ describe("report packaging", () => {
   });
 
   it("continues an inventory answer that is taller than one page", async () => {
-    const file = example("path-high-benefits");
+    const file = example("state-claims-fraud-flag");
     const start = "INVENTORY-START";
     const end = "INVENTORY-END";
     const filler = "The fictional purpose sentence stays on the record. ";
@@ -232,7 +234,7 @@ describe("report packaging", () => {
   it("shows Credited (in-scope certificate) in Evidence and does not call a certificate Met by the agency", () => {
     expect(NEVER_WAIVE_FIELDS.has("st11a")).toBe(true);
     expect(NEVER_WAIVE_FIELDS.has("st15a")).toBe(false);
-    const file = example("path-cert-vendor");
+    const file = example("vendor-call-summary");
     file.answers.st15a = "none";
     delete file.answers.st15a__evidence;
     const result = evaluate(file);
@@ -270,7 +272,7 @@ describe("report packaging", () => {
     const humanFollows = blocks.slice(human + 1, nextBullet === -1 ? undefined : nextBullet);
     expect(humanFollows.some((block) => block.text.startsWith("Credited ("))).toBe(false);
     const practice = blocks.find(
-      (block) => block.type === "label" && block.text.startsWith("RP1 "),
+      (block) => block.type === "label" && block.text.startsWith("RP5 "),
     );
     expect(practice?.text).toContain("Credited (");
     expect(practice?.text).not.toContain("Met");

@@ -1,0 +1,177 @@
+{
+  "schema_version": "1.0.0",
+  "form_version": "v2-structured-1.0.0",
+  "rules_version": "1.6.0",
+  "saved_at": "2026-11-02T00:00:00.000Z",
+  "example": true,
+  "example_label": "Example data. Fictional agency and AI system. Not a real assessment.",
+  "answers": {
+    "response_id": "EXAMPLE-vendor-call-summary",
+    "q1_intake": "RITM2536882",
+    "q2_agency": "Maryland Health Benefits Call Center (fictional)",
+    "q2_unit": "Member services unit (fictional)",
+    "q2_role": "Agency Lead",
+    "q3_is_lead": "yes",
+    "q3_lead_name": "Jordan Hale",
+    "q3_lead_role": "Deputy director",
+    "q3_email": "jordan.hale@example.gov",
+    "q4_name": "Call Summary Assistant (fictional)",
+    "q5_changes": "None. The agency uses the vendor product as sold.",
+    "q7b_prohibited": [
+      "none"
+    ],
+    "q9_other": "",
+    "q15_same_place": "yes",
+    "q20_types": [
+      "wrong_decision",
+      "privacy_harm"
+    ],
+    "q23_monitor": "program manager",
+    "q23_incident": "security specialist",
+    "q23_reassess": "Agency Lead",
+    "q25_confirm": [
+      "confirm"
+    ],
+    "q5_builder": "vendor_product",
+    "q5_vendor": "Harborline Contact Systems (fictional)",
+    "q5_product": "CallNotes",
+    "q5_version": "5.2-example",
+    "q6_capabilities": [
+      "generates_text"
+    ],
+    "q6_design_facts": [
+      "outputs_not_passed"
+    ],
+    "q6_method": "llm",
+    "q6_hosting": "vendor_cloud",
+    "q6_description": "CallNotes transcribes a recorded call and drafts a short summary. The agent edits the summary and saves it to the member's case. It is a vendor product hosted in the vendor cloud. Fictional system.",
+    "q7_purpose": "Agents now type call notes by hand after each call. The draft saves time and makes notes more complete. The agent still writes the final note. Fictional purpose.",
+    "q8_areas": [
+      "health",
+      "benefits_services"
+    ],
+    "q8_target": "individuals",
+    "q8_how": "A wrong summary in the case record could mislead the next agent about a member's request.",
+    "q9_groups": [
+      "general_public",
+      "older_adults",
+      "limited_english"
+    ],
+    "q9_rel__general_public": "acted_on_individually",
+    "q9_rel__older_adults": "acted_on_individually",
+    "q9_rel__limited_english": "acted_on_individually",
+    "q10_role": "info_only",
+    "q11_reviewer": "member services agent",
+    "q12_outside": "yes",
+    "q13_level": "L3",
+    "q14_data_types": [
+      "health",
+      "personal_info"
+    ],
+    "q14_overlays": [
+      "HIPAA"
+    ],
+    "q14_sources": "Recorded calls with members, and the member's case record.",
+    "q16_assurances": [
+      "soc2",
+      "iso27001"
+    ],
+    "q16_cert_scope": "CallNotes, the vendor product named in this assessment, is within the scope of the named certifications.",
+    "q16_cert_attest": [
+      "attest"
+    ],
+    "q17_status": "live",
+    "q18_procured": "before_2026_02_01",
+    "q19_start": "2025-11-03",
+    "q19_prior": "yes",
+    "q20_harm": "A summary could leave out a request or get a date wrong. The next agent might act on the wrong note, and the member would have to call back. The agent checks each draft before saving it.",
+    "st11a": "every_written",
+    "st11a__evidence": "Call center agreement CC-31 record for 11a, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st11b": "both",
+    "st11b__evidence": "Call center agreement CC-31 record for 11b, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st11c": "every",
+    "st11c__evidence": "Call center agreement CC-31 record for 11c, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st11d": "full",
+    "st11d__evidence": "Call center agreement CC-31 record for 11d, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st12a": "at_decision",
+    "st12a__evidence": "Call center agreement CC-31 record for 12a, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st12b": "set_path",
+    "st12b__evidence": "Call center agreement CC-31 record for 12b, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st12c": "reviewed",
+    "st12c__evidence": "Call center agreement CC-31 record for 12c, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st14a": "scheduled",
+    "st14a__evidence": "Call center agreement CC-31 record for 14a, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st14b": "logged",
+    "st14b__evidence": "Call center agreement CC-31 record for 14b, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st15a": "everywhere",
+    "st15a__evidence": "Call center agreement CC-31 record for 15a, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st15b": "controls",
+    "st15b__evidence": "Call center agreement CC-31 record for 15b, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st15c": "done",
+    "st15c__evidence": "Call center agreement CC-31 record for 15c, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st15d": "on_schedule",
+    "st16a": "banned",
+    "st16a__evidence": "Signed agreement Call center agreement CC-31 clause 8.4, executed 3 January 2026, owner: procurement officer. The clause bars training on State data.",
+    "st16b__responsibilities": "signed",
+    "st16b__responsibilities__evidence": "Signed agreement Call center agreement CC-31 clause 6.1, executed 3 January 2026, owner: procurement officer. responsibilities is in the executed contract.",
+    "st16b__model_change_notice": "signed",
+    "st16b__model_change_notice__evidence": "Signed agreement Call center agreement CC-31 clause 6.2, executed 3 January 2026, owner: procurement officer. model_change_notice is in the executed contract.",
+    "st16b__incident_notice": "signed",
+    "st16b__incident_notice__evidence": "Signed agreement Call center agreement CC-31 clause 6.3, executed 3 January 2026, owner: procurement officer. incident_notice is in the executed contract.",
+    "st20a": "written",
+    "st21a": "recorded",
+    "st21a__evidence": "Call center agreement CC-31 record for 21a, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st21b": "audited",
+    "st21b__evidence": "Call center agreement CC-31 record for 21b, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st21c": "threshold",
+    "st21c__evidence": "Call center agreement CC-31 record for 21c, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st21d": "full",
+    "st21d__evidence": "Call center agreement CC-31 record for 21d, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st21e": "both",
+    "st21e__evidence": "Call center agreement CC-31 record for 21e, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st22__prompt_injection": "all",
+    "st22__prompt_injection__evidence": "Call center agreement CC-31 record for prompt_injection (22), tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st22__poisoned_data": "all",
+    "st22__poisoned_data__evidence": "Call center agreement CC-31 record for poisoned_data (22), tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st22__model_theft": "all",
+    "st22__model_theft__evidence": "Call center agreement CC-31 record for model_theft (22), tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st22__output_leakage": "all",
+    "st22__output_leakage__evidence": "Call center agreement CC-31 record for output_leakage (22), tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st22__unsafe_output_handling": "all",
+    "st22__unsafe_output_handling__evidence": "Call center agreement CC-31 record for unsafe_output_handling (22), tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st22f": "tested",
+    "st22f__evidence": "Call center agreement CC-31 record for 22f, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st23a": "yearly",
+    "st23a__evidence": "Call center agreement CC-31 record for 23a, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st23b": "set",
+    "st23b__evidence": "Call center agreement CC-31 record for 23b, tested 12 March 2026, owner: member services supervisor. The record supports the selected statement.",
+    "st23c": "told",
+    "st24a": [
+      "ack"
+    ],
+    "st24b": "full"
+  },
+  "cert_credits": {
+    "active": true,
+    "certs": [
+      "soc2",
+      "iso27001"
+    ],
+    "product_in_scope": true,
+    "attested": true,
+    "shortened": [
+      "st15a",
+      "st15b",
+      "st15d",
+      "st21d",
+      "st22",
+      "st22f"
+    ],
+    "softened_mitigations": [
+      "M-ENCRYPT",
+      "M-LOG",
+      "M-SEC"
+    ],
+    "scope_statement": "CallNotes, the vendor product named in this assessment, is within the scope of the named certifications."
+  }
+}

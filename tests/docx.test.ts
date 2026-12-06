@@ -39,11 +39,16 @@ describe("Word report", () => {
     expect(xml).toContain("Arial");
     expect(xml).not.toContain('w:sz w:val="24"');
     expect(xml).toContain("w:hyperlink");
-    expect(xml).toContain('w:anchor="sec_bluf"');
+    expect(xml).toContain('w:anchor="sec_summary"');
+    expect(xml).toContain('w:anchor="sec_next"');
+    expect(xml).not.toContain("sec_bluf");
     expect(xml).toContain("Contents");
     expect(xml).toContain("EFF6FB");
     expect(xml).toContain("162E51");
-    expect(xml).toContain("Bottom line up front");
+    expect(xml).toContain("Status: Ready.");
+    expect(xml).toContain("Next steps");
+    expect(xml).not.toContain("Bottom line up front");
+    expect(xml).not.toContain("F4E3DB");
     expect(xml).toContain("No follow-up step is open.");
     expect(evidence).toContain("w:numPr");
     expect(xml).not.toContain("________");
@@ -64,6 +69,17 @@ describe("Word report", () => {
     expect(xml).toContain("<w:tbl>");
   });
 
+  it("shades the prohibited-use red flag as a danger alert", async () => {
+    const xml = await documentXml("S20", "executive");
+    expect(xml).toContain("Red flag: prohibited use.");
+    expect(xml).toContain("The agency must stop that use and consult DoIT.");
+    expect(xml).toContain("F4E3DB");
+    expect(xml).toContain("B50909");
+    expect(xml.indexOf("Red flag: prohibited use.")).toBeLessThan(
+      xml.indexOf("Status: Not ready."),
+    );
+  });
+
   it("uses real Word heading styles, in document order", async () => {
     const xml = await documentXml("S01", "executive");
     const styles = [...xml.matchAll(/<w:pStyle w:val="(Title|Heading1|Heading2)"/g)].map(
@@ -71,10 +87,13 @@ describe("Word report", () => {
     );
     expect(styles[0]).toBe("Title");
     expect(styles).toContain("Heading1");
-    expect(styles).toContain("Heading2");
-    expect(styles.indexOf("Heading2")).toBeGreaterThan(styles.indexOf("Heading1"));
     const evidence = await documentXml("S01", "evidence");
-    expect([...evidence.matchAll(/w:pStyle w:val="Heading1"/g)].length).toBeGreaterThan(0);
+    const evidenceStyles = [
+      ...evidence.matchAll(/<w:pStyle w:val="(Title|Heading1|Heading2)"/g),
+    ].map((match) => match[1]);
+    expect(evidenceStyles).toContain("Heading1");
+    expect(evidenceStyles).toContain("Heading2");
+    expect(evidenceStyles.indexOf("Heading2")).toBeGreaterThan(evidenceStyles.indexOf("Heading1"));
   });
 
   it("links each follow-up step to a bookmark in the same file", async () => {

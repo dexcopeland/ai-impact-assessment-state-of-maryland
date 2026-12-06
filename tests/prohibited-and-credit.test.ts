@@ -11,8 +11,8 @@ import {
   QUESTION_CONTROL,
 } from "../src/engine/credits";
 import { evaluate } from "../src/engine/evaluate";
-import { deriveAssessmentPath } from "../src/engine/path";
 import { appendixAnswer, buildReport } from "../src/engine/report";
+import { prohibitedFlag, readiness } from "../src/engine/summary";
 import { buildExample } from "../src/examples/build";
 import { EXAMPLES } from "../src/examples/catalog";
 import { missing } from "../src/ui/app";
@@ -38,21 +38,20 @@ const gate = {
 const scope =
   "HoldForecast, the vendor product named in this assessment, is within the scope of the named certifications.";
 
-describe("high-risk path", () => {
-  it("treats every assessment as high-risk unless a prohibited use is selected", () => {
-    expect(deriveAssessmentPath({}).path).toBe("high");
-    expect(deriveAssessmentPath(gate).path).toBe("high");
-    expect(deriveAssessmentPath({ ...gate, q8_areas: ["none"] }).path).toBe("high");
-    expect(deriveAssessmentPath({ ...gate, q8_areas: ["safety"] }).path).toBe("high");
-    expect(deriveAssessmentPath({ ...gate, q10_role: "unknown" }).path).toBe("high");
-    expect(deriveAssessmentPath({ ...gate, q13_level: "L4" }).path).toBe("high");
-    expect(deriveAssessmentPath({ ...gate, q7b_prohibited: ["unknown"] }).path).toBe("high");
-    expect(deriveAssessmentPath({ ...gate, q7b_prohibited: ["social_scoring"] }).path).toBe(
-      "prohibited",
-    );
+describe("prohibited-use question", () => {
+  it("flags only a listed prohibited use, whatever the other answers say", () => {
+    const flagged = (answers: AnswerFile["answers"]) => evaluate(file(answers)).prohibited;
+    expect(flagged({})).toBe(false);
+    expect(flagged(gate)).toBe(false);
+    expect(flagged({ ...gate, q8_areas: ["none"] })).toBe(false);
+    expect(flagged({ ...gate, q8_areas: ["safety"] })).toBe(false);
+    expect(flagged({ ...gate, q10_role: "unknown" })).toBe(false);
+    expect(flagged({ ...gate, q13_level: "L4" })).toBe(false);
+    expect(flagged({ ...gate, q7b_prohibited: ["unknown"] })).toBe(false);
+    expect(flagged({ ...gate, q7b_prohibited: ["social_scoring"] })).toBe(true);
   });
 
-  it("opens the full question set before the path facts are answered", () => {
+  it("opens the full question set before the intake facts are answered", () => {
     const shown = visibleFieldIds({ q5_builder: "state_built" });
     for (const id of ["q1_intake", "q17_status", "st11b", "st22", "q6_method", "st24a"]) {
       expect(shown, id).toContain(id);
@@ -69,7 +68,7 @@ describe("high-risk path", () => {
     ).toBe(false);
   });
 
-  it("routes each published prohibited use to Prohibited and keeps None and Unknown off that path", () => {
+  it("raises a red flag for each published prohibited use and none for None or Unknown", () => {
     expect(PROHIBITED.map((item) => item.id)).toEqual([
       "covert_or_realtime_biometric_id_no_consent",
       "emotion_analysis",
@@ -93,17 +92,19 @@ describe("high-risk path", () => {
     for (const item of PROHIBITED) {
       const answers = { ...gate, q7b_prohibited: [item.id] };
       const result = evaluate(file(answers));
-      expect(result.path, item.id).toBe("prohibited");
       expect(result.prohibited, item.id).toBe(true);
+      expect(result.prohibitedNames, item.id).toEqual([item.name]);
+      expect(readiness(result), item.id).toBe("not_ready");
+      expect(prohibitedFlag(result), item.id).toContain(item.name);
       expect(result.mitigations.some((mitigation) => mitigation.id === "M-PROHIBITED")).toBe(true);
     }
 
     const none = evaluate(file({ ...gate, q7b_prohibited: ["none"] }));
-    expect(none.path).toBe("high");
     expect(none.prohibited).toBe(false);
+    expect(none.prohibitedNames).toEqual([]);
     const unknown = evaluate(file({ ...gate, q7b_prohibited: ["unknown"] }));
-    expect(unknown.path).toBe("high");
     expect(unknown.prohibited).toBe(false);
+    expect(unknown.prohibitedNames).toEqual([]);
   });
 
   it("does not treat biometric identification as a prohibited use", () => {
@@ -113,7 +114,6 @@ describe("high-risk path", () => {
       q8_areas: ["identifying_people"],
       q7b_prohibited: ["none"],
     };
-    expect(deriveAssessmentPath(answers).path).toBe("high");
     expect(evaluate(file(answers)).prohibited).toBe(false);
   });
 
@@ -187,7 +187,7 @@ describe("vendor certification credit", () => {
     expect(mitigation?.action).not.toMatch(/ISO\/IEC|SOC 2/);
     expect(MITIGATION_BY_ID["M-ENCRYPT"]?.remaining).not.toMatch(/ISO\/IEC|SOC 2/);
     expect(result.certCredits.active).toBe(true);
-    expect(result.path).toBe("high");
+    expect(result.prohibited).toBe(false);
     const evidence = buildReport(file(answers))
       .documents.find((item) => item.key === "evidence")
       ?.blocks.map((block) => block.text)
@@ -261,28 +261,28 @@ describe("vendor certification credit", () => {
   });
 });
 
-describe("path examples", () => {
-  it("loads a High, Prohibited, and attested certification draft with no blank required answers", () => {
+describe("example certification credit", () => {
+  it("loads the chatbot, call summarizer, and interview ranker with no blank required answers", () => {
     const expected = {
-      "path-high-benefits": "high",
-      "path-prohibited-score": "prohibited",
-      "path-cert-vendor": "high",
+      "state-website-chatbot": false,
+      "vendor-call-summary": false,
+      "vendor-interview-ranker": true,
     } as const;
-    for (const [id, path] of Object.entries(expected)) {
+    for (const [id, flagged] of Object.entries(expected)) {
       const spec = EXAMPLES.find((item) => item.id === id);
       expect(spec, id).toBeTruthy();
       const draft = buildExample(spec!);
-      expect(draft.assessment_path).toBe(path);
-      expect(evaluate(draft).path).toBe(path);
+      expect(draft).not.toHaveProperty("assessment_path");
+      expect(evaluate(draft).prohibited, id).toBe(flagged);
       expect(SECTIONS.flatMap((section) => missing(section, draft.answers))).toEqual([]);
     }
-    const credited = buildExample(EXAMPLES.find((item) => item.id === "path-cert-vendor")!);
+    const credited = buildExample(EXAMPLES.find((item) => item.id === "vendor-call-summary")!);
     expect(credited.cert_credits?.active).toBe(true);
     expect(credited.cert_credits?.attested).toBe(true);
     expect(visibleFieldIds(credited.answers)).not.toContain("st15a");
     expect(visibleFieldIds(credited.answers)).toContain("st16a");
     expect(visibleFieldIds(credited.answers)).toContain("st11a");
-    const state = buildExample(EXAMPLES.find((item) => item.id === "path-high-benefits")!);
+    const state = buildExample(EXAMPLES.find((item) => item.id === "state-website-chatbot")!);
     expect(visibleFieldIds(state.answers)).not.toContain("q16_assurances");
   });
 });

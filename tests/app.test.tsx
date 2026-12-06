@@ -194,7 +194,7 @@ describe("AssessmentApp", () => {
     for (let index = 1; index < levels.length; index += 1) {
       expect(levels[index] - levels[index - 1]).toBeLessThanOrEqual(1);
     }
-    expect(screen.getByRole("table")).toHaveTextContent("What you will see");
+    expect(screen.getByRole("table")).toHaveTextContent("Ready with conditions");
     expect(screen.getAllByRole("img").length).toBeGreaterThan(0);
     for (const external of screen.getAllByRole("link", { name: /CONTRIBUTING\.md/ })) {
       expect(external).toHaveAttribute(

@@ -1,14 +1,10 @@
 import type { AnswerFile } from "../content/types";
 import { certCreditSnapshot } from "./credits";
-import { deriveAssessmentPath } from "./path";
 
-/** Store the derived path and certificate credit state on the draft. Scoring still uses the answers. */
+/** Store the certificate credit state on the draft. Scoring still uses the answers. */
 export function stampAssessment(file: AnswerFile): AnswerFile {
-  const answers = file.answers ?? {};
-  const derived = deriveAssessmentPath(answers);
   return {
     ...file,
-    assessment_path: derived.path,
-    cert_credits: certCreditSnapshot(answers),
+    cert_credits: certCreditSnapshot(file.answers ?? {}),
   };
 }

@@ -1,10 +1,4 @@
-import type {
-  AssessmentPath,
-  CertCreditSnapshot,
-  ItemStatus,
-  Timing,
-  Track,
-} from "../content/types";
+import type { CertCreditSnapshot, ItemStatus, Timing, Track } from "../content/types";
 
 export interface ResolvedItem {
   instanceId: string;
@@ -85,6 +79,8 @@ export interface Evaluation {
   responseId: string;
   prohibited: boolean;
   prohibitedLabels: string[];
+  /** Short names of the selected prohibited uses, for the red-flag finding. */
+  prohibitedNames: string[];
   area: { rights: boolean; safety: boolean; label: string };
   speech: boolean;
   gates: GateHit[];
@@ -99,6 +95,10 @@ export interface Evaluation {
   deadlineLine: string;
   summaryDeadline: string;
   priorDeployment: string | null;
+  /** The answers do not say whether an assessment was done before deployment. A stated No is not open. */
+  priorUnanswered: boolean;
+  /** A statement or form question is Unknown or blank. Thin evidence and missing dates do not count. */
+  unansweredQuestions: boolean;
   crossChecks: CrossCheck[];
   items: ResolvedItem[];
   mitigations: LiveMitigation[];
@@ -107,6 +107,5 @@ export interface Evaluation {
   capApplied: boolean;
   attestation: boolean;
   statusConflict: boolean;
-  path: AssessmentPath;
   certCredits: CertCreditSnapshot;
 }

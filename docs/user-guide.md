@@ -82,7 +82,7 @@ The start screen gives you four ways in:
 
 1. **Start a new assessment.** This clears the copy stored in this browser.
 2. **Continue saved draft.** This appears when this browser already has answers. It restores that copy.
-3. **Load an example.** These are fictional drafts, so you can see how a finished form looks. Each title starts with High-risk or Prohibited. The screen says the agency and system are fictional. Do not file an example as your agency's assessment.
+3. **Load an example.** These are fictional drafts, so you can see how a finished form looks. The list groups them by who built the system: the State or a vendor. Each description ends with the readiness status that example's draft gets. The screen says the agency and system are fictional. Do not file an example as your agency's assessment.
 4. **Load a saved file.** Choose an answers file you saved earlier. The file is JSON (a text file of your answers).
 
 ## Complete the assessment
@@ -110,9 +110,9 @@ Each question sits on its own card. Short fields in the same question can sit si
 
 ![The assessment form, with the section list in the left rail. Save draft and the zip download are at the bottom of the rail.](images/section-and-rail.png)
 
-The first section is High-risk intake. It asks for the ServiceNow request number (RITM), who built the system, the AI type, and the data level. The screenshot above was taken before that section was added. The rail, save, and download controls are unchanged.
+The first section is High-risk intake. It asks for the ServiceNow request number (RITM), who built the system, the AI type, and the data level.
 
-The screenshot uses the fictional example "Benefits Eligibility Triage." Your assessment will show your own answers.
+The screenshot uses the fictional example "Website help chatbot on Amazon Bedrock." Your assessment will show your own answers.
 
 Many safeguard questions are a set of statements. The lines run from a weaker practice to a stronger one, and the last line is "We don't know / not determined yet." Some lines ask for a target date. The strongest line can ask for one short line of evidence.
 
@@ -122,13 +122,11 @@ Choose **Save and continue** to move ahead. The browser saves when you continue.
 
 You can open a section you have already reached, and any section that has no blank required answers. Other sections stay closed until you reach them. After the draft report is open, you can open any section in the rail. **Back** returns to the previous section.
 
-Above the section title, and again in the rail, the page names the path: High, or Prohibited when a listed use is selected.
-
 ### Save your work
 
 The browser keeps a working copy as you answer. The page says **Saved in this browser.**
 
-**Save draft** downloads an answers file to your computer. The name looks like `AIA-answers-Benefits-Eligibility-Triage.json`. Keep that file with your agency records. You need it to resume on another computer.
+**Save draft** downloads an answers file to your computer. The name looks like `AIA-answers-Unemployment-Help-Chatbot.json`. Keep that file with your agency records. You need it to resume on another computer.
 
 The file records three version numbers: `schema_version`, `form_version`, and `rules_version`.
 
@@ -170,7 +168,7 @@ Choose **Download report package (.zip)** at the bottom of the rail.
 
 Confirm the attestation first. Until you do, the zip stays off. The page says: "The report package stays off until the attestation is confirmed." You can still read the on-screen draft. The tool labels that block as a proposed rule.
 
-The zip is built in your browser. It holds four PDFs and the same four documents as Word files. It also holds a short What to Do Next PDF. The names come from the system name. A file looks like `Benefits-Eligibility-Triage-fictional-1-Executive-Summary.pdf`. The zip looks like `Benefits-Eligibility-Triage-fictional-report-package.zip`.
+The zip is built in your browser. It holds four PDFs and the same four documents as Word files. It also holds a short What to Do Next PDF. The names come from the system name. A file looks like `Unemployment-Help-Chatbot-fictional-1-Executive-Summary.pdf`. The zip looks like `Unemployment-Help-Chatbot-fictional-report-package.zip`.
 
 Each PDF is US Letter. The header names the system and the document. The footer shows the report date and the page number, in the form "Page 1 of 4."
 
@@ -180,14 +178,17 @@ Downloading does not send anything to DoIT.
 
 ## High-risk assessments
 
-This tool is only for use cases the department has already classified as high-risk. There is no shorter general assessment. The first section records the ServiceNow request number and the three facts that open or hide later sections.
+This tool is only for use cases the department has already classified as high-risk. There is no shorter general assessment. The first section records the ServiceNow request number and the three facts that open or hide later sections. Vendor certifications appear only for a vendor product.
 
-| Path       | What you will see                                                                                   |
-| ---------- | --------------------------------------------------------------------------------------------------- |
-| High       | The high-risk questions. Vendor certifications appear only for a vendor product.                    |
-| Prohibited | The same questions stay open. A listed use applies. The form does not approve or reject the system. |
+The draft gives the system one of three readiness statuses:
 
-The path is **Prohibited** when you select a use on the prohibited list. See [Prohibited uses](#prohibited-uses). Unknown is not a confirmed prohibition. None of these leaves the path High.
+| Status                | What it means                                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Ready                 | The safeguards the tool checks are in place. This is still not an authorization to deploy.                            |
+| Ready with conditions | No checked safeguard is missing, but some are only partly in place, or another item is open, such as the attestation. |
+| Not ready             | At least one checked safeguard is not in place, or the agency selected a prohibited use.                              |
+
+The status line also names up to three of the most important gaps by check name, such as "bias testing (C6)." See [Prohibited uses](#prohibited-uses) for the red flag.
 
 ## Prohibited uses
 
@@ -199,7 +200,7 @@ The prohibited-use question lists the five Prohibited Uses from the Responsible 
 4. Social scoring that tracks and classifies people based on behavior, socioeconomic status, or personal characteristics.
 5. Cognitive behavioral manipulation of people or specific vulnerable groups.
 
-A selected use sets the path to Prohibited. The same questions stay open. The form does not approve or reject the system. The draft tells the agency to stop that use before any use.
+If you select a listed use, the draft shows a red flag at the top of the Executive Summary. The red flag names the use and says the agency must stop that use and consult DoIT. The status is Not ready. The same questions stay open. The form does not approve or reject the system. Unknown is not a confirmed prohibition.
 
 The policy page is [Maryland's Responsible AI Policy](https://doit.maryland.gov/policies/ai/Pages/maryland-responsible-ai-policy.aspx).
 
@@ -241,7 +242,7 @@ The zip holds four documents. You get each one as a Word file and as a PDF. The 
 
 Each document starts with the banner: **Agency draft — not approval. Send DoIT the signed Executive Summary.** An example also says the agency and system are fictional.
 
-![Top of the on-screen draft report for a fictional system. The Executive Summary repeats the agency-draft banner and three purpose paragraphs. The paragraphs say the summary is not an approval, that the Agency Lead signs, and that the agency keeps the package and sends DoIT the signed Executive Summary.](images/draft-report.png)
+![Top of the on-screen draft report for a fictional system. The Executive Summary repeats the agency-draft banner, then opens with the Summary: the readiness status, the main gaps, and what the agency does next.](images/draft-report.png)
 
 ### Executive Summary
 
@@ -249,19 +250,20 @@ This is the document the Agency Lead signs.
 
 It includes:
 
-- A purpose section, "About this summary." It says the summary is for the agency, that it is not an approval, that the Agency Lead signs, that you keep the full package in agency records, and that you send DoIT a copy of the signed Executive Summary. It also says DoIT did not check that your answers are accurate.
+- A Summary paragraph. It gives the readiness status, names the main gaps, and says what the agency does next: assign the next steps, have the Agency Lead sign, and send DoIT a copy of the signed Executive Summary. If a prohibited use is selected, a red flag appears above the paragraph.
+- A purpose section, "About this summary." It says the summary is for the agency, that it is not an approval, and that you keep the full package in agency records. It also says DoIT did not check that your answers are accurate.
 - The system name, agency, capabilities, purpose, deployment, and decision role. It includes the ServiceNow request number (RITM). If you leave that number blank, the summary says no request number is recorded.
 - A deadline line tied to SF&P § 3.5-803(e). When the date depends on the procurement date, the line says DoIT AI Governance will confirm it. A system built by the State, with no vendor and no outside model, does not get a date from that subsection.
-- The bottom line up front (BLUF). That block is three sentences: the outcome, the path, and the single most important reason. Follow-up steps come after those three sentences. If nothing is open, the draft says no follow-up step is open.
 - What is in place, where there is room for improvement, and one table of risks and recommended practices. The rows are in priority order. Each risk names the Evidence section it comes from. The recommended practice is the MD-AIRF control statement. The last column lists the MD-AIRF control IDs.
+- Next steps. Each step is one sentence and names the Evidence section it comes from. If nothing is open, the draft says no follow-up step is open.
 - The Agency Lead acknowledgment. That block prints the signer's name, role, and email, then the signature line.
-- On a High path, an inventory table under SF&P § 3.5-803(b). A Prohibited path does not include that table.
+- An inventory table under SF&P § 3.5-803(b).
 
-![The bottom line up front on a High-path draft. Three sentences state the outcome, the path, and the single most important reason. A follow-up line says no follow-up step is open for this fictional example.](images/bluf.png)
+![The Summary at the top of the Executive Summary for a fictional example. It gives the readiness status, the main gaps, and what the agency does next.](images/summary.png)
 
-The High-only inventory table has these rows: name of the system, vendor, capabilities, purpose and intended uses, impact assessment before deployment, decision role, and a summary made from the three BLUF sentences. The capabilities row can also include the longer system description when you answered that question.
+The inventory table has these rows: name of the system, vendor, capabilities, purpose and intended uses, impact assessment before deployment, decision role, and a summary that repeats the readiness status and main gaps. The capabilities row can also include the longer system description when you answered that question.
 
-![The High-only inventory table under SF&P section 3.5-803(b), with Field and Value columns. The Evidence document begins under the table.](images/inventory.png)
+![The inventory table under SF&P section 3.5-803(b), with Field and Value columns. The Evidence document begins under the table.](images/inventory.png)
 
 The statute text is [SF&P § 3.5-803](https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsf&section=3.5-803&enactments=false).
 

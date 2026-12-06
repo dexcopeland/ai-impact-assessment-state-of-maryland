@@ -5,7 +5,6 @@ import { Progress, ProgressLabel } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { activeSections } from "../content/form";
 import type { Answers } from "../engine/answers";
-import { deriveAssessmentPath, pathNote } from "../engine/path";
 import { missing } from "./app";
 import { sectionStepLabel, touchTarget } from "./form-model";
 import { reportCanOpen, sectionCanOpen } from "./shell";
@@ -39,13 +38,13 @@ export function ProgressRail({
   const navigationEnabled = screen !== "home";
   const reportOpen = screen === "report";
   const sections = activeSections(answers);
-  const path = deriveAssessmentPath(answers);
   const done = sections.filter((section) => missing(section, answers).length === 0).length;
+  const completeText = `${done} of ${sections.length} sections have no blank required answers.`;
   const progressText = reportOpen
-    ? `Draft report. ${done} of ${sections.length} sections have no blank required answers. ${pathNote(path.path)}`
+    ? `Draft report. ${completeText}`
     : screen === "form"
-      ? `Section ${sectionIndex + 1} of ${sections.length}. ${done} of ${sections.length} sections have no blank required answers. ${pathNote(path.path)}`
-      : `${done} of ${sections.length} sections have no blank required answers. ${pathNote(path.path)}`;
+      ? `Section ${sectionIndex + 1} of ${sections.length}. ${completeText}`
+      : completeText;
   const reportOpenable = reportCanOpen({ navigationEnabled, reportUnlocked });
 
   useEffect(() => {
@@ -82,11 +81,6 @@ export function ProgressRail({
             </span>
           </div>
         </Progress>
-        {screen === "home" ? null : (
-          <p id="rail-assessment-path" className="mt-2 text-sm" data-assessment-path={path.path}>
-            {pathNote(path.path)}
-          </p>
-        )}
       </div>
       <Separator />
       <p id="sections-label" className="shrink-0 px-3 pt-3 text-sm font-semibold text-primary">

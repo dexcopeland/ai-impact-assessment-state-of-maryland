@@ -3,7 +3,7 @@
  * The Word file asks for Arial by name. The PDF embeds Liberation Sans, which is
  * metric-compatible with Arial and licensed under the SIL Open Font License.
  * Characters Liberation Sans lacks are drawn from DejaVu Sans when it has them.
- * warningEdge and warningFill are fills only. Text on them stays body ink.
+ * warningEdge, warningFill, dangerEdge and dangerFill are fills only. Text on them stays body ink.
  */
 export const REPORT_AGENCY = "Maryland Department of Information Technology";
 
@@ -21,6 +21,8 @@ export const REPORT_STYLE = {
   rule: "005EA2",
   warningEdge: "E5A000",
   warningFill: "FAF3D1",
+  dangerEdge: "B50909", // error-dark, red-flag edge
+  dangerFill: "F4E3DB", // error-lighter, red-flag fill
   titlePt: 20,
   headingPt: 13,
   subheadPt: 11,

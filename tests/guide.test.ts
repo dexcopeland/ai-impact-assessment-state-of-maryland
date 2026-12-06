@@ -115,7 +115,7 @@ describe("guide PDF", () => {
     expect(pdf.flat).toContain(
       "Start a new assessment. This clears the copy stored in this browser.",
     );
-    expect(pdf.flat).toContain("What you will see");
+    expect(pdf.flat).toContain("Ready with conditions");
     expect(pdf.raw).toContain("LiberationSans");
     expect(pdf.raw).toContain("/Outlines");
     expect(pdf.raw).toContain("/Subtype /Image");

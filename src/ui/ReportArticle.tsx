@@ -147,7 +147,7 @@ function DataTable({
 }
 
 function AlertBlock({ block }: { block: Block }) {
-  const variant = block.variant === "warning" ? "warning" : "info";
+  const variant = block.variant ?? "info";
   return (
     <p className={`r-alert r-alert-${variant}`} role="note">
       {block.text}

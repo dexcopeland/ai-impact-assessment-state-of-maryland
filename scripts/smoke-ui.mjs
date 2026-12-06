@@ -163,26 +163,27 @@ await page.waitForSelector("[data-slot='select-item']");
 const exampleLabels = await page.$$eval("[data-slot='select-item']", (nodes) =>
   nodes.map((node) => node.textContent ?? ""),
 );
-if (exampleLabels.length !== 11)
-  failures.push(`Expected 11 examples, found ${exampleLabels.length}.`);
-if (!exampleLabels.some((label) => label.includes("High-risk:")))
-  failures.push("Example menu does not label a High-risk example.");
-if (exampleLabels.some((label) => label.includes("General Impact Assessment:")))
-  failures.push("Example menu still labels a General Impact Assessment.");
-if (!exampleLabels.some((label) => label.includes("Prohibited:")))
-  failures.push("Example menu does not label a Prohibited example.");
-await page.click("[data-slot='select-item']::-p-text(Benefits eligibility triage)");
+if (exampleLabels.length !== 4)
+  failures.push(`Expected 4 examples, found ${exampleLabels.length}.`);
+if (exampleLabels.some((label) => /High-risk:|Prohibited:|General Impact Assessment:/.test(label)))
+  failures.push(`Example menu still labels a path: ${exampleLabels.join(" | ")}`);
+for (const expected of ["Amazon Bedrock", "interview"])
+  if (!exampleLabels.some((label) => label.includes(expected)))
+    failures.push(`Example menu is missing the ${expected} example.`);
+await page.screenshot({ path: `${outDir}/02-example-picker.png` });
+await page.click("[data-slot='select-item']::-p-text(Call-center call summarizer)");
 await page.waitForFunction(() => {
   const button = document.querySelector("#load-example");
   return button instanceof HTMLButtonElement && !button.disabled;
 });
 const blurb = await page.$eval("#example-description", (node) => node.textContent);
-if (!blurb?.includes("Eligibility staff")) failures.push(`Example description missing: ${blurb}`);
+if (!blurb?.includes("drafts a summary of each call") || !blurb.endsWith("Readiness: Ready."))
+  failures.push(`Example description missing: ${blurb}`);
 const selectedLook = await page.$eval("#example-select", (node) => {
   const style = getComputedStyle(node);
   return { text: node.textContent ?? "", color: style.color, background: style.backgroundColor };
 });
-if (!selectedLook.text.includes("Benefits eligibility triage"))
+if (!selectedLook.text.includes("Call-center call summarizer"))
   failures.push(`Closed select text: ${selectedLook.text}`);
 if (selectedLook.color === selectedLook.background)
   failures.push("Selected example text matches its background.");
@@ -195,11 +196,11 @@ const agencyLoaded = await page.evaluate(() =>
   (localStorage.getItem("md-aia-draft-v1") ?? "").includes("fictional"),
 );
 if (!agencyLoaded) failures.push("Example agency was not loaded.");
-const highPath = await page.$eval("#assessment-path", (node) => node.textContent ?? "");
-if (!highPath.includes("Path: High")) failures.push(`High path note missing: ${highPath}`);
-const highRailPath = await page.$eval("#rail-assessment-path", (node) => node.textContent ?? "");
-if (!highRailPath.includes("Path: High")) failures.push(`Rail path note missing: ${highRailPath}`);
-if (!(await page.$("#q1_intake"))) failures.push("High path hid the ServiceNow request number.");
+if (await page.$("#assessment-path, #rail-assessment-path"))
+  failures.push("The form still shows a path note.");
+if ((await page.$eval("#main", (node) => node.innerText)).includes("Path:"))
+  failures.push("The form still names a path.");
+if (!(await page.$("#q1_intake"))) failures.push("The form hid the ServiceNow request number.");
 const ritmValue = await page.$eval("#q1_intake", (node) => node.value);
 if (!/^RITM\d{7,}$/.test(ritmValue)) failures.push(`Example RITM is missing: ${ritmValue}`);
 await page.click("#go-guide");
@@ -214,7 +215,7 @@ await page.waitForFunction(
   ritmValue,
 );
 const highRail = await page.$eval("#progress-rail", (node) => node.innerText);
-if (!highRail.includes("Status")) failures.push("High rail is missing the status section.");
+if (!highRail.includes("Status")) failures.push("Rail is missing the status section.");
 const railProgress = await page.$eval(
   "#progress-rail",
   (node) => node.querySelector("[role='progressbar']") !== null,
@@ -269,29 +270,39 @@ if (!confirmed) failures.push("Example Q25 was not confirmed.");
 await page.click("button::-p-text(Review and create draft)");
 await page.waitForSelector("#report");
 const reportText = await page.$eval("#report", (node) => node.innerText);
-if (!reportText.includes("Benefits Eligibility Triage (fictional)"))
+if (!reportText.includes("Call Summary Assistant (fictional)"))
   failures.push("Report title missing the example system.");
 if (!reportText.includes(ritmValue))
   failures.push(`Report is missing the ServiceNow request number ${ritmValue}.`);
 if (!reportText.includes(banner)) failures.push("Draft banner missing.");
 if (reportText.includes("Draft for DoIT AI Governance review."))
   failures.push("Old DoIT-review banner is still in the report.");
-if (reportText.includes("The risk level is High-risk."))
-  failures.push("BLUF still says every draft is High-risk.");
-if (!reportText.includes("The path is High.")) failures.push("High BLUF path line missing.");
-if (!reportText.includes("the department classified it before this assessment"))
-  failures.push("High BLUF does not say the department already classified the use.");
+if (/Bottom line up front|The path is|single most important reason/.test(reportText))
+  failures.push("Report still has the old bottom line up front.");
+if (
+  !reportText.includes(
+    "Status: Ready. The coded safeguards are in place, but this is not an authorization to deploy.",
+  )
+)
+  failures.push("Summary does not give the Ready status.");
+const summaryFirst = await page.$eval("#report", (node) => {
+  const heading = node.querySelector("h2");
+  return heading?.textContent?.trim() === "Summary" && heading.id === "sec_summary";
+});
+if (!summaryFirst) failures.push("Summary is not the first section of the Executive Summary.");
+if (!reportText.includes("Next steps")) failures.push("Next steps section missing.");
+if (reportText.includes("Red flag")) failures.push("A red flag shows with no prohibited use.");
 if (!reportText.includes("Benefits or public services"))
-  failures.push("High report does not name the benefits area.");
+  failures.push("Report does not name the benefits area.");
 if (!reportText.includes("Credited (SOC 2"))
   failures.push("Vendor report does not credit the named certification.");
 if (!reportText.includes("will provide them to DoIT on request"))
   failures.push("Vendor report does not say certification results are available to DoIT.");
 if (/attachment/i.test(reportText)) failures.push("Report still mentions an attachment.");
 if (!reportText.includes("Capabilities:"))
-  failures.push("High executive summary is missing capabilities.");
+  failures.push("Executive summary is missing capabilities.");
 if (!reportText.includes("Inventory under SF&P § 3.5-803(b)"))
-  failures.push("High inventory table heading missing.");
+  failures.push("Inventory table heading missing.");
 if (!reportText.includes("Keep the full report package in the agency's records."))
   failures.push("Executive purpose paragraph missing.");
 if (!reportText.includes("1 July 2027")) failures.push("Deadline missing from the example report.");
@@ -348,19 +359,15 @@ await page.click("#start-assessment");
 await page.waitForSelector("#example-select");
 await page.click("#example-select");
 await page.waitForSelector("[data-slot='select-item']");
-await page.click("[data-slot='select-item']::-p-text(Child-care subsidy review desk)");
+await page.click("[data-slot='select-item']::-p-text(Fraud-risk flag on unemployment claims)");
 await page.waitForFunction(() => {
   const button = document.querySelector("#load-example");
   return button instanceof HTMLButtonElement && !button.disabled;
 });
 await page.click("#load-example");
 await page.waitForFunction(() =>
-  document.querySelector("#assessment-path")?.textContent?.includes("Path: High"),
+  document.querySelector("#section-heading")?.textContent?.includes("High-risk intake"),
 );
-const statePath = await page.$eval("#assessment-path", (node) => node.textContent ?? "");
-if (!statePath.includes("already classified as high-risk"))
-  failures.push(`State-built path note missing: ${statePath}`);
-if (statePath.includes("General")) failures.push("State-built path still says General.");
 const stateRail = await page.$eval("#progress-rail", (node) => node.innerText);
 if (!stateRail.includes("Status")) failures.push("State-built rail is missing Status.");
 if (stateRail.includes("Vendor certifications"))
@@ -374,6 +381,46 @@ if (await page.$("#q16_cert_scope"))
 if (await page.$("#q16_cert_attest"))
   failures.push("State-built assessment shows the certification attestation.");
 await page.screenshot({ path: `${outDir}/06-state-built-no-cert.png` });
+
+await page.click("#go-home");
+await page.waitForSelector("#start-assessment");
+await page.click("#start-assessment");
+await page.waitForSelector("#example-select");
+await page.click("#example-select");
+await page.waitForSelector("[data-slot='select-item']");
+await page.click("[data-slot='select-item']::-p-text(Job interview recorder and ranker)");
+await page.waitForFunction(() => {
+  const button = document.querySelector("#load-example");
+  return button instanceof HTMLButtonElement && !button.disabled;
+});
+await page.click("#load-example");
+await page.waitForSelector("#section-heading");
+await (await page.$("button::-p-text(Attestation)"))?.click();
+await page.waitForFunction(() =>
+  document.querySelector("#section-heading")?.textContent?.includes("Attestation"),
+);
+await page.click("button::-p-text(Review and create draft)");
+await page.waitForSelector("#report");
+const flag = await page.$eval("#report", (node) => {
+  const alert = node.querySelector(".r-alert-danger");
+  const summary = node.querySelector("#summary");
+  return {
+    alert: alert?.textContent ?? "",
+    beforeSummary: Boolean(
+      alert && summary && alert.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ),
+    summary: summary?.textContent ?? "",
+  };
+});
+if (!flag.alert.includes("Red flag: prohibited use.") || !flag.alert.includes("emotion analysis"))
+  failures.push(`Red flag missing for the prohibited use: ${flag.alert}`);
+if (!flag.alert.includes("The agency must stop that use and consult DoIT."))
+  failures.push("Red flag does not tell the agency to stop and consult DoIT.");
+if (!flag.beforeSummary) failures.push("Red flag does not come before the Summary paragraph.");
+if (!flag.summary.startsWith("Status: Not ready."))
+  failures.push(`Red-flag summary is not Not ready: ${flag.summary}`);
+await page.screenshot({ path: `${outDir}/08-red-flag.png` });
+await axeSerious("red-flag report");
 
 // --- Keyboard-only pass: Tab, Enter, and arrow keys only. No mouse. ---
 try {
@@ -418,7 +465,7 @@ try {
       Boolean(
         document
           .querySelector("[data-slot='select-item'][data-highlighted]")
-          ?.textContent?.includes("Benefits eligibility triage"),
+          ?.textContent?.includes("Call-center call summarizer"),
       ),
     );
     if (highlighted) break;
@@ -436,10 +483,10 @@ try {
     Boolean(
       document
         .querySelector("#example-select")
-        ?.textContent?.includes("Benefits eligibility triage"),
+        ?.textContent?.includes("Call-center call summarizer"),
     ),
   );
-  if (!picked) failures.push("Keyboard selection did not choose the Benefits example.");
+  if (!picked) failures.push("Keyboard selection did not choose the call summarizer example.");
   await page.keyboard.press("Tab");
   const loadFocused = await page
     .waitForFunction(() => document.activeElement?.id === "load-example", { timeout: 5000 })
