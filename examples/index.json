@@ -12,28 +12,16 @@
       "label": "Built by the State",
       "examples": [
         {
-          "id": "state-subsidy-review",
-          "title": "High-risk: Child-care subsidy review desk (state-built system)",
-          "description": "Staff use a state-built score to order child-care subsidy files before a supervisor decides.",
-          "file": "state-subsidy-review.json"
+          "id": "state-website-chatbot",
+          "title": "Website help chatbot on Amazon Bedrock (state-built system)",
+          "description": "State staff built a public chatbot that answers unemployment questions from the agency's web pages, using a foundation model on Amazon Bedrock. Readiness: Ready with conditions.",
+          "file": "state-website-chatbot.json"
         },
         {
-          "id": "state-road-notice",
-          "title": "High-risk: Road-closure notice drafter (state-built system)",
-          "description": "A state-built drafter proposes road-closure notices that a traffic supervisor edits before posting.",
-          "file": "state-road-notice.json"
-        },
-        {
-          "id": "state-visit-window",
-          "title": "High-risk: Visitation window suggester (state-built system)",
-          "description": "A state-built scheduler, calling an outside model, suggests visitation windows for a custody supervisor to accept or change.",
-          "file": "state-visit-window.json"
-        },
-        {
-          "id": "state-appeal-ranker",
-          "title": "High-risk: Benefits appeal ranker (state-built system)",
-          "description": "Appeal files are ranked by a state-built tool. The saved answers say planning, while a start date is already filled in, and most safeguards are blank.",
-          "file": "state-appeal-ranker.json"
+          "id": "state-claims-fraud-flag",
+          "title": "Fraud-risk flag on unemployment claims (state-built system)",
+          "description": "A state-built model flags unemployment claims and holds payment until an investigator looks. Review covers only a sample, testing, notice and appeal steps are not in place, and the request number is blank. Readiness: Not ready.",
+          "file": "state-claims-fraud-flag.json"
         }
       ]
     },
@@ -42,52 +30,16 @@
       "label": "A vendor product",
       "examples": [
         {
-          "id": "vendor-eligibility-triage",
-          "title": "High-risk: Benefits eligibility triage (vendor product)",
-          "description": "Eligibility staff review a vendor score before any benefit file moves forward.",
-          "file": "vendor-eligibility-triage.json"
+          "id": "vendor-call-summary",
+          "title": "Call-center call summarizer (vendor product)",
+          "description": "A vendor contact-center tool drafts a summary of each call. The agent checks and edits it before saving it to the member's case. Readiness: Ready.",
+          "file": "vendor-call-summary.json"
         },
         {
-          "id": "vendor-injury-summary",
-          "title": "High-risk: Workplace injury summary assistant (vendor product)",
-          "description": "An agency-extended vendor assistant drafts injury summaries that a safety reviewer checks.",
-          "file": "vendor-injury-summary.json"
-        },
-        {
-          "id": "vendor-waitlist",
-          "title": "High-risk: Rental assistance waitlist sorter (vendor product)",
-          "description": "A vendor product sorts rental-assistance applicants. Review covers a sample, and several controls are still open.",
-          "file": "vendor-waitlist.json"
-        },
-        {
-          "id": "vendor-license-score",
-          "title": "High-risk: Occupational license score (vendor product)",
-          "description": "A vendor score can hold up a license file. Review, data level, and procurement timing are not determined.",
-          "file": "vendor-license-score.json"
-        }
-      ]
-    },
-    {
-      "id": "path",
-      "label": "Path examples",
-      "examples": [
-        {
-          "id": "path-high-benefits",
-          "title": "High-risk: Benefits queue (path example)",
-          "description": "Staff use a state-built score to order benefit files. A supervisor decides each file.",
-          "file": "path-high-benefits.json"
-        },
-        {
-          "id": "path-prohibited-score",
-          "title": "Prohibited: Social scoring tool (path example)",
-          "description": "A state-built tool scores personal traits. That use is on the prohibited list.",
-          "file": "path-prohibited-score.json"
-        },
-        {
-          "id": "path-cert-vendor",
-          "title": "High-risk: Certified hold forecast (path example, attested certifications)",
-          "description": "A vendor forecast shows hold time. SOC 2 and ISO/IEC 27001 are named, the product is stated as in scope, and the agency attests that the results are available to DoIT.",
-          "file": "path-cert-vendor.json"
+          "id": "vendor-interview-ranker",
+          "title": "Job interview recorder and ranker (vendor product)",
+          "description": "A vendor hiring product records and transcribes applicant interviews and ranks candidates by strongest match to the role. Its engagement score also reads facial expressions and tone of voice. Readiness: Not ready.",
+          "file": "vendor-interview-ranker.json"
         }
       ]
     }

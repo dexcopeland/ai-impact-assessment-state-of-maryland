@@ -52,9 +52,6 @@ export interface MitigationDef {
 
 export type AnswerValue = string | string[];
 
-/** High-risk, or Prohibited when a listed use is selected. There is no general path. */
-export type AssessmentPath = "high" | "prohibited";
-
 /** Saved on the draft so a later report can name the certificate used as evidence. */
 export interface CertCreditSnapshot {
   active: boolean;
@@ -98,6 +95,5 @@ export interface AnswerFile {
   example_label?: string;
   answers: Record<string, AnswerValue>;
   signoff?: ReportSignoff;
-  assessment_path?: AssessmentPath;
   cert_credits?: CertCreditSnapshot;
 }

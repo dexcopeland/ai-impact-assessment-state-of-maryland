@@ -31,11 +31,19 @@ import { many, text } from "./answers";
 import { RecheckAcknowledgement } from "./recheck";
 import { formatIsoDate, reportDateFromSaved } from "./dates";
 import { Ritm } from "./ritm";
-import { buildBluf, pathSentence, type FollowStep } from "./bluf";
 import { CERT_RESULTS_SENTENCE, certCreditSnapshot, creditedStatus } from "./credits";
 import { evaluate, levelSafeguard, optionLabel } from "./evaluate";
 import type { Evaluation, LiveMitigation } from "./model";
 import { ackFor } from "./signoff";
+import {
+  READINESS_LABEL,
+  followSteps,
+  plainName,
+  prohibitedFlag,
+  readiness,
+  summarySentences,
+  type FollowStep,
+} from "./summary";
 import {
   dataLevel,
   deployment,
@@ -106,8 +114,8 @@ export interface Block {
   columns?: string[];
   /** Body rows for a table. */
   rows?: TableRow[];
-  /** Info is the agency-draft banner. Warning is the fictional-data banner. */
-  variant?: "info" | "warning";
+  /** Info is the agency-draft banner. Warning is the fictional-data banner. Danger is a red flag. */
+  variant?: "info" | "warning" | "danger";
   /** Label for a meta row. `text` stays the full "Label: value" line. */
   label?: string;
 }
@@ -297,8 +305,12 @@ export function blockAnchors(item: Block): string[] {
   return ids;
 }
 
+export const SUMMARY_HEADING = "Summary";
+export const NEXT_STEPS_HEADING = "Next steps";
+
 function sectionAnchor(text: string): string | undefined {
-  if (text === "Bottom line up front") return "sec_bluf";
+  if (text === SUMMARY_HEADING) return "sec_summary";
+  if (text === NEXT_STEPS_HEADING) return "sec_next";
   if (text.startsWith("Appendix:")) return "sec_appendix";
   const match = /^(\d+)\./.exec(text);
   return match ? `sec_${match[1]}` : undefined;
@@ -709,7 +721,7 @@ function inventoryRows(answers: Answers, result: Evaluation): TableRow[] {
     ["Purpose and intended uses", text(answers, "q7_purpose") || "No answer provided"],
     ["Impact assessment before deployment", priorValue],
     ["Decision role", optionLabel("role", text(answers, "q10_role")) || "No answer provided"],
-    ["Summary of this impact assessment", buildBluf(result).sentences.join(" ")],
+    ["Summary of this impact assessment", summarySentences(result).join(" ")],
   ];
   return rows.map(([field, value]) => ({
     cells: [{ text: field, scope: "row" as const }, { text: value }],
@@ -743,11 +755,6 @@ class ExecutiveRisks {
       ],
     };
   }
-}
-
-function plainName(name: string): string {
-  if (/^[A-Z][a-z]/.test(name)) return name.charAt(0).toLowerCase() + name.slice(1);
-  return name;
 }
 
 function withPointer(sentence: string, pointer: string): string {
@@ -922,6 +929,25 @@ function banner(file: AnswerFile, blocks: Block[]): void {
     );
 }
 
+function nextSentence(steps: FollowStep[]): string {
+  const send = "send DoIT a copy of the signed Executive Summary";
+  return steps.length > 0
+    ? `Next, assign each of the next steps below, have the Agency Lead sign the acknowledgment, and ${send}.`
+    : `Next, have the Agency Lead sign the acknowledgment, and ${send}.`;
+}
+
+function summaryBlocks(result: Evaluation, steps: FollowStep[]): Block[] {
+  const blocks: Block[] = [block("h2", SUMMARY_HEADING, "template")];
+  if (result.prohibited)
+    blocks.push(block("alert", prohibitedFlag(result), "slot", { variant: "danger" }));
+  blocks.push(
+    block("p", [...summarySentences(result), nextSentence(steps)].join(" "), "slot", {
+      anchor: "summary",
+    }),
+  );
+  return blocks;
+}
+
 function buildExecutive(
   file: AnswerFile,
   result: Evaluation,
@@ -929,6 +955,7 @@ function buildExecutive(
   system: string,
 ): Block[] {
   const blocks: Block[] = [];
+  const steps = followSteps(result);
   blocks.push(block("h1", `Executive Summary: ${system}`, "template"));
   banner(file, blocks);
   blocks.push(block("meta", `Response ID: ${result.responseId}`, "slot", { label: "Response ID" }));
@@ -938,10 +965,11 @@ function buildExecutive(
     }),
   );
   blocks.push(block("toc", "Contents", "template"));
+  blocks.push(...summaryBlocks(result, steps));
   blocks.push(block("h2", "About this summary", "template"));
   for (const paragraph of FIXED.purpose) blocks.push(block("p", paragraph, "template"));
   blocks.push(block("h2", "The AI system", "template", { anchor: "sec_1" }));
-  blocks.push(block("p", `AI system (Q4): ${system}`, "answer"));
+  blocks.push(block("p", `AI system: ${system}`, "answer"));
   blocks.push(
     block(
       "p",
@@ -978,31 +1006,6 @@ function buildExecutive(
   blocks.push(block("p", `Affected area: ${areaNames}. This is ${result.area.label}.`, "slot"));
   blocks.push(block("p", result.summaryDeadline, "template"));
   blocks.push(block("p", b7Text(result, answers), "slot", { anchor: "b7" }));
-  if (!result.attestation)
-    blocks.push(
-      block(
-        "p",
-        "Q25 was not confirmed. The executive summary still needs the Agency Lead's signature.",
-        "template",
-      ),
-    );
-
-  blocks.push(block("h2", "Bottom line up front", "template"));
-  const bluf = buildBluf(result);
-  for (const sentence of bluf.sentences) blocks.push(block("p", sentence, "slot"));
-  blocks.push(block("h3", "Follow-up steps for the agency", "template"));
-  if (bluf.steps.length === 0) blocks.push(block("p", "No follow-up step is open.", "template"));
-  else {
-    for (const step of bluf.steps)
-      blocks.push(block("step", pointedStep(step, result), "slot", { link: step.link }));
-    blocks.push(
-      block(
-        "p",
-        "The owner and due date, where the assessment records one, are in Follow-Up Actions.",
-        "template",
-      ),
-    );
-  }
 
   const checks = [...result.criteria, ...result.rp];
   const well = checks.filter((item) => item.status === "Met" || item.status === "In place");
@@ -1033,7 +1036,7 @@ function buildExecutive(
   blocks.push(
     block(
       "p",
-      "Each risk is in plain language. The note in parentheses names the Evidence section with the full check.",
+      "The note in parentheses names the Evidence section with the full check.",
       "template",
     ),
   );
@@ -1049,6 +1052,20 @@ function buildExecutive(
     );
   });
 
+  blocks.push(block("h2", NEXT_STEPS_HEADING, "template"));
+  if (steps.length === 0) blocks.push(block("p", "No follow-up step is open.", "template"));
+  else {
+    for (const step of steps)
+      blocks.push(block("step", pointedStep(step, result), "slot", { link: step.link }));
+    blocks.push(
+      block(
+        "p",
+        "Assign an owner and a target date to each step. Follow-Up Actions shows any owner and due date the assessment already records.",
+        "template",
+      ),
+    );
+  }
+
   blocks.push(block("h2", "Agency Lead acknowledgment", "template", { anchor: "sec_9" }));
   blocks.push(block("p", FIXED.accuracy, "template"));
   blocks.push(block("p", FIXED.acknowledge, "template"));
@@ -1057,23 +1074,21 @@ function buildExecutive(
   blocks.push(
     block(
       "p",
-      "Sign by hand on the printed copy, or in the signature field of the PDF. The name, role, and email above are the ones entered in the assessment.",
+      "Sign by hand on the printed copy, or in the signature field of the PDF. The name, role, and email above come from the assessment.",
       "template",
     ),
   );
   blocks.push(...sourceBlocks(blocks));
-  if (result.path === "high") {
-    blocks.push(block("break", "", "template"));
-    blocks.push(
-      block("h2", "Inventory under SF&P § 3.5-803(b)", "template", { anchor: "sec_inventory" }),
-    );
-    blocks.push(
-      block("table", "Fields and values for this AI system.", "answer", {
-        columns: ["Field", "Value"],
-        rows: inventoryRows(answers, result),
-      }),
-    );
-  }
+  blocks.push(block("break", "", "template"));
+  blocks.push(
+    block("h2", "Inventory under SF&P § 3.5-803(b)", "template", { anchor: "sec_inventory" }),
+  );
+  blocks.push(
+    block("table", "Fields and values for this AI system.", "answer", {
+      columns: ["Field", "Value"],
+      rows: inventoryRows(answers, result),
+    }),
+  );
   return blocks;
 }
 
@@ -1125,7 +1140,7 @@ function buildEvidence(
     blocks.push(
       block(
         "field",
-        `Result: Set. ${labels}. The Responsible AI Policy lists this use [P1].`,
+        `Result: Set. ${labels}. The Responsible AI Policy lists this use [P1]. The agency must stop that use and consult DoIT.`,
         "slot",
       ),
     );
@@ -1246,7 +1261,7 @@ function buildSubmission(
 
 function buildFollowUp(file: AnswerFile, result: Evaluation, system: string): Block[] {
   const blocks: Block[] = [];
-  const bluf = buildBluf(result);
+  const steps = followSteps(result);
   blocks.push(block("h1", `Follow-Up Actions: ${system}`, "template"));
   banner(file, blocks);
   blocks.push(
@@ -1257,8 +1272,8 @@ function buildFollowUp(file: AnswerFile, result: Evaluation, system: string): Bl
     ),
   );
   blocks.push(block("h2", "Follow-up steps", "template"));
-  if (bluf.steps.length === 0) blocks.push(block("p", "No follow-up step is open.", "template"));
-  for (const step of bluf.steps) {
+  if (steps.length === 0) blocks.push(block("p", "No follow-up step is open.", "template"));
+  for (const step of steps) {
     const owner = stepOwner(step, result);
     const due = stepDue(file, step, result);
     const aside = [owner ? `Owner: ${owner}.` : "", due ? `Due date: ${due}.` : ""]
@@ -1286,8 +1301,7 @@ function b7Text(result: Evaluation, answers: Answers): string {
   const openText = open.length
     ? `Still to plan: ${open.join("; ")}.`
     : "The answers show the main safeguards in place.";
-  const pathLine = pathSentence(result.path).replace(/\.$/, "");
-  let textValue = `${name} supports this purpose: ${purpose} ${pathLine}, in an area that is ${result.area.label}. ${openText} The Agency Lead will plan the mitigations in this report and reassess at least yearly. This public summary leaves out security settings.`;
+  let textValue = `${name} supports this purpose: ${purpose} It is a high-risk use in an area that is ${result.area.label}. ${openText} The Agency Lead will plan the mitigations in this report and reassess at least yearly. This public summary leaves out security settings.`;
   const parts = textValue.split(/(?<=[.])\s+/);
   while (words(textValue) > 150 && parts.length > 1) {
     parts.pop();
@@ -1409,19 +1423,19 @@ export function selfCheck(
     return false;
   });
   const unsourced = blocks.filter((item) => item.type !== "break" && !item.source);
-  const blufStart = blocks.findIndex((item) => item.text === "Bottom line up front");
-  const nextHeading = blocks.findIndex((item, index) => index > blufStart && item.type === "h2");
-  const blufSlice =
-    blufStart >= 0 && nextHeading > blufStart ? blocks.slice(blufStart, nextHeading) : [];
-  const followAt = blufSlice.findIndex((item) => item.text === "Follow-up steps for the agency");
-  const takeawayText = blufSlice
-    .slice(0, Math.max(followAt, 0))
-    .filter((item) => item.type === "p")
-    .map((item) => item.text)
-    .join(" ");
-  const takeawaySentences = takeawayText.split(/(?<=[.!?])\s+/).filter(Boolean);
-  const stepBlocks = blufSlice.filter((item) => item.type === "step");
-  const nothingOpen = blufSlice.some((item) => item.text === "No follow-up step is open.");
+  const section = (heading: string) => {
+    const start = blocks.findIndex((item) => item.type === "h2" && item.text === heading);
+    const end = blocks.findIndex((item, index) => index > start && item.type === "h2");
+    return start >= 0 ? blocks.slice(start, end > start ? end : undefined) : [];
+  };
+  const firstHeading = blocks.find((item) => item.type === "h2");
+  const summarySlice = section(SUMMARY_HEADING);
+  const summaryText = summarySlice.find((item) => item.anchor === "summary")?.text ?? "";
+  const summaryCount = summaryText.split(/(?<=[.!?])\s+/).filter(Boolean).length;
+  const flagged = summarySlice.some((item) => item.type === "alert" && item.variant === "danger");
+  const nextSlice = section(NEXT_STEPS_HEADING);
+  const stepBlocks = nextSlice.filter((item) => item.type === "step");
+  const nothingOpen = nextSlice.some((item) => item.text === "No follow-up step is open.");
   const anchors = new Set(blocks.flatMap((item) => blockAnchors(item)));
   const everyStep = blocks.filter((item) => item.type === "step");
   const brokenLinks = everyStep.filter((item) => !item.link || !anchors.has(item.link));
@@ -1487,16 +1501,14 @@ export function selfCheck(
       detail: "P1 and P2 tags match their names.",
     },
     {
-      id: "bluf",
+      id: "summary",
       ok:
-        blufStart > 0 &&
-        followAt > 0 &&
-        takeawaySentences.length === 3 &&
-        /The path is (?:High|Prohibited)\./.test(takeawayText) &&
-        takeawayText.includes("The outcome is") &&
-        takeawayText.includes("The single most important reason is") &&
-        !takeawayText.includes("The risk level is High-risk."),
-      detail: `${takeawaySentences.length} sentences.`,
+        firstHeading?.text === SUMMARY_HEADING &&
+        summaryText.startsWith(`Status: ${READINESS_LABEL[readiness(result)]}.`) &&
+        summaryCount <= 3 &&
+        flagged === result.prohibited &&
+        !/The path is|single most important reason/.test(textValue),
+      detail: `${summaryCount} sentences. Status: ${READINESS_LABEL[readiness(result)]}.`,
     },
     {
       id: "follow-steps",

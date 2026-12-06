@@ -124,30 +124,38 @@ export const LEVEL_SAFEGUARD: Record<string, string> = {
   L4: "Level 4 Restricted: authorized users who meet the regulatory requirements only, encryption at rest and in transit, and the stricter overlay controls for the full lifecycle [P3] [P4].",
 };
 
-/** Prohibited Uses, Responsible AI Policy, Version 1.0, Date Issued 05/23/25. Labels are the published sentences. */
-export const PROHIBITED: { id: string; label: string }[] = [
+/**
+ * Prohibited Uses, Responsible AI Policy, Version 1.0, Date Issued 05/23/25. Labels are the
+ * published sentences. Names are the short form the report's red flag uses.
+ */
+export const PROHIBITED: { id: string; name: string; label: string }[] = [
   {
     id: "covert_or_realtime_biometric_id_no_consent",
+    name: "real-time or covert biometric identification",
     label:
       "Real-time and covert biometric identification: The live identification of an individual using technologies including, but not limited to, facial recognition and iris scanning without that individual's knowledge or meaningful consent.",
   },
   {
     id: "emotion_analysis",
+    name: "emotion analysis",
     label:
       "Emotion analysis: The use of computer vision techniques to classify human facial expressions, body movements, or language into emotions or sentiments (e.g., positive, negative, neutral, happy, angry).",
   },
   {
     id: "fully_automated_unacceptable_risk",
+    name: "fully automated decisions in the Unacceptable Risk tier",
     label:
       "Fully automated decisions (e.g., Agentic AI) that specifically fall under the use cases of \u201cUnacceptable Risk\u201d outlined above.",
   },
   {
     id: "social_scoring",
+    name: "social scoring",
     label:
       "Social scoring: The use of AI systems to track and classify individuals based on their behaviors, socioeconomic status, or personal characteristics.",
   },
   {
     id: "cognitive_behavioral_manipulation",
+    name: "cognitive behavioral manipulation",
     label: "Cognitive behavioral manipulation of people or specific vulnerable groups.",
   },
 ];
@@ -510,9 +518,9 @@ export const SOURCES: { id: string; name: string; url: string }[] = [
 
 export const FIXED = {
   purpose: [
-    "This summary is for the agency. It is not an approval and it does not authorize the agency to buy, use, or deploy the AI system. Assign an owner and a target date for each recommended mitigation. The Agency Lead signs the acknowledgment. Keep the full report package in the agency's records. Send DoIT a copy of the signed Executive Summary.",
-    "This report also checks 8 recommended practices. Each one cites MD-AIRF controls. MD-AIRF is a draft and is not adopted State policy. Findings from those checks are recommendations.",
-    "This report is based only on the agency's answers as submitted. DoIT did not check whether they are accurate. The agency is responsible for making sure its answers are accurate and complete, as the respondent confirmed in Q25.",
+    "This summary is for the agency. It is not an approval. It does not authorize the agency to buy, use, or deploy the AI system. Keep the full report package in the agency's records.",
+    "This report also checks 8 recommended practices that cite MD-AIRF controls. Findings from those checks are recommendations.",
+    "This report uses only the agency's answers. DoIT did not check them. The agency is responsible for their accuracy, as the respondent confirmed in the attestation.",
   ],
   followupOpener:
     "This section is your action list. For each risk, gap and mitigation in this report, it lists what to gather, who will likely lead the work, the questions to work through and what done looks like.",

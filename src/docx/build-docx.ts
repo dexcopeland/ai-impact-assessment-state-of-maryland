@@ -251,6 +251,8 @@ function alertColors(variant: Block["variant"]): { edge: string; fill: string; b
   switch (variant) {
     case "warning":
       return { edge: REPORT_STYLE.warningEdge, fill: REPORT_STYLE.warningFill, bold: false };
+    case "danger":
+      return { edge: REPORT_STYLE.dangerEdge, fill: REPORT_STYLE.dangerFill, bold: true };
     case "info":
     case undefined:
       return { edge: REPORT_STYLE.primary, fill: REPORT_STYLE.tint, bold: true };

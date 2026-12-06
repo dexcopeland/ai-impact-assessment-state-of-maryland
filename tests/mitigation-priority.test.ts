@@ -4,7 +4,7 @@ import type { LiveMitigation } from "../src/engine/model";
 import { MitigationPriority } from "../src/engine/mitigation-priority";
 import { evaluate } from "../src/engine/evaluate";
 import { buildReport } from "../src/engine/report";
-import { buildBluf } from "../src/engine/bluf";
+import { followSteps } from "../src/engine/summary";
 import { buildScenario } from "../src/scenarios/build";
 import { SCENARIOS } from "../src/scenarios/catalog";
 
@@ -101,7 +101,7 @@ describe("mitigation priority", () => {
     file.answers.q7b_prohibited = ["social_scoring"];
     const prohibited = evaluate(file);
     expect(prohibited.mitigations[0]?.id).toBe("M-PROHIBITED");
-    expect(buildBluf(prohibited).steps.some((step) => step.link === "mit_1")).toBe(true);
+    expect(followSteps(prohibited).some((step) => step.link === "mit_1")).toBe(true);
 
     const report = buildReport(file);
     const executive = report.documents.find((item) => item.key === "executive");

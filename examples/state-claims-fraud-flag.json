@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "form_version": "v2-structured-1.0.0",
+  "rules_version": "1.5.0",
+  "saved_at": "2026-11-02T00:00:00.000Z",
+  "example": true,
+  "example_label": "Example data. Fictional agency and AI system. Not a real assessment.",
+  "answers": {
+    "response_id": "EXAMPLE-state-claims-fraud-flag",
+    "q1_intake": "",
+    "q2_agency": "Maryland Benefit Integrity Office (fictional)",
+    "q2_unit": "Claims integrity unit (fictional)",
+    "q2_role": "Agency Lead",
+    "q3_is_lead": "yes",
+    "q3_lead_name": "Jordan Hale",
+    "q3_lead_role": "Deputy director",
+    "q3_email": "jordan.hale@example.gov",
+    "q4_name": "Claims Fraud-Risk Flag (fictional)",
+    "q5_changes": "State data scientists trained the model on past claims. No vendor and no outside model.",
+    "q7b_prohibited": [
+      "none"
+    ],
+    "q9_other": "",
+    "q15_same_place": "yes",
+    "q20_types": [
+      "wrong_decision",
+      "missed_service",
+      "bias_harm",
+      "rights_harm"
+    ],
+    "q23_monitor": "program manager",
+    "q23_incident": "security specialist",
+    "q23_reassess": "Agency Lead",
+    "q25_confirm": [
+      "confirm"
+    ],
+    "q5_builder": "state_built",
+    "q6_capabilities": [
+      "classifies_scores",
+      "matches_records",
+      "acts_in_other_systems"
+    ],
+    "q6_design_facts": [
+      "no_free_text_input"
+    ],
+    "q6_method": "statistical",
+    "q6_hosting": "state_data_center",
+    "q6_description": "The model scores each new claim for fraud risk from claim data and employer wage records. A high score puts a hold on payment in the benefits system until an investigator reviews the claim. It runs in the state data center. Fictional system.",
+    "q7_purpose": "Investigators now pick claims to review from a list of fixed rules. The flag is meant to stop fraudulent payments sooner. A held claim waits for a person. Fictional purpose.",
+    "q8_areas": [
+      "benefits_services",
+      "money_legal_rights",
+      "investigations"
+    ],
+    "q8_target": "individuals",
+    "q8_how": "A flag holds a claimant's payment and can start a fraud investigation.",
+    "q9_groups": [
+      "low_income",
+      "limited_english",
+      "disabilities"
+    ],
+    "q9_rel__low_income": "acted_on_individually",
+    "q9_rel__limited_english": "acted_on_individually",
+    "q9_rel__disabilities": "acted_on_individually",
+    "q10_role": "decides",
+    "q11_reviewer": "claims investigator",
+    "q12_outside": "yes",
+    "q13_level": "L3",
+    "q14_data_types": [
+      "personal_info",
+      "payment"
+    ],
+    "q14_overlays": [
+      "none"
+    ],
+    "q14_sources": "Unemployment claims, employer wage records, and past fraud findings held by the agency.",
+    "q17_status": "live",
+    "q19_start": "2026-08-03",
+    "q19_prior": "no",
+    "q20_harm": "A false flag holds payment to an eligible claimant, who may fall behind on rent or bills. Claimants with limited English or irregular work may be flagged more often than others.",
+    "st11a": "sample",
+    "st11b": "change_only",
+    "st11c": "sometimes",
+    "st11d": "full",
+    "st11d__evidence": "Integrity control file BI-07 record for 11d, tested 12 March 2026, owner: claims integrity manager. The record supports the selected statement.",
+    "st12a": "none",
+    "st12b": "general",
+    "st12c": "general",
+    "st14a": "scheduled",
+    "st14a__evidence": "Integrity control file BI-07 record for 14a, tested 12 March 2026, owner: claims integrity manager. The record supports the selected statement.",
+    "st14b": "unknown",
+    "st15a": "everywhere",
+    "st15a__evidence": "Integrity control file BI-07 record for 15a, tested 12 March 2026, owner: claims integrity manager. The record supports the selected statement.",
+    "st15b": "controls",
+    "st15b__evidence": "see above",
+    "st15c": "done",
+    "st15c__evidence": "Integrity control file BI-07 record for 15c, tested 12 March 2026, owner: claims integrity manager. The record supports the selected statement.",
+    "st15d": "on_schedule",
+    "st20a": "talked",
+    "st21a": "informal",
+    "st21b": "none",
+    "st21c": "complaints",
+    "st21d": "partial_fields",
+    "st21e": "both",
+    "st21e__evidence": "Integrity control file BI-07 record for 21e, tested 12 March 2026, owner: claims integrity manager. The record supports the selected statement.",
+    "st22__prompt_injection": "all",
+    "st22__prompt_injection__evidence": "Integrity control file BI-07 record for prompt_injection (22), tested 12 March 2026, owner: claims integrity manager. The record supports the selected statement.",
+    "st22__poisoned_data": "all",
+    "st22__poisoned_data__evidence": "Integrity control file BI-07 record for poisoned_data (22), tested 12 March 2026, owner: claims integrity manager. The record supports the selected statement.",
+    "st22__model_theft": "all",
+    "st22__model_theft__evidence": "Integrity control file BI-07 record for model_theft (22), tested 12 March 2026, owner: claims integrity manager. The record supports the selected statement.",
+    "st22__output_leakage": "all",
+    "st22__output_leakage__evidence": "Integrity control file BI-07 record for output_leakage (22), tested 12 March 2026, owner: claims integrity manager. The record supports the selected statement.",
+    "st22__unsafe_output_handling": "all",
+    "st22__unsafe_output_handling__evidence": "Integrity control file BI-07 record for unsafe_output_handling (22), tested 12 March 2026, owner: claims integrity manager. The record supports the selected statement.",
+    "st22f": "tested",
+    "st22f__evidence": "Integrity control file BI-07 record for 22f, tested 12 March 2026, owner: claims integrity manager. The record supports the selected statement.",
+    "st23a": "named_only",
+    "st23b": "set",
+    "st23b__evidence": "Integrity control file BI-07 record for 23b, tested 12 March 2026, owner: claims integrity manager. The record supports the selected statement.",
+    "st23c": "told",
+    "st24a": [
+      "ack"
+    ],
+    "st24b": "none"
+  },
+  "cert_credits": {
+    "active": false,
+    "certs": [],
+    "product_in_scope": false,
+    "attested": false,
+    "shortened": [],
+    "softened_mitigations": [],
+    "scope_statement": ""
+  }
+}

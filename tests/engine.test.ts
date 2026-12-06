@@ -10,8 +10,8 @@ import {
 import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION, type AnswerFile } from "../src/content/types";
 import { findingTemplates, q13Lines } from "../src/engine/findings";
 import { STATEMENTS } from "../src/content/statements";
-import { BLUF_OUTCOME, buildBluf } from "../src/engine/bluf";
 import { evaluate } from "../src/engine/evaluate";
+import { followSteps, prohibitedFlag, readiness, summarySentences } from "../src/engine/summary";
 import {
   dataLevel,
   displayedSamePlace,
@@ -378,7 +378,7 @@ describe("evaluation engine", () => {
     );
     expect(result.suggestedLevel).toBe("L3");
     expect(
-      buildBluf(result).steps.some((step) =>
+      followSteps(result).some((step) =>
         step.text.includes("highest data level in High-risk intake"),
       ),
     ).toBe(true);
@@ -636,20 +636,21 @@ describe("evaluation engine", () => {
         ),
         item.id,
       ).toBe(true);
-      const bluf = buildBluf(result);
-      expect(bluf.sentences, item.id).toHaveLength(3);
-      expect(bluf.sentences[0], item.id).toBe(BLUF_OUTCOME.prohibited);
-      expect(bluf.sentences[1], item.id).toBe("The path is Prohibited.");
-      expect(bluf.sentences[2], item.id).toContain(item.label.replace(/\.$/, ""));
-      expect(bluf.sentences[2], item.id).not.toContain("..");
+      expect(readiness(result), item.id).toBe("not_ready");
+      expect(summarySentences(result), item.id).toEqual([
+        "Status: Not ready.",
+        `The agency flagged a prohibited use, ${item.name}, and must stop that use and consult DoIT.`,
+      ]);
       const report = buildReport(file(answers));
       const text = report.blocks.map((block) => block.text).join("\n");
       expect(text, item.id).toContain(item.label);
+      expect(text, item.id).toContain(prohibitedFlag(result));
+      expect(text, item.id).not.toContain("..");
       expect(text, item.id).toContain(FIXED.draftBanner);
       expect(text, item.id).not.toMatch(/\bApproved\b/);
       expect(text, item.id).not.toMatch(/no-go decision/i);
       expect(text, item.id).not.toMatch(/go \/ no-go|go\/no-go/);
-      expect(report.checks.find((check) => check.id === "bluf")?.ok, item.id).toBe(true);
+      expect(report.checks.find((check) => check.id === "summary")?.ok, item.id).toBe(true);
       expect(report.checks.find((check) => check.id === "approval")?.ok, item.id).toBe(true);
     }
   });
@@ -934,7 +935,7 @@ describe("oversight and vendor sentences on the high-risk path", () => {
 
   it("scores oversight, drift, and contract terms, and treats a state-built system as not applicable", () => {
     const high = evaluate(file(answers));
-    expect(high.path).toBe("high");
+    expect(high.prohibited).toBe(false);
     expect(high.criteria.find((item) => item.id === "C9")?.found).toContain(
       "overrides are recorded",
     );

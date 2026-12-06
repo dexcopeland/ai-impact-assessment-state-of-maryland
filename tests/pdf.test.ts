@@ -1,6 +1,5 @@
 import { PDFParse } from "pdf-parse";
 import { describe, expect, it } from "vitest";
-import { BLUF_OUTCOME } from "../src/engine/bluf";
 import {
   blockAnchors,
   buildReport,
@@ -67,7 +66,9 @@ describe("PDF report", () => {
     expect(executive.flat).toContain("Contents");
     expect(evidence.flat).toContain("Contents");
     expect(executive.flat).toContain("Executive Summary:");
-    expect(executive.flat).toContain("Bottom line up front");
+    expect(executive.flat).toContain("Summary Status: Ready.");
+    expect(executive.flat).toContain("Next steps");
+    expect(executive.flat).not.toContain("Bottom line up front");
     expect(executive.flat).toContain("What the agency is doing well");
     expect(executive.flat).toContain("Where there is room for improvement");
     expect(executive.flat).toContain("Agency Lead acknowledgment");
@@ -135,9 +136,9 @@ describe("PDF report", () => {
     expect(raw).not.toContain("(date_1)");
     expect(raw).not.toContain("(ack_1)");
     const flat = executive.flat;
-    expect(flat).toContain("Bottom line up front");
-    expect(flat).toContain(BLUF_OUTCOME.highGaps);
-    expect(flat).toContain("Follow-up steps for the agency");
+    expect(flat).toContain("Status: Not ready. The main gaps are");
+    expect(flat).toContain("Next steps");
+    expect(flat).not.toContain("Follow-up steps for the agency");
     expect(flat).not.toContain("Acknowledged (Yes / No)");
     expect(flat).toContain("Agency Lead signature");
     expect(flat).toContain("Alex Example");
@@ -149,6 +150,17 @@ describe("PDF report", () => {
     expect(steps.length).toBeGreaterThan(0);
     const anchors = new Set(report.blocks.flatMap((block) => blockAnchors(block)));
     for (const step of steps) expect(step.link && anchors.has(step.link)).toBe(true);
+  });
+
+  it("prints the prohibited-use red flag before the readiness summary", async () => {
+    const scenario = SCENARIOS.find((item) => item.id === "S20");
+    expect(scenario).toBeTruthy();
+    const executive = await pdfOf(buildReport(buildScenario(scenario!)), "executive");
+    expect(executive.warnings).toEqual([]);
+    const flag = executive.flat.indexOf("Red flag: prohibited use.");
+    expect(flag).toBeGreaterThan(0);
+    expect(executive.flat).toContain("The agency must stop that use and consult DoIT.");
+    expect(flag).toBeLessThan(executive.flat.indexOf("Status: Not ready."));
   });
 
   it("starts a new page instead of ending a page with a section heading", async () => {

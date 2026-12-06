@@ -14,7 +14,7 @@ import { instanceKeys } from "../engine/evaluate";
 
 export interface ExampleSpec {
   id: string;
-  group: "state" | "vendor" | "path";
+  group: "state" | "vendor";
   title: string;
   description: string;
   profile: "strong" | "thin";

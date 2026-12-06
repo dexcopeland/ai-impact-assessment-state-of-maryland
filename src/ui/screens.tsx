@@ -21,7 +21,6 @@ import {
   type Field as FormField,
 } from "../content/form";
 import { FIXED } from "../content/rules";
-import { deriveAssessmentPath, pathNote } from "../engine/path";
 import type { AnswerFile, AnswerValue } from "../content/types";
 import type { Answers } from "../engine/answers";
 import { exampleIndex } from "../examples/load";
@@ -303,17 +302,9 @@ export function FormScreen({
   const numbers = displayedQuestionNumbers(
     sections.map((item) => ({ fields: visibleFields(item, file.answers) })),
   );
-  const path = deriveAssessmentPath(file.answers);
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <p
-          id="assessment-path"
-          className="text-sm font-semibold text-primary"
-          data-assessment-path={path.path}
-        >
-          {pathNote(path.path)}
-        </p>
         <p className="text-sm font-semibold text-primary">
           Section {sectionIndex + 1} of {sections.length}
         </p>
