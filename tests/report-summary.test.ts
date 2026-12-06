@@ -89,6 +89,42 @@ describe("readiness status", () => {
     ]);
   });
 
+  it("treats a stated No on the prior assessment as answered, and a blank one as open", () => {
+    const stated = scenario("S01");
+    stated.answers.q19_prior = "no";
+    const answered = evaluate(stated);
+    expect(answered.priorDeployment).toContain("No impact assessment was done before deployment");
+    expect(answered.priorUnanswered).toBe(false);
+    expect(readiness(answered)).toBe("ready");
+    expect(followSteps(answered).some((step) => step.text.includes("before deployment"))).toBe(
+      false,
+    );
+
+    const blank = scenario("S01");
+    blank.answers.q19_prior = "unknown";
+    const open = evaluate(blank);
+    expect(open.priorUnanswered).toBe(true);
+    expect(readiness(open)).toBe("conditions");
+    expect(summarySentences(open)[1]).toBe(
+      "The main gap is whether an impact assessment was done before deployment.",
+    );
+    expect(followSteps(open).some((step) => step.text.includes("before deployment"))).toBe(true);
+  });
+
+  it("does not call thin evidence an Unknown or blank answer", () => {
+    const file = scenario("S01");
+    file.answers.st11a__evidence = "see above";
+    const result = evaluate(file);
+    expect(result.followups.length).toBeGreaterThan(0);
+    expect(result.unansweredQuestions).toBe(false);
+    expect(openGaps(result)).not.toContain("questions answered Unknown or left blank");
+    expect(summarySentences(result)[1]).toContain("human oversight (C9)");
+
+    const unknown = scenario("S01");
+    unknown.answers.st11a = "unknown";
+    expect(openGaps(evaluate(unknown))).toContain("questions answered Unknown or left blank");
+  });
+
   it("is Not ready when a check is not in place, and names at most three gaps by check name", () => {
     const result = evaluate(scenario("S02"));
     expect(readiness(result)).toBe("not_ready");

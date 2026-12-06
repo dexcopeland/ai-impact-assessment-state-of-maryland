@@ -75,9 +75,9 @@ export function openGaps(result: Evaluation): string[] {
       .map((item) => `${plainName(item.name)} (${item.id})`),
   );
   if (result.crossChecks.length > 0) gaps.push("answers that disagree with each other");
-  if (result.priorDeployment) gaps.push("the impact assessment before deployment");
+  if (result.priorUnanswered) gaps.push("whether an impact assessment was done before deployment");
   if (result.speech) gaps.push("legal authority for a speech, assembly or religion use");
-  if (result.followups.length > 0) gaps.push("questions answered Unknown or left blank");
+  if (result.unansweredQuestions) gaps.push("questions answered Unknown or left blank");
   if (!result.attestation) gaps.push("the attestation");
   if (gaps.length === 0 && result.mitigations.some((item) => item.id !== "M-ONGOING"))
     gaps.push("the open mitigations in the risk table");
@@ -165,7 +165,7 @@ export function followSteps(result: Evaluation): FollowStep[] {
   for (const check of result.crossChecks) {
     add(CROSS_STEPS[check.id] ?? `Resolve the ${check.id} note in Section 4.`, "sec_4");
   }
-  if (result.priorDeployment) {
+  if (result.priorUnanswered) {
     add(
       "Record whether an impact assessment was done before deployment, as Section 4 states.",
       "sec_4",

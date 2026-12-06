@@ -1094,6 +1094,9 @@ export function evaluate(file: AnswerFile): Evaluation {
     deadlineLine: due.line,
     summaryDeadline: due.summary,
     priorDeployment: prior,
+    priorUnanswered: prior !== null && priorValue !== "no",
+    unansweredQuestions:
+      items.some((item) => item.unanswered && !item.notApplicable) || extraFollow.length > 0,
     crossChecks,
     items,
     mitigations: capped.kept,

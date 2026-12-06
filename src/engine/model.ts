@@ -95,6 +95,10 @@ export interface Evaluation {
   deadlineLine: string;
   summaryDeadline: string;
   priorDeployment: string | null;
+  /** The answers do not say whether an assessment was done before deployment. A stated No is not open. */
+  priorUnanswered: boolean;
+  /** A statement or form question is Unknown or blank. Thin evidence and missing dates do not count. */
+  unansweredQuestions: boolean;
   crossChecks: CrossCheck[];
   items: ResolvedItem[];
   mitigations: LiveMitigation[];
