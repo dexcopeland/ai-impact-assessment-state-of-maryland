@@ -41,7 +41,7 @@ CI runs lint, the format check, tests, the three generators, and the build on ev
 
 ## Tests
 
-`npm test` covers scoring, the path, the BLUF, the zip package, storage, and the screens in jsdom. The screen tests include autosave, the failed-save notice, continuing with blanks, restoring the browser copy, and the sign-off edits.
+`npm test` covers scoring, the readiness summary, the zip package, storage, and the screens in jsdom. The screen tests include autosave, the failed-save notice, continuing with blanks, restoring the browser copy, and the sign-off edits.
 
 [`docs/scenario-validation.md`](docs/scenario-validation.md) compares synthetic scenarios S01–S24 with their keys. On the checks that file lists, 24 of 24 match. S06, S12, and S24 also set an extra gate the key treats as arguable or possible. Those notes are not failures. The scenarios are fictional.
 
@@ -70,10 +70,9 @@ Prettier ignores those generated files. After a content edit, run the matching c
 | Form fields, help text, and show and hide                      | `src/content/form.ts`                     |
 | Proposed rules                                                 | `content/RULES.md`                        |
 | Finding sentences                                              | `content/findings.json`                   |
-| High or Prohibited path                                        | `src/engine/path.ts`                      |
 | Certificate credit                                             | `src/engine/credits.ts`                   |
 | Scoring                                                        | `src/engine/evaluate.ts`                  |
-| BLUF sentences                                                 | `src/engine/bluf.ts`                      |
+| Readiness, summary sentences, and next steps                   | `src/engine/summary.ts`                   |
 | Report assembly                                                | `src/engine/report.ts`                    |
 | Zip package                                                    | `src/report/zip.ts`                       |
 | Word and PDF layout                                            | `src/report/style.ts`                     |
@@ -88,7 +87,7 @@ Current versions in `src/content/types.ts`:
 
 - Schema `1.0.0`. An answers file with the same major version still opens.
 - Form `v2-structured-1.0.0`.
-- Rules `1.5.0`. The report cites MD-AIRF draft 0.3.1 (commit `ef41f53bf877cd9835522c9e2385d68a558cd2b1`), which is not a released catalog.
+- Rules `1.6.0`. The report cites MD-AIRF draft 0.3.1 (commit `ef41f53bf877cd9835522c9e2385d68a558cd2b1`), which is not a released catalog.
 
 Bump `RULES_VERSION` when a rule or statement changes. Loading a file stamps it with the current rules version. The Executive Summary shows a response ID. It does not print the rules version. If the answers have no response id, the id is `DRAFT-` plus a fingerprint of the answers. That fingerprint lets you compare two runs of the same file. It is not a seal.
 
@@ -104,11 +103,11 @@ The screens use React, Vite, TypeScript, and shadcn/ui with Tailwind. The palett
 
 ## Examples
 
-`examples/index.json` lists 11 fictional drafts in three groups: **Built by the State**, **A vendor product**, and **Path examples**. Each title starts with `High-risk:` or `Prohibited:`. The dropdown loads those JSON files.
+`examples/index.json` lists four fictional drafts in two groups: **Built by the State** and **A vendor product**. Together they cover each readiness status and one prohibited-use red flag. Each description ends with the readiness status the draft gets. The dropdown loads those JSON files.
 
-`npm run examples` rewrites the folder from `src/examples/catalog.ts`. The screen tests expect those path labels.
+`npm run examples` rewrites the folder from `src/examples/catalog.ts` and removes drafts no longer in the catalog. The example tests check each description against the status the engine gives.
 
-The screenshots in `docs/images/` illustrate the [user guide](docs/user-guide.md). They were taken from the local app with the fictional Benefits Eligibility Triage example. Retake them when the screen layout changes.
+The screenshots in `docs/images/` illustrate the [user guide](docs/user-guide.md). They were taken from the local app with the fictional website help chatbot example. Retake them when the screen layout changes.
 
 ## How to change questions and rules
 

@@ -12,7 +12,7 @@ All 29 statement sets in `src/content/statements.ts` are proposals (`proposed: t
 
 **Suggested label:** `content`
 
-Encoded in rules version 1.4.0. Q7 lists the five Prohibited Uses from the Responsible AI Policy, Version 1.0, Date Issued 05/23/25, section Prohibited Uses (https://doit.maryland.gov/policies/ai/Pages/maryland-responsible-ai-policy.aspx), plus None of these and Unknown. The biometric-combo blocker was removed. It is not one of those published purposes. A selected use sets Prohibited. Every other assessment is high-risk.
+Encoded in rules version 1.4.0. Q7 lists the five Prohibited Uses from the Responsible AI Policy, Version 1.0, Date Issued 05/23/25, section Prohibited Uses (https://doit.maryland.gov/policies/ai/Pages/maryland-responsible-ai-policy.aspx), plus None of these and Unknown. The biometric-combo blocker was removed. It is not one of those published purposes. A selected use raises a red flag. Every assessment is high-risk.
 
 ## Proposed rules needing sign-off
 
