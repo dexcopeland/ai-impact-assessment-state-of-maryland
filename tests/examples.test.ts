@@ -136,7 +136,7 @@ describe("loadable examples", () => {
       ]);
       const summary = summarySentences(result).join(" ");
       expect(summary, item.id).toMatch(/^Status: (Ready|Ready with conditions|Not ready)\./);
-      expect(summary, item.id).not.toMatch(/The path is|department classified|intake|\bQ1\b/i);
+      expect(summary, item.id).not.toMatch(/\bpath\b|department classified|intake|\bQ1\b/i);
       expect(
         report.checks.every((check) => check.ok),
         item.id,

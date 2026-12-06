@@ -53,7 +53,7 @@ function section(blocks: Block[], heading: string): Block[] {
   return blocks.slice(start + 1, end === -1 ? undefined : end);
 }
 
-const STALE = /The path is|single most important reason|department classified|intake|\bQ1\b/i;
+const STALE = /\bpath\b|single most important reason|department classified|intake|\bQ1\b/i;
 
 describe("readiness status", () => {
   it("is Ready when every coded safeguard is in place, and says that is not an authorization", () => {
@@ -251,7 +251,7 @@ describe("Summary section", () => {
     expect(body).not.toMatch(/\bApproved\b/);
     for (const phrase of APPROVAL_BANNED) expect(body).not.toContain(phrase);
     expect(body).not.toContain("________");
-    expect(body).not.toMatch(/The path is/);
+    expect(result).not.toHaveProperty("path");
 
     const steps = report.blocks.filter((block) => block.type === "step");
     const stop = steps.find((step) => step.text.toLowerCase().includes("prohibited"));

@@ -268,7 +268,7 @@ export const SECTIONS: FormSection[] = [
           { id: "none", label: "None of these" },
           { id: "unknown", label: "Unknown" },
         ],
-        help: "These choices are the Prohibited Uses in the Responsible AI Policy, Version 1.0, Date Issued 05/23/25, section Prohibited Uses (https://doit.maryland.gov/policies/ai/Pages/maryland-responsible-ai-policy.aspx), plus None of these and Unknown. In that policy, \u201coutlined above\u201d means the Unacceptable Risk tier on the same page. A listed use is recorded as prohibited. Unknown is not a confirmed prohibition. The report does not approve or reject the system.",
+        help: "These choices are the Prohibited Uses in the Responsible AI Policy, Version 1.0, Date Issued 05/23/25, section Prohibited Uses (https://doit.maryland.gov/policies/ai/Pages/maryland-responsible-ai-policy.aspx), plus None of these and Unknown. In that policy, \u201coutlined above\u201d means the Unacceptable Risk tier on the same page. If you select a listed use, the report shows a red flag: the agency must stop that use and consult DoIT. Unknown is not a confirmed prohibition. The report does not approve or reject the system.",
       },
       {
         id: "q8_areas",

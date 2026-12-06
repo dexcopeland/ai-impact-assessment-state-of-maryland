@@ -113,7 +113,7 @@ describe("report packaging", () => {
       expect(summary, item.status).toHaveLength(2);
       expect(summary[0], item.status).toBe(`Status: ${READINESS_LABEL[item.status]}.`);
       expect(summary.join(" "), item.status).not.toMatch(
-        /The path is|single most important reason|department classified|The risk level is High-risk|intake|\bQ1\b/i,
+        /\bpath\b|single most important reason|department classified|The risk level is High-risk|intake|\bQ1\b/i,
       );
       const report = buildReport(item.file);
       expect(report.checks.find((check) => check.id === "summary")?.ok, item.status).toBe(true);

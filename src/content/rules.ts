@@ -618,4 +618,8 @@ export const PROPOSED_RULES: { id: string; text: string }[] = [
     id: "threat-fit",
     text: "Proposed: Q22 shows only the threats that fit the Q6 answers. Prompt injection is limited to generative, chat, or document-retrieval systems. Poisoning is limited to systems that may be trained or fine-tuned on agency data. Unclear threats stay visible, including every threat when capabilities are Unknown or empty. A hidden threat is excluded because of the Q6 answers.",
   },
+  {
+    id: "readiness",
+    text: "Proposed: the status is Not ready when a prohibited use is selected or any C4–C12 item is Gap or any RP item is Not yet. It is Ready with conditions when an item is partial or another item is open, such as a cross-check, a follow-up, or the attestation. Otherwise it is Ready. No status authorizes deployment.",
+  },
 ];

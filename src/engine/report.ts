@@ -1506,8 +1506,7 @@ export function selfCheck(
         firstHeading?.text === SUMMARY_HEADING &&
         summaryText.startsWith(`Status: ${READINESS_LABEL[readiness(result)]}.`) &&
         summaryCount <= 3 &&
-        flagged === result.prohibited &&
-        !/The path is|single most important reason/.test(textValue),
+        flagged === result.prohibited,
       detail: `${summaryCount} sentences. Status: ${READINESS_LABEL[readiness(result)]}.`,
     },
     {
