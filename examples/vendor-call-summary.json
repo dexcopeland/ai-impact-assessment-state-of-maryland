@@ -157,21 +157,7 @@
       "soc2",
       "iso27001"
     ],
-    "product_in_scope": true,
     "attested": true,
-    "shortened": [
-      "st15a",
-      "st15b",
-      "st15d",
-      "st21d",
-      "st22",
-      "st22f"
-    ],
-    "softened_mitigations": [
-      "M-ENCRYPT",
-      "M-LOG",
-      "M-SEC"
-    ],
     "scope_statement": "CallNotes, the vendor product named in this assessment, is within the scope of the named certifications."
   }
 }

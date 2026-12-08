@@ -1,7 +1,7 @@
 import { RecheckAcknowledgement } from "../engine/recheck";
 import type { ChoiceDef, ItemStatus, StatementDef } from "./types";
 
-type Flag = "gate" | "date" | "ev" | "evopt";
+type Flag = "date" | "ev" | "evopt";
 
 function choice(
   value: string,
@@ -11,7 +11,6 @@ function choice(
   flag?: Flag,
 ): ChoiceDef {
   const row: ChoiceDef = { value, text, status, mitigation };
-  if (flag === "gate") row.setsGate = "G4";
   if (flag === "date") row.asks = "target_date";
   if (flag === "ev") {
     row.asks = "evidence";
@@ -61,26 +60,18 @@ export const STATEMENTS: StatementDef[] = [
     unknownStatus: gap,
     unknownMitigation: "M-REVIEW",
     rows: [
-      choice(
-        "none",
-        "No one reviews outputs. They take effect on their own.",
-        gap,
-        "M-REVIEW",
-        "gate",
-      ),
+      choice("none", "No one reviews outputs. They take effect on their own.", gap, "M-REVIEW"),
       choice(
         "after_only",
         "Staff look at outputs only after they take effect, or only when someone complains.",
         gap,
         "M-REVIEW",
-        "gate",
       ),
       choice(
         "sample",
         "Staff review a sample, or only flagged cases, before they take effect.",
         partial,
         "M-REVIEW",
-        "gate",
       ),
       choice(
         "planned",

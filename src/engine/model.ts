@@ -1,4 +1,4 @@
-import type { CertCreditSnapshot, ItemStatus, Timing, Track } from "../content/types";
+import type { CertCreditSnapshot, ItemStatus, Timing } from "../content/types";
 
 export interface ResolvedItem {
   instanceId: string;
@@ -17,7 +17,6 @@ export interface ResolvedItem {
   evidence: string;
   targetDate: string;
   feeds: string[];
-  track: Track;
   /** Hidden because the Q6 answers do not fit this threat. The saved statement is ignored. */
   q6Excluded?: boolean;
   /** An evidenced certificate covers this control. The status is one step softer and is not marked met. */
@@ -81,11 +80,9 @@ export interface Evaluation {
   prohibitedLabels: string[];
   /** Short names of the selected prohibited uses, for the red-flag finding. */
   prohibitedNames: string[];
-  area: { rights: boolean; safety: boolean; label: string };
+  area: { label: string };
   speech: boolean;
   gates: GateHit[];
-  dataLevel: string;
-  dataLevelLabel: string;
   suggestedLevel: string | null;
   overlays: string[];
   privacyTrack: boolean;

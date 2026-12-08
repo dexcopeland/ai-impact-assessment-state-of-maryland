@@ -1,22 +1,9 @@
-import {
-  ASSURANCES,
-  BUILDERS,
-  CAPABILITIES,
-  DEPLOYMENT,
-  HARM_TYPES,
-  HOSTING,
-  LEVELS,
-  METHODS,
-  PRIOR,
-  PROCUREMENT,
-  ROLES,
-  TARGETS,
-  labelOf,
-} from "../content/catalog";
+import { DEPLOYMENT, LEVELS, labelOf } from "../content/catalog";
 import {
   CRITERIA_META,
   DATA_TYPES,
   EVIDENCE_CHECK,
+  FIXED,
   G1_AREAS,
   G3_AREAS,
   G6_AREAS,
@@ -182,7 +169,6 @@ function resolveOne(def: StatementDef, instance: Instance, answers: Answers): Re
     evidence,
     targetDate,
     feeds: def.feeds,
-    track: def.track,
   };
 
   if (instance.q6Excluded) {
@@ -429,8 +415,6 @@ function deadline(answers: Answers): {
     };
   }
   const value = procurement(answers);
-  const noDate =
-    "The § 3.5-803(e) deadline depends on the procurement date; DoIT AI Governance will confirm it.";
   if (value === "before_2026_02_01") {
     const date = "1 July 2027";
     return {
@@ -460,8 +444,8 @@ function deadline(answers: Answers): {
   }
   return {
     date: null,
-    line: `Assessment deadline: ${noDate} [S2]`,
-    summary: noDate,
+    line: `Assessment deadline: ${FIXED.noDate} [S2]`,
+    summary: FIXED.noDate,
     followup: value === "unknown" || value === "",
   };
 }
@@ -823,7 +807,7 @@ export function evaluate(file: AnswerFile): Evaluation {
     if (id === "M-ONGOING") covers.add("C12");
     const quotes = trig
       .filter((item) => item.choiceText)
-      .slice(0, 2)
+      .slice(0, 1)
       .map((item) => ({
         q: item.legacyQ,
         text: `${item.context ? `${item.context}: ` : ""}${item.choiceText}`,
@@ -1080,11 +1064,9 @@ export function evaluate(file: AnswerFile): Evaluation {
     prohibited,
     prohibitedLabels,
     prohibitedNames,
-    area: { rights, safety, label: areaLabel },
+    area: { label: areaLabel },
     speech,
     gates,
-    dataLevel: level,
-    dataLevelLabel: LEVEL_LABEL[level] ?? level,
     suggestedLevel: suggestedHigher && suggested ? suggested : null,
     overlays: overlayLabels,
     privacyTrack: privacyTrack(answers),
@@ -1115,35 +1097,4 @@ function preferredBackup(q: number, kept: Set<string>): string {
 
 export function levelSafeguard(level: string): string {
   return LEVEL_SAFEGUARD[level] ?? LEVEL_SAFEGUARD.unknown ?? "";
-}
-
-export function optionLabel(
-  group:
-    | "builder"
-    | "role"
-    | "method"
-    | "hosting"
-    | "capability"
-    | "level"
-    | "prior"
-    | "procurement"
-    | "target"
-    | "harm"
-    | "assurance",
-  id: string,
-): string {
-  const table = {
-    builder: BUILDERS,
-    role: ROLES,
-    method: METHODS,
-    hosting: HOSTING,
-    capability: CAPABILITIES,
-    level: LEVELS,
-    prior: PRIOR,
-    procurement: PROCUREMENT,
-    target: TARGETS,
-    harm: HARM_TYPES,
-    assurance: ASSURANCES,
-  }[group];
-  return labelOf(table, id);
 }

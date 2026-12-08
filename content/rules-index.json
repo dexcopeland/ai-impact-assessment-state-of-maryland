@@ -28,50 +28,43 @@
           "value": "none",
           "status": "Gap",
           "mitigation": "M-REVIEW",
-          "asks": null,
-          "sets_gate": "G4"
+          "asks": null
         },
         {
           "value": "after_only",
           "status": "Gap",
           "mitigation": "M-REVIEW",
-          "asks": null,
-          "sets_gate": "G4"
+          "asks": null
         },
         {
           "value": "sample",
           "status": "Partial",
           "mitigation": "M-REVIEW",
-          "asks": null,
-          "sets_gate": "G4"
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partial",
           "mitigation": "M-REVIEW",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "every_unwritten",
           "status": "Partial",
           "mitigation": "M-REVIEW",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "every_written",
           "status": "Met",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-REVIEW",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -91,36 +84,31 @@
           "value": "cannot",
           "status": "Gap",
           "mitigation": "M-REVIEW",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "change_only",
           "status": "Partial",
           "mitigation": "M-REVIEW",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partial",
           "mitigation": "M-REVIEW",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "both",
           "status": "Met",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-REVIEW",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -139,36 +127,31 @@
           "value": "none",
           "status": "Gap",
           "mitigation": "M-REVIEW",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "sometimes",
           "status": "Partial",
           "mitigation": "M-REVIEW",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partial",
           "mitigation": "M-REVIEW",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "every",
           "status": "Met",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-REVIEW",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -187,43 +170,37 @@
           "value": "none",
           "status": "Not yet",
           "mitigation": "M-TRAIN",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "informal",
           "status": "Partly in place",
           "mitigation": "M-TRAIN",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partly in place",
           "mitigation": "M-TRAIN",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "partial_written",
           "status": "Partly in place",
           "mitigation": "M-TRAIN",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "full",
           "status": "In place",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Not yet",
           "mitigation": "M-TRAIN",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -242,36 +219,31 @@
           "value": "none",
           "status": "Gap",
           "mitigation": "M-NOTICE",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "general",
           "status": "Partial",
           "mitigation": "M-NOTICE",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partial",
           "mitigation": "M-NOTICE",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "at_decision",
           "status": "Met",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-NOTICE",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -290,36 +262,31 @@
           "value": "none",
           "status": "Gap",
           "mitigation": "M-NOTICE",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "general",
           "status": "Partial",
           "mitigation": "M-NOTICE",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partial",
           "mitigation": "M-NOTICE",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "set_path",
           "status": "Met",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-NOTICE",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -338,36 +305,31 @@
           "value": "none",
           "status": "Gap",
           "mitigation": "M-CONTEST",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "general",
           "status": "Partial",
           "mitigation": "M-CONTEST",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partial",
           "mitigation": "M-CONTEST",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "reviewed",
           "status": "Met",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-CONTEST",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -386,36 +348,31 @@
           "value": "none",
           "status": "Not yet",
           "mitigation": "M-DATAQ",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "informal",
           "status": "Partly in place",
           "mitigation": "M-DATAQ",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partly in place",
           "mitigation": "M-DATAQ",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "scheduled",
           "status": "In place",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Not yet",
           "mitigation": "M-DATAQ",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -434,36 +391,31 @@
           "value": "none",
           "status": "Not yet",
           "mitigation": "M-DATAQ",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "limited",
           "status": "Partly in place",
           "mitigation": "M-DATAQ",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partly in place",
           "mitigation": "M-DATAQ",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "logged",
           "status": "In place",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Not yet",
           "mitigation": "M-DATAQ",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -482,36 +434,31 @@
           "value": "too_wide",
           "status": "Not yet",
           "mitigation": "M-DATAQ",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partly in place",
           "mitigation": "M-DATAQ",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "trusted",
           "status": "Partly in place",
           "mitigation": "M-DATAQ",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "untrusted",
           "status": "In place",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Not yet",
           "mitigation": "M-DATAQ",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -530,43 +477,37 @@
           "value": "none",
           "status": "Gap",
           "mitigation": "M-ENCRYPT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "one",
           "status": "Partial",
           "mitigation": "M-ENCRYPT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partial",
           "mitigation": "M-ENCRYPT",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "agency_only",
           "status": "Partial",
           "mitigation": "M-ENCRYPT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "everywhere",
           "status": "Met",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-ENCRYPT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -585,36 +526,31 @@
           "value": "open",
           "status": "Gap",
           "mitigation": "M-ENCRYPT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "practice",
           "status": "Partial",
           "mitigation": "M-ENCRYPT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partial",
           "mitigation": "M-ENCRYPT",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "controls",
           "status": "Met",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-ENCRYPT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -633,36 +569,31 @@
           "value": "none",
           "status": "Gap",
           "mitigation": "M-PRIVACY",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "pta_progress",
           "status": "Partial",
           "mitigation": "M-PRIVACY",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "pia_open",
           "status": "Partial",
           "mitigation": "M-PRIVACY",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "done",
           "status": "Met",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-PRIVACY",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -681,29 +612,25 @@
           "value": "none",
           "status": "Partial",
           "mitigation": "M-PRIVACY",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "not_deleted",
           "status": "Partial",
           "mitigation": "M-PRIVACY",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "on_schedule",
           "status": "Met",
           "mitigation": null,
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-PRIVACY",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -722,36 +649,31 @@
           "value": "allowed",
           "status": "Gap",
           "mitigation": "M-NOTRAIN",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "silent",
           "status": "Gap",
           "mitigation": "M-NOTRAIN",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "requested",
           "status": "Partial",
           "mitigation": "M-NOTRAIN",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "banned",
           "status": "Met",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-NOTRAIN",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -770,36 +692,31 @@
           "value": "absent",
           "status": "Not yet",
           "mitigation": "M-CONTRACT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "requested",
           "status": "Partly in place",
           "mitigation": "M-CONTRACT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "draft",
           "status": "Partly in place",
           "mitigation": "M-CONTRACT",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "signed",
           "status": "In place",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Not yet",
           "mitigation": "M-CONTRACT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -818,36 +735,31 @@
           "value": "none",
           "status": "Not yet",
           "mitigation": "M-IMPACT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "talked",
           "status": "Partly in place",
           "mitigation": "M-IMPACT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "partial_list",
           "status": "Partly in place",
           "mitigation": "M-IMPACT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "written",
           "status": "In place",
           "mitigation": null,
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "unknown",
           "status": "Not yet",
           "mitigation": "M-IMPACT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -866,36 +778,31 @@
           "value": "vendor_only",
           "status": "Gap",
           "mitigation": "M-ACCURACY",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "informal",
           "status": "Partial",
           "mitigation": "M-ACCURACY",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partial",
           "mitigation": "M-ACCURACY",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "recorded",
           "status": "Met",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-ACCURACY",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -914,43 +821,37 @@
           "value": "none",
           "status": "Gap",
           "mitigation": "M-BIAS",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "vendor_claim",
           "status": "Gap",
           "mitigation": "M-BIAS",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partial",
           "mitigation": "M-BIAS",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "once",
           "status": "Partial",
           "mitigation": "M-BIAS",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "audited",
           "status": "Met",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-BIAS",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -969,36 +870,31 @@
           "value": "none",
           "status": "Gap",
           "mitigation": "M-ACCURACY",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "complaints",
           "status": "Partial",
           "mitigation": "M-ACCURACY",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partial",
           "mitigation": "M-ACCURACY",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "threshold",
           "status": "Met",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-ACCURACY",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -1017,36 +913,31 @@
           "value": "none",
           "status": "Not yet",
           "mitigation": "M-LOG",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "partial_fields",
           "status": "Partly in place",
           "mitigation": "M-LOG",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partly in place",
           "mitigation": "M-LOG",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "full",
           "status": "In place",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Not yet",
           "mitigation": "M-LOG",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -1065,36 +956,31 @@
           "value": "never",
           "status": "Not yet",
           "mitigation": "M-LOG",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "on_problem",
           "status": "Partly in place",
           "mitigation": "M-LOG",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "one_of",
           "status": "Partly in place",
           "mitigation": "M-LOG",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "both",
           "status": "In place",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Not yet",
           "mitigation": "M-LOG",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -1113,43 +999,37 @@
           "value": "none",
           "status": "Not yet",
           "mitigation": "M-SEC",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partly in place",
           "mitigation": "M-SEC",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "some",
           "status": "Partly in place",
           "mitigation": "M-SEC",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "all",
           "status": "In place",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "does_not_apply",
           "status": "In place",
           "mitigation": null,
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "unknown",
           "status": "Not yet",
           "mitigation": "M-SEC",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -1168,36 +1048,31 @@
           "value": "none",
           "status": "Not yet",
           "mitigation": "M-SEC",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partly in place",
           "mitigation": "M-SEC",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "untested",
           "status": "Partly in place",
           "mitigation": "M-SEC",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "tested",
           "status": "In place",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Not yet",
           "mitigation": "M-SEC",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -1216,36 +1091,31 @@
           "value": "none",
           "status": "Gap",
           "mitigation": "M-OWNER",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "named_only",
           "status": "Partial",
           "mitigation": "M-OWNER",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partial",
           "mitigation": "M-OWNER",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "yearly",
           "status": "Met",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Gap",
           "mitigation": "M-OWNER",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -1264,36 +1134,31 @@
           "value": "none",
           "status": "Not yet",
           "mitigation": "M-INCIDENT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "ad_hoc",
           "status": "Partly in place",
           "mitigation": "M-INCIDENT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partly in place",
           "mitigation": "M-INCIDENT",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "set",
           "status": "In place",
           "mitigation": null,
-          "asks": "evidence",
-          "sets_gate": null
+          "asks": "evidence"
         },
         {
           "value": "unknown",
           "status": "Not yet",
           "mitigation": "M-INCIDENT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -1312,36 +1177,31 @@
           "value": "inside",
           "status": "Not yet",
           "mitigation": "M-INCIDENT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "untold",
           "status": "Partly in place",
           "mitigation": "M-INCIDENT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "planned",
           "status": "Partly in place",
           "mitigation": "M-INCIDENT",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "told",
           "status": "In place",
           "mitigation": null,
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "unknown",
           "status": "Not yet",
           "mitigation": "M-INCIDENT",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -1360,8 +1220,7 @@
           "value": "ack",
           "status": "In place",
           "mitigation": null,
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     },
@@ -1380,36 +1239,31 @@
           "value": "none",
           "status": "Not yet",
           "mitigation": "M-CHANGE",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "draft",
           "status": "Partly in place",
           "mitigation": "M-CHANGE",
-          "asks": "target_date",
-          "sets_gate": null
+          "asks": "target_date"
         },
         {
           "value": "some",
           "status": "Partly in place",
           "mitigation": "M-CHANGE",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "full",
           "status": "In place",
           "mitigation": null,
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         },
         {
           "value": "unknown",
           "status": "Not yet",
           "mitigation": "M-CHANGE",
-          "asks": null,
-          "sets_gate": null
+          "asks": null
         }
       ]
     }

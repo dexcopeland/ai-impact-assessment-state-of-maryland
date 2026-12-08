@@ -14,7 +14,6 @@ export interface ChoiceDef {
   text: string;
   status: ItemStatus;
   mitigation: string | null;
-  setsGate?: "G4";
   asks?: "evidence" | "target_date";
   /** Proposed: required for criterion items, optional for recommended-practice items. */
   evidenceRequired?: boolean;
@@ -56,12 +55,8 @@ export type AnswerValue = string | string[];
 export interface CertCreditSnapshot {
   active: boolean;
   certs: string[];
-  /** True when the written in-scope statement is present. */
-  product_in_scope: boolean;
   /** True when the agency attested that results will be provided to DoIT on request. */
   attested: boolean;
-  shortened: string[];
-  softened_mitigations: string[];
   scope_statement: string;
 }
 

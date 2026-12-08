@@ -1,7 +1,6 @@
 import type { MitigationDef } from "./types";
 
 export const EVIDENCE_CHECK = {
-  proposed: true,
   minWords: 5,
   rejectExact: [
     "yes",
@@ -404,34 +403,30 @@ export const MITIGATION_BY_ID: Record<string, MitigationDef> = Object.fromEntrie
 export const CRITERIA_META: {
   id: string;
   name: string;
-  kind: "impact" | "status";
   controls: string[];
 }[] = [
-  { id: "C1", name: "Rights", kind: "impact", controls: ["AIRF-IMP-03"] },
-  { id: "C2", name: "Safety", kind: "impact", controls: ["AIRF-IMP-04"] },
-  { id: "C3", name: "Benefits and services", kind: "impact", controls: ["AIRF-IMP-03"] },
-  { id: "C4", name: "Decision and automation level", kind: "status", controls: ["AIRF-HUM-01"] },
-  { id: "C5", name: "Affected groups", kind: "status", controls: ["AIRF-IMP-06", "AIRF-HUM-02"] },
-  { id: "C6", name: "Bias testing", kind: "status", controls: ["AIRF-IMP-06"] },
-  { id: "C7", name: "Notice", kind: "status", controls: ["AIRF-HUM-02"] },
-  { id: "C8", name: "Contest and redress", kind: "status", controls: ["AIRF-HUM-03"] },
+  { id: "C1", name: "Rights", controls: ["AIRF-IMP-03"] },
+  { id: "C2", name: "Safety", controls: ["AIRF-IMP-04"] },
+  { id: "C3", name: "Benefits and services", controls: ["AIRF-IMP-03"] },
+  { id: "C4", name: "Decision and automation level", controls: ["AIRF-HUM-01"] },
+  { id: "C5", name: "Affected groups", controls: ["AIRF-IMP-06", "AIRF-HUM-02"] },
+  { id: "C6", name: "Bias testing", controls: ["AIRF-IMP-06"] },
+  { id: "C7", name: "Notice", controls: ["AIRF-HUM-02"] },
+  { id: "C8", name: "Contest and redress", controls: ["AIRF-HUM-03"] },
   {
     id: "C9",
     name: "Human oversight",
-    kind: "status",
     controls: ["AIRF-HUM-01", "AIRF-HUM-06"],
   },
   {
     id: "C10",
     name: "Data and privacy",
-    kind: "status",
     controls: ["AIRF-DAT-04", "AIRF-IMP-08", "AIRF-DAT-03"],
   },
-  { id: "C11", name: "Accuracy", kind: "status", controls: ["AIRF-TEV-02", "AIRF-TEV-04"] },
+  { id: "C11", name: "Accuracy", controls: ["AIRF-TEV-02", "AIRF-TEV-04"] },
   {
     id: "C12",
     name: "Accountability",
-    kind: "status",
     controls: ["AIRF-GOV-01", "AIRF-IMP-07", "AIRF-INC-04"],
   },
 ];
@@ -522,8 +517,6 @@ export const FIXED = {
     "This report also checks 8 recommended practices that cite MD-AIRF controls. Findings from those checks are recommendations.",
     "This report uses only the agency's answers. DoIT did not check them. The agency is responsible for their accuracy, as the respondent confirmed in the attestation.",
   ],
-  followupOpener:
-    "This section is your action list. For each risk, gap and mitigation in this report, it lists what to gather, who will likely lead the work, the questions to work through and what done looks like.",
   accuracy:
     "I confirm that the agency's answers are accurate and complete, and that the agency will update this assessment if anything changes.",
   acknowledge:

@@ -138,7 +138,6 @@ describe("draft storage", () => {
       });
       expect(loaded.answers.q16_cert_scope, legacy).toBeUndefined();
       expect(loaded.cert_credits?.active, legacy).toBe(false);
-      expect(loaded.cert_credits?.product_in_scope, legacy).toBe(false);
     }
     const written = normalizeFile({
       schema_version: SCHEMA_VERSION,
