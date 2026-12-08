@@ -32,7 +32,7 @@ import { RecheckAcknowledgement } from "./recheck";
 import { formatIsoDate, reportDateFromSaved } from "./dates";
 import { Ritm } from "./ritm";
 import { CERT_RESULTS_SENTENCE, certCreditSnapshot, creditedStatus } from "./credits";
-import { evaluate, levelSafeguard, optionLabel } from "./evaluate";
+import { evaluate, levelSafeguard } from "./evaluate";
 import type { Evaluation, LiveMitigation } from "./model";
 import { ackFor } from "./signoff";
 import {
@@ -720,7 +720,7 @@ function inventoryRows(answers: Answers, result: Evaluation): TableRow[] {
     ["Capabilities", capabilityValue],
     ["Purpose and intended uses", text(answers, "q7_purpose") || "No answer provided"],
     ["Impact assessment before deployment", priorValue],
-    ["Decision role", optionLabel("role", text(answers, "q10_role")) || "No answer provided"],
+    ["Decision role", labelOf(ROLES, text(answers, "q10_role")) || "No answer provided"],
     ["Summary of this impact assessment", summarySentences(result).join(" ")],
   ];
   return rows.map(([field, value]) => ({
@@ -988,7 +988,7 @@ function buildExecutive(
   blocks.push(
     block(
       "p",
-      `Decision role: ${optionLabel("role", text(answers, "q10_role")) || "No answer provided"}`,
+      `Decision role: ${labelOf(ROLES, text(answers, "q10_role")) || "No answer provided"}`,
       "answer",
     ),
   );

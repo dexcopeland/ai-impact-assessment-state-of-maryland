@@ -56,7 +56,6 @@ export class RecheckAcknowledgement {
       evidence: "",
       targetDate: "",
       feeds: def.feeds,
-      track: def.track,
     };
   }
 

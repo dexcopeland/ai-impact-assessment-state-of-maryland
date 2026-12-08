@@ -30,7 +30,6 @@ const index = {
       status: choice.status,
       mitigation: choice.mitigation,
       asks: choice.asks ?? null,
-      sets_gate: choice.setsGate ?? null,
     })),
   })),
   mitigations: MITIGATIONS.map((item) => ({

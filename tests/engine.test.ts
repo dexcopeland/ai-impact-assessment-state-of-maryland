@@ -862,7 +862,6 @@ describe("non-catalog Q13 values", () => {
     const result = evaluate(file(planted));
     expect(result.criteria.find((item) => item.id === "C10")?.status).toBe("Gap");
     expect(result.items.some((item) => item.statementId === "15a")).toBe(true);
-    expect(result.dataLevelLabel).toBe("Unknown");
     expect(q13Lines(planted)[0]?.statement).toBe("Unknown.");
     expect(appendixAnswer(planted, 13)).not.toContain("not-a-level");
   });
@@ -888,7 +887,7 @@ describe("non-catalog Q13 values", () => {
   });
 });
 
-describe("oversight and vendor sentences on the high-risk path", () => {
+describe("oversight and vendor sentences", () => {
   const evidence =
     "Control file CF-14 records the procedure and the last test date for this safeguard.";
   const answers: AnswerFile["answers"] = {

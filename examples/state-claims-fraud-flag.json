@@ -127,10 +127,7 @@
   "cert_credits": {
     "active": false,
     "certs": [],
-    "product_in_scope": false,
     "attested": false,
-    "shortened": [],
-    "softened_mitigations": [],
     "scope_statement": ""
   }
 }
