@@ -27,12 +27,11 @@ function SignControl({
   signId,
   onEdit,
 }: {
-  field: SignField;
+  field: SignField & { kind: "text" | "date" };
   signId: string;
   onEdit: SignoffEdit;
 }) {
   const id = `sign-${field.name}`;
-  if (field.kind === "signature") return <SignatureSpace />;
   if (field.kind === "date") {
     return (
       <DatePicker
@@ -80,7 +79,9 @@ function LeadSign({ block, onEdit }: { block: Block; onEdit: SignoffEdit }) {
       {block.text ? <p className="sign-label">{block.text}</p> : null}
       <div className="sign-inline">
         {fields
-          .filter((field) => field.kind !== "signature")
+          .filter(
+            (field): field is SignField & { kind: "text" | "date" } => field.kind !== "signature",
+          )
           .map((field) => (
             <Field key={field.name} className="sign-inline-item">
               <FieldLabel htmlFor={`sign-${field.name}`} className="sign-label">

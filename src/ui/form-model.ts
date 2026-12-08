@@ -1,5 +1,5 @@
 import type { Field } from "../content/form";
-import { CONTRACT_TERMS, RELATIONS, STATEMENT_BY_ID, THREATS } from "../content/statements";
+import { CONTRACT_TERMS, STATEMENT_BY_ID, THREATS } from "../content/statements";
 import type { Answers } from "../engine/answers";
 import { many } from "../engine/answers";
 import { threatApplies } from "../engine/visibility";
@@ -73,12 +73,4 @@ export function statementInstances(
     }));
   }
   return [{ key: `st${id}`, title: field.label }];
-}
-
-export function relationOptions(): typeof RELATIONS {
-  return RELATIONS;
-}
-
-export function statementDefinition(id: string | undefined) {
-  return STATEMENT_BY_ID[id ?? ""];
 }
