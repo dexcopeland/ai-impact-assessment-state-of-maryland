@@ -64,8 +64,6 @@ export interface SignField {
   lines: number;
   /** Widget width in points when the field should stay short. */
   width?: number;
-  /** Drawn inside a bordered box. */
-  boxed?: boolean;
   /** Prefilled text. Empty means the PDF and Word file keep a blank fillable field. */
   value?: string;
 }
@@ -311,16 +309,12 @@ export const NEXT_STEPS_HEADING = "Next steps";
 function sectionAnchor(text: string): string | undefined {
   if (text === SUMMARY_HEADING) return "sec_summary";
   if (text === NEXT_STEPS_HEADING) return "sec_next";
-  if (text.startsWith("Appendix:")) return "sec_appendix";
-  const match = /^(\d+)\./.exec(text);
-  return match ? `sec_${match[1]}` : undefined;
+  return undefined;
 }
 
 function labelAnchor(text: string): string | undefined {
   const check = /^((?:C|RP)\d+)\s/.exec(text);
   if (check) return `check_${check[1]}`;
-  const mitigation = /^M(\d+)\s/.exec(text);
-  if (mitigation) return `mit_${mitigation[1]}`;
   return undefined;
 }
 
@@ -379,7 +373,6 @@ function leadSign(file: AnswerFile): Block {
       kind: "text",
       lines: 1,
       width: 180,
-      boxed: true,
       value: signer.name,
     },
     {
@@ -388,7 +381,6 @@ function leadSign(file: AnswerFile): Block {
       kind: "text",
       lines: 1,
       width: 180,
-      boxed: true,
       value: signer.role,
     },
     {
@@ -397,7 +389,6 @@ function leadSign(file: AnswerFile): Block {
       kind: "text",
       lines: 1,
       width: 220,
-      boxed: true,
       value: signer.email,
     },
     {
@@ -406,7 +397,6 @@ function leadSign(file: AnswerFile): Block {
       kind: "date",
       lines: 1,
       width: 120,
-      boxed: true,
       value: signoff?.lead_date ?? "",
     },
     {
@@ -414,7 +404,6 @@ function leadSign(file: AnswerFile): Block {
       label: "Agency Lead signature",
       kind: "signature",
       lines: 2,
-      boxed: true,
     },
   ];
   return block("sign", "Agency Lead sign-off", "template", { fields, signId: "lead" });
@@ -1112,9 +1101,7 @@ function buildEvidence(
   blocks.push(block("h2", "Gates", "template", { anchor: "sec_4" }));
   for (const gate of GATE_CHECKS) {
     const hit = result.gates.find((item) => item.id === gate.id);
-    blocks.push(
-      block("label", `${gate.id} – ${gate.name}`, "template", { anchor: `gate_${gate.id}` }),
-    );
+    blocks.push(block("label", `${gate.id} – ${gate.name}`, "template"));
     blocks.push(block("field", `What was checked: ${gate.checked}`, "template"));
     blocks.push(
       block(

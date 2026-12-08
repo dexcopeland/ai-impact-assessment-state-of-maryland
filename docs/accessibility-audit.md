@@ -35,7 +35,7 @@ Scope: keyboard-only operation, screen-reader semantics, and the Word document h
 
 The automated checks cannot hear what a screen reader says. Run this checklist with NVDA and Chrome on the live site or `npm run preview`:
 
-1. **Statement sets.** Load the _High-risk: Benefits eligibility triage_ example, go to Risks and safeguards. With NVDA, Tab into a statement group and arrow through the options. Listen for: the statement title (legend), the "Pick the statement closest to today" hint once, then each option line.
+1. **Statement sets.** Load the _Fraud-risk flag on unemployment claims (state-built system)_ example, go to Risks and safeguards. With NVDA, Tab into a statement group and arrow through the options. Listen for: the statement title (legend), the "Pick the statement closest to today" hint once, then each option line.
 2. **Group-relation questions.** In Decisions and oversight, Tab to the affected-groups checkboxes. After checking a group, listen for the nested legend "How is {group} affected?" before its radio options.
 3. **Error summary on Continue.** Start a new assessment and press Save and continue with blanks. NVDA should announce the "Still blank" alert with the blank list, and focus should stay on the button so a second press continues. Note whether that rhythm is understandable or focus should move to the alert.
 4. **Focus after a section change.** Jump between sections from the rail and with Back. NVDA should read the new section heading each time.
