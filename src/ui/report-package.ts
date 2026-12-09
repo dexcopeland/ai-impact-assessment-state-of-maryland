@@ -1,4 +1,4 @@
-import { many, text } from "../engine/answers";
+import { many } from "../engine/answers";
 import { buildReport } from "../engine/report";
 import type { AnswerFile } from "../content/types";
 import { downloadBlob } from "./download";
@@ -9,10 +9,7 @@ export const ATTESTATION_DOWNLOAD =
   "Confirm the attestation before you download the report package. This block is a proposed rule. The on-screen draft is still available.";
 
 export function reportDownloadBlocked(file: AnswerFile): boolean {
-  return !(
-    text(file.answers, "q25_confirm") === "confirm" ||
-    many(file.answers, "q25_confirm").includes("confirm")
-  );
+  return !many(file.answers, "q25_confirm").includes("confirm");
 }
 
 export async function downloadReportPackage(file: AnswerFile): Promise<string> {

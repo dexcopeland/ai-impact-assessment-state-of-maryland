@@ -13,27 +13,22 @@ import {
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { Field as FormField } from "../content/form";
+import { RELATIONS, STATEMENT_BY_ID } from "../content/statements";
 import type { AnswerValue } from "../content/types";
 import type { Answers } from "../engine/answers";
 import { many, text } from "../engine/answers";
+import { Ritm } from "../engine/ritm";
 
 function raw(answers: Answers, key: string): string {
   const value = answers[key];
   return typeof value === "string" ? value : "";
 }
-import { Ritm } from "../engine/ritm";
 import { displayedSamePlace } from "../engine/visibility";
 import { DatePicker } from "./DatePicker";
 import { FieldGrid } from "./shell";
 import { GrowingTextarea } from "./GrowingTextarea";
 import { HelpTip } from "./HelpTip";
-import {
-  relationOptions,
-  roleWarning,
-  statementDefinition,
-  statementInstances,
-  toggleCheck,
-} from "./form-model";
+import { roleWarning, statementInstances, toggleCheck } from "./form-model";
 
 export function FieldControl({
   field,
@@ -331,7 +326,7 @@ function GroupsField({
                   aria-labelledby={`q9_rel__${option.id}-legend`}
                   onValueChange={(value) => onAnswer(`q9_rel__${option.id}`, value)}
                 >
-                  {relationOptions().map((relation) => {
+                  {RELATIONS.map((relation) => {
                     const relId = `q9_rel__${option.id}-${relation.id}`;
                     return (
                       <Field key={relation.id} orientation="horizontal" className="items-start">
@@ -361,7 +356,7 @@ function StatementField({
   answers: Answers;
   onAnswer: (key: string, value: AnswerValue) => void;
 }) {
-  const def = statementDefinition(field.statementId);
+  const def = STATEMENT_BY_ID[field.statementId ?? ""];
   if (!def) return null;
   const instances = statementInstances(field, answers);
   return (

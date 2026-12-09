@@ -646,12 +646,7 @@ export function appendixAnswer(answers: Answers, n: number): string {
     lines.push(...statementLines(answers, 23));
   }
   if (n === 24) lines.push(...statementLines(answers, 24));
-  if (n === 25)
-    lines.push(
-      many(answers, "q25_confirm").includes("confirm") || text(answers, "q25_confirm") === "confirm"
-        ? "I confirm"
-        : "",
-    );
+  if (n === 25) lines.push(many(answers, "q25_confirm").includes("confirm") ? "I confirm" : "");
   const joined = lines
     .map((line) => line.trim())
     .filter(Boolean)

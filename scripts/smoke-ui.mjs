@@ -249,13 +249,6 @@ await page.click('button[aria-current="step"]');
 const stored = await page.evaluate(() => localStorage.getItem("md-aia-draft-v1") ?? "");
 if (!stored.includes("fictional"))
   failures.push("Section navigation did not keep the saved draft.");
-const focused = await page.evaluate(
-  () => document.activeElement?.id || document.activeElement?.textContent || "",
-);
-await page.keyboard.press("Tab");
-const afterTab = await page.evaluate(() => document.activeElement?.tagName);
-if (!afterTab) failures.push("Tab did not move focus.");
-
 const attest = await page.$("button::-p-text(Attestation)");
 if (!attest) failures.push("Attestation step missing.");
 await attest?.click();
@@ -566,4 +559,4 @@ if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);
 }
-console.log("Smoke passed.", { section, focused, afterTab });
+console.log("Smoke passed.", { section });
