@@ -109,55 +109,41 @@ function leadLineCell(field: SignField, width: number): TableCell {
 }
 
 function leadTable(fields: SignField[]): Table {
-  const lineFields = fields.filter((field) => field.kind === "text" || field.kind === "date");
-  const signature = fields.find((field) => field.kind === "signature");
-  const columns = lineFields.length > 3 ? 2 : Math.max(lineFields.length, 1);
   const total = 9360;
-  const colWidth = Math.floor(total / columns);
-  const widths = Array.from({ length: columns }, (_, index) =>
-    index === columns - 1 ? total - colWidth * (columns - 1) : colWidth,
-  );
-  const rows: TableRow[] = [];
-  for (let index = 0; index < lineFields.length; index += columns) {
-    const slice = lineFields.slice(index, index + columns);
-    rows.push(
-      new TableRow({
-        cantSplit: true,
-        children: slice.map((field, cellIndex) =>
-          leadLineCell(field, widths[cellIndex] ?? colWidth),
-        ),
-      }),
-    );
-  }
-  rows.push(
+  const colWidth = Math.floor(total / 2);
+  const widths = [colWidth, total - colWidth];
+  const [name, title, email, date, signature] = fields;
+  const lineRow = (left: SignField, right: SignField) =>
     new TableRow({
       cantSplit: true,
-      children: [
-        new TableCell({
-          columnSpan: columns,
-          width: { size: total, type: WidthType.DXA },
-          borders: signBorders,
-          shading: { type: ShadingType.CLEAR, fill: REPORT_STYLE.shade },
-          margins: { top: 30, bottom: 40, left: 60, right: 60 },
-          children: [
-            new Paragraph({
-              spacing: { after: 20 },
-              children: [
-                run(signature?.label ?? "Signature", { size: BODY_HALF, bold: true, color: NAVY }),
-              ],
-            }),
-            new Paragraph({
-              children: signature ? [fieldMarker(signature)] : [run(" ", { size: BODY_HALF })],
-            }),
-          ],
-        }),
-      ],
-    }),
-  );
+      children: [leadLineCell(left, widths[0]), leadLineCell(right, widths[1])],
+    });
   return new Table({
     width: { size: total, type: WidthType.DXA },
     columnWidths: widths,
-    rows,
+    rows: [
+      lineRow(name, title),
+      lineRow(email, date),
+      new TableRow({
+        cantSplit: true,
+        children: [
+          new TableCell({
+            columnSpan: 2,
+            width: { size: total, type: WidthType.DXA },
+            borders: signBorders,
+            shading: { type: ShadingType.CLEAR, fill: REPORT_STYLE.shade },
+            margins: { top: 30, bottom: 40, left: 60, right: 60 },
+            children: [
+              new Paragraph({
+                spacing: { after: 20 },
+                children: [run(signature.label, { size: BODY_HALF, bold: true, color: NAVY })],
+              }),
+              new Paragraph({ children: [fieldMarker(signature)] }),
+            ],
+          }),
+        ],
+      }),
+    ],
   });
 }
 

@@ -126,7 +126,7 @@ You can open a section you have already reached, and any section that has no bla
 
 The browser keeps a working copy as you answer. The page says **Saved in this browser.**
 
-**Save draft** downloads an answers file to your computer. The name looks like `AIA-answers-Unemployment-Help-Chatbot.json`. Keep that file with your agency records. You need it to resume on another computer.
+**Save draft** downloads an answers file to your computer. The name looks like `AIA-answers-Unemployment-Help-Chatbot-fictional-.json`. Keep that file with your agency records. You need it to resume on another computer.
 
 The file records three version numbers: `schema_version`, `form_version`, and `rules_version`.
 
