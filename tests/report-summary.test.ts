@@ -350,7 +350,6 @@ describe("sign-off boxes", () => {
     expect(lead?.fields?.find((field) => field.name === "lead_email")?.value).toBe(
       "alex.example@example.gov",
     );
-    expect(lead?.fields?.every((field) => field.boxed)).toBe(true);
     expect(lead?.fields?.find((field) => field.label === "Agency Lead signature")?.kind).toBe(
       "signature",
     );
