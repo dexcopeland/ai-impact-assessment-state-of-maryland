@@ -1,5 +1,4 @@
 import pdfMake from "pdfmake/build/pdfmake.js";
-import pdfFonts from "pdfmake/build/vfs_fonts.js";
 import { formatIsoDate } from "../engine/dates";
 import {
   blockAnchors,
@@ -60,8 +59,8 @@ export function ensureFonts(): Promise<LoadedFaces> {
       loaded.map(([filename, bytes]) => [filename, bytesToBase64(bytes)]),
     );
     logoDataUrl = `data:image/jpeg;base64,${files["doit-header.jpg"]}`;
-    pdfMake.addVirtualFileSystem({ ...pdfFonts, ...files });
-    pdfMake.addFonts({
+    pdfMake.addVirtualFileSystem(files);
+    pdfMake.setFonts({
       [REPORT_STYLE.pdfFamily]: {
         normal: "LiberationSans-Regular.ttf",
         bold: "LiberationSans-Bold.ttf",
