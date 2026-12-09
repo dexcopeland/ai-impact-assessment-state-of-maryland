@@ -118,7 +118,7 @@ describe("PDF report", () => {
     expect(missing?.questions).toContain("Q8");
   });
 
-  it("adds fillable comment, name and signature fields and resolves internal links", async () => {
+  it("draws a signature widget, a date widget when blank, and filled name and email as text, and resolves internal links", async () => {
     const scenario = SCENARIOS.find((item) => item.id === "S02");
     expect(scenario).toBeTruthy();
     const report = buildReport(buildScenario(scenario!));

@@ -227,7 +227,6 @@ function signatureBox(fields: SignField[], faces: LoadedFaces, missing: Set<stri
 
 function signBox(block: Block, faces: LoadedFaces, missing: Set<string>): PdfContent[] {
   const fields = block.fields ?? [];
-  if (fields.length === 0) return [];
   const filled = fields.some((field) => shownValue(field).length > 180);
   const box = signatureBox(fields, faces, missing);
   const part = filled ? box : { unbreakable: true, stack: [box] };
