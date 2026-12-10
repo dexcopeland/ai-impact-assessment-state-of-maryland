@@ -34,7 +34,7 @@ import {
 
 type Screen = "home" | "form" | "report";
 
-const SAVE_FAILED = "This browser did not keep that draft. Use Save JSON file to keep it.";
+const SAVE_FAILED = "This browser did not keep that draft. Use Save draft to keep it.";
 
 function reachedFor(file: AnswerFile): number {
   return initialMaxReached(
