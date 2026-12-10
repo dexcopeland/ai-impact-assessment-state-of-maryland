@@ -43,22 +43,17 @@ const FONT_FILES = [
   "LiberationSans-Bold.ttf",
   "DejaVuSans.ttf",
   "DejaVuSans-Bold.ttf",
-  "doit-header.jpg",
 ] as const;
-
-async function fontBytes(filename: Parameters<typeof loadReportAsset>[0]): Promise<Uint8Array> {
-  return loadReportAsset(filename);
-}
 
 export function ensureFonts(): Promise<LoadedFaces> {
   fontsReady ??= (async () => {
     const loaded = await Promise.all(
-      FONT_FILES.map(async (filename) => [filename, await fontBytes(filename)] as const),
+      FONT_FILES.map(async (filename) => [filename, await loadReportAsset(filename)] as const),
     );
     const files = Object.fromEntries(
       loaded.map(([filename, bytes]) => [filename, bytesToBase64(bytes)]),
     );
-    logoDataUrl = `data:image/jpeg;base64,${files["doit-header.jpg"]}`;
+    logoDataUrl = `data:image/jpeg;base64,${bytesToBase64(await loadReportAsset("doit-header.jpg"))}`;
     pdfMake.addVirtualFileSystem(files);
     pdfMake.setFonts({
       [REPORT_STYLE.pdfFamily]: {
@@ -226,9 +221,8 @@ function signatureBox(fields: SignField[], faces: LoadedFaces, missing: Set<stri
 
 function signBox(block: Block, faces: LoadedFaces, missing: Set<string>): PdfContent[] {
   const fields = block.fields ?? [];
-  const filled = fields.some((field) => shownValue(field).length > 180);
   const box = signatureBox(fields, faces, missing);
-  const part = filled ? box : { unbreakable: true, stack: [box] };
+  const part = { unbreakable: true, stack: [box] };
   return [{ ...part, margin: [0, 2, 0, 1] }];
 }
 
