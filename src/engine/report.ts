@@ -944,7 +944,7 @@ function buildExecutive(
   banner(file, blocks);
   blocks.push(block("meta", `Response ID: ${result.responseId}`, "slot", { label: "Response ID" }));
   blocks.push(
-    block("meta", `Report date: ${reportDateFromSaved(file.saved_at).label}.`, "slot", {
+    block("meta", `Report date: ${reportDateFromSaved(file.saved_at)}.`, "slot", {
       label: "Report date",
     }),
   );
@@ -1205,7 +1205,7 @@ function buildSubmission(
   system: string,
 ): Block[] {
   const blocks: Block[] = [];
-  const when = reportDateFromSaved(file.saved_at).label;
+  const when = reportDateFromSaved(file.saved_at);
   blocks.push(block("h1", `Assessment Submission Record: ${system}`, "template"));
   banner(file, blocks);
   blocks.push(block("p", `AI system: ${system}`, "answer"));
@@ -1355,7 +1355,7 @@ export function buildReport(file: AnswerFile): ReportDoc {
     blocks,
     documents,
     systemName: system,
-    reportDate: reportDateFromSaved(file.saved_at).label,
+    reportDate: reportDateFromSaved(file.saved_at),
     checks: selfCheck(blocks, result, answers),
   };
 }

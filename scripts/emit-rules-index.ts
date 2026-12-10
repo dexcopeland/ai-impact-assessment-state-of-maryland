@@ -22,7 +22,6 @@ const index = {
     legacy_q: item.legacyQ,
     title: item.title,
     feeds: item.feeds,
-    timing: item.timing,
     track: item.track,
     proposed: item.proposed,
     choices: item.choices.map((choice) => ({

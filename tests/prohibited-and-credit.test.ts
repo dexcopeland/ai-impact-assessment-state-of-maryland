@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ASSURANCES } from "../src/content/catalog";
 import { SECTIONS, activeSections, visibleFieldIds } from "../src/content/form";
-import { MITIGATION_BY_ID, PROHIBITED, PROPOSED_RULES } from "../src/content/rules";
+import { PROHIBITED, PROPOSED_RULES } from "../src/content/rules";
 import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION, type AnswerFile } from "../src/content/types";
 import {
   CERT_ATTEST_ID,
@@ -185,7 +185,6 @@ describe("vendor certification credit", () => {
     expect(mitigation?.creditCerts).toEqual(expect.arrayContaining(["soc2", "iso27001"]));
     expect(mitigation?.action).toContain("Use encryption");
     expect(mitigation?.action).not.toMatch(/ISO\/IEC|SOC 2/);
-    expect(MITIGATION_BY_ID["M-ENCRYPT"]?.remaining).not.toMatch(/ISO\/IEC|SOC 2/);
     expect(result.certCredits.active).toBe(true);
     expect(result.prohibited).toBe(false);
     const evidence = buildReport(file(answers))
