@@ -132,7 +132,7 @@ The file records three version numbers: `schema_version`, `form_version`, and `r
 
 If you choose **Home** after you change an answer, the page asks whether to download the file first. The working copy in this browser stays either way. **Stay** returns you to the form.
 
-If this browser cannot store the draft, the page says: "This browser did not keep that draft. Use Save JSON file to keep it." Choose **Save draft** and keep the downloaded file.
+If this browser cannot store the draft, the page says: "This browser did not keep that draft. Use Save draft to keep it." Choose **Save draft** and keep the downloaded file.
 
 **Start a new assessment** clears the working copy in this browser. Download a file first if you still need those answers.
 
