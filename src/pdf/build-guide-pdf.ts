@@ -162,7 +162,7 @@ export interface GuidePdf {
 /** The user guide as a PDF, in the same letterhead, type, and frame as the report package. */
 export async function guideToPdfBytes(
   guide: Guide = GUIDE,
-  date: string = reportDateFromSaved(undefined).label,
+  date: string = reportDateFromSaved(undefined),
 ): Promise<GuidePdf> {
   const faces = await ensureFonts();
   const missing = new Set<string>();

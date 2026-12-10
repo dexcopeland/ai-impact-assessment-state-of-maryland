@@ -20,7 +20,6 @@
         "C4",
         "G4"
       ],
-      "timing": "TN",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -76,7 +75,6 @@
         "C9",
         "RP4"
       ],
-      "timing": "TN",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -119,7 +117,6 @@
       "feeds": [
         "C9"
       ],
-      "timing": "TN",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -162,7 +159,6 @@
       "feeds": [
         "RP4"
       ],
-      "timing": "TW",
       "track": "RP",
       "proposed": true,
       "choices": [
@@ -211,7 +207,6 @@
       "feeds": [
         "C7"
       ],
-      "timing": "TN",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -254,7 +249,6 @@
       "feeds": [
         "C8"
       ],
-      "timing": "TN",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -297,7 +291,6 @@
       "feeds": [
         "C8"
       ],
-      "timing": "TN",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -340,7 +333,6 @@
       "feeds": [
         "RP3"
       ],
-      "timing": "TW",
       "track": "RP",
       "proposed": true,
       "choices": [
@@ -383,7 +375,6 @@
       "feeds": [
         "RP3"
       ],
-      "timing": "TW",
       "track": "RP",
       "proposed": true,
       "choices": [
@@ -426,7 +417,6 @@
       "feeds": [
         "RP3"
       ],
-      "timing": "TW",
       "track": "RP",
       "proposed": true,
       "choices": [
@@ -469,7 +459,6 @@
       "feeds": [
         "C10"
       ],
-      "timing": "TN",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -518,7 +507,6 @@
       "feeds": [
         "C10"
       ],
-      "timing": "TN",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -561,7 +549,6 @@
       "feeds": [
         "C10"
       ],
-      "timing": "TN",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -604,7 +591,6 @@
       "feeds": [
         "C10"
       ],
-      "timing": "TN",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -641,7 +627,6 @@
       "feeds": [
         "C10"
       ],
-      "timing": "TC",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -684,7 +669,6 @@
       "feeds": [
         "RP2"
       ],
-      "timing": "TC",
       "track": "RP",
       "proposed": true,
       "choices": [
@@ -727,7 +711,6 @@
       "feeds": [
         "RP1"
       ],
-      "timing": "TW",
       "track": "RP",
       "proposed": true,
       "choices": [
@@ -770,7 +753,6 @@
       "feeds": [
         "C11"
       ],
-      "timing": "TW",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -813,7 +795,6 @@
       "feeds": [
         "C6"
       ],
-      "timing": "TW",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -862,7 +843,6 @@
       "feeds": [
         "C11"
       ],
-      "timing": "TW",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -905,7 +885,6 @@
       "feeds": [
         "RP6"
       ],
-      "timing": "TW",
       "track": "RP",
       "proposed": true,
       "choices": [
@@ -948,7 +927,6 @@
       "feeds": [
         "RP6"
       ],
-      "timing": "TW",
       "track": "RP",
       "proposed": true,
       "choices": [
@@ -991,7 +969,6 @@
       "feeds": [
         "RP5"
       ],
-      "timing": "TW",
       "track": "RP",
       "proposed": true,
       "choices": [
@@ -1040,7 +1017,6 @@
       "feeds": [
         "RP5"
       ],
-      "timing": "TW",
       "track": "RP",
       "proposed": true,
       "choices": [
@@ -1083,7 +1059,6 @@
       "feeds": [
         "C12"
       ],
-      "timing": "TW",
       "track": "C",
       "proposed": true,
       "choices": [
@@ -1126,7 +1101,6 @@
       "feeds": [
         "RP7"
       ],
-      "timing": "TW",
       "track": "RP",
       "proposed": true,
       "choices": [
@@ -1169,7 +1143,6 @@
       "feeds": [
         "RP7"
       ],
-      "timing": "TW",
       "track": "RP",
       "proposed": true,
       "choices": [
@@ -1212,7 +1185,6 @@
       "feeds": [
         "RP8"
       ],
-      "timing": "TW",
       "track": "RP",
       "proposed": true,
       "choices": [
@@ -1231,7 +1203,6 @@
       "feeds": [
         "RP8"
       ],
-      "timing": "TW",
       "track": "RP",
       "proposed": true,
       "choices": [
