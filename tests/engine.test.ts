@@ -675,7 +675,6 @@ describe("evaluation engine", () => {
     }
     const result = evaluate(answers);
     expect(result.wellAnswered).toBe(true);
-    expect(result.capApplied).toBe(true);
     const keptIds = result.mitigations.map((item) => item.id);
     expect(keptIds).toEqual(expect.arrayContaining(["M-REVIEW", "M-ACCURACY", "M-ONGOING"]));
     expect(keptIds).not.toContain("M-BIAS");

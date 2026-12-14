@@ -101,7 +101,6 @@ export interface Evaluation {
   mitigations: LiveMitigation[];
   followups: Followup[];
   wellAnswered: boolean;
-  capApplied: boolean;
   attestation: boolean;
   statusConflict: boolean;
   certCredits: CertCreditSnapshot;

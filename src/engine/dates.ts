@@ -24,12 +24,11 @@ export function formatIsoDate(value: string | undefined): string {
 }
 
 /** Report header date from the draft timestamp, in UTC so the same file prints the same day. */
-export function reportDateFromSaved(savedAt: string | undefined): { label: string; iso: string } {
+export function reportDateFromSaved(savedAt: string | undefined): string {
   const parsed = savedAt ? new Date(savedAt) : new Date();
   const date = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
   const year = date.getUTCFullYear();
   const month = date.getUTCMonth();
   const day = date.getUTCDate();
-  const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-  return { label: `${day} ${MONTHS[month]} ${year}`, iso };
+  return `${day} ${MONTHS[month]} ${year}`;
 }

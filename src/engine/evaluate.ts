@@ -512,20 +512,13 @@ function buildFollowups(items: ResolvedItem[], extra: Followup[]): Followup[] {
   return followups;
 }
 
-function applyCap(
-  list: LiveMitigation[],
-  items: ResolvedItem[],
-  well: boolean,
-): { kept: LiveMitigation[]; capApplied: boolean } {
+function applyCap(list: LiveMitigation[], items: ResolvedItem[], well: boolean): LiveMitigation[] {
   const ordered = MitigationPriority.sort(list, items);
   const ongoing = ordered.find((item) => item.id === "M-ONGOING");
   const rest = ordered.filter((item) => item.id !== "M-ONGOING");
-  if (!well || rest.length + (ongoing ? 1 : 0) <= 3) {
-    return { kept: ordered, capApplied: false };
-  }
+  if (!well || rest.length + (ongoing ? 1 : 0) <= 3) return ordered;
   const keptRest = rest.slice(0, ongoing ? 2 : 3);
-  const kept = MitigationPriority.sort(ongoing ? [...keptRest, ongoing] : keptRest, items);
-  return { kept, capApplied: true };
+  return MitigationPriority.sort(ongoing ? [...keptRest, ongoing] : keptRest, items);
 }
 
 export function evaluate(file: AnswerFile): Evaluation {
@@ -827,7 +820,7 @@ export function evaluate(file: AnswerFile): Evaluation {
     });
   }
   const capped = applyCap(live, items, wellAnswered);
-  const keptMitigationIds = new Set(capped.kept.map((item) => item.id));
+  const keptMitigationIds = new Set(capped.map((item) => item.id));
   const criteria: CriterionResult[] = [
     narrateTo("C1", rights ? "Impact: Yes" : "Impact: No", [], {
       areas: areaLabels(areas, RIGHTS_AREAS),
@@ -993,7 +986,7 @@ export function evaluate(file: AnswerFile): Evaluation {
     });
   }
   let followups = buildFollowups(items, extraFollow);
-  const keptIds = new Set(capped.kept.map((item) => item.id));
+  const keptIds = new Set(capped.map((item) => item.id));
   followups = followups.map((item) => ({
     ...item,
     mitigationId:
@@ -1081,10 +1074,9 @@ export function evaluate(file: AnswerFile): Evaluation {
       items.some((item) => item.unanswered && !item.notApplicable) || extraFollow.length > 0,
     crossChecks,
     items,
-    mitigations: capped.kept,
+    mitigations: capped,
     followups,
     wellAnswered,
-    capApplied: capped.capApplied,
     attestation: has(answers, "q25_confirm", "confirm"),
     statusConflict: conflict,
     certCredits: certCreditSnapshot(answers),

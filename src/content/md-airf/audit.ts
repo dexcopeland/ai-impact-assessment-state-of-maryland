@@ -49,12 +49,7 @@ export class MdAirfAudit {
         if (MdAirfCatalog.verifiedMappings(id).length === 0)
           problems.push(`${mitigation.id} cites ${id}, which has no verified mapping.`);
       }
-      const blob = [
-        mitigation.title,
-        mitigation.action,
-        mitigation.remaining,
-        ...mitigation.sources,
-      ].join("\n");
+      const blob = [mitigation.title, mitigation.action, ...mitigation.sources].join("\n");
       const hits = MdAirfAudit.clauseHits(blob);
       if (hits.length)
         problems.push(`${mitigation.id} has an ISO/IEEE clause reference: ${hits.join(", ")}.`);

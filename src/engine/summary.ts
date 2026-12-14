@@ -37,10 +37,6 @@ const FOLLOW_STEPS: Record<number, FollowStep> = {
   11: { link: "check_C9", text: "Name who reviews the output for C9." },
   13: { link: "check_C10", text: "Assign the data level for C10." },
   18: { link: "sec_4", text: "Record when the system was procured, as Section 4 uses that date." },
-  19: {
-    link: "sec_4",
-    text: "Record whether an impact assessment was done before deployment, as Section 4 states.",
-  },
 };
 
 export function plainName(name: string): string {

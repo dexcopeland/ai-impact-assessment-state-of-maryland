@@ -24,7 +24,6 @@ export interface StatementDef {
   legacyQ: number;
   title: string;
   feeds: string[];
-  timing: TimingProfile;
   track: Track;
   /** Statement wording is a proposal for DoIT review. */
   proposed: true;
@@ -41,7 +40,6 @@ export interface MitigationDef {
   owner: string;
   /** MD-AIRF control IDs. The action text is those controls' statements. */
   sources: string[];
-  remaining: string;
   /** True when this mitigation exists only because of recommended-practice items. */
   rpOnly: boolean;
   timing: TimingProfile;
