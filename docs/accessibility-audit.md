@@ -4,9 +4,9 @@ Scope: keyboard-only operation, screen-reader semantics, and the Word document h
 
 ## Automated evidence added in this pass
 
-- `scripts/smoke-ui.mjs` gained a keyboard-only pass: no mouse, only Tab, Enter, and arrows. It walks the skip link, loads an example through the select, presses Continue through every section, opens the draft report, and runs both downloads, asserting that focus lands on the section heading after each step. The same pass runs axe on the intake, a form section, and the report. Run `npm run preview`, then `npm run smoke` (needs Chrome).
+- `scripts/smoke-ui.mjs` gained a keyboard-only pass: no mouse, only Tab, Enter, and arrows. It walks the skip link, loads an example through the select, presses Continue through every section, opens the draft report, and runs both downloads, asserting that focus lands on the section heading after each step. The script also runs axe on the landing page, the guide, the start screen, the report, the Vendor certifications section, and the red-flag report. Run `npm run preview`, then `npm run smoke` (needs Chrome).
 - `tests/app.test.tsx` asserts the skip link points at a focusable `#main` and that question-card titles are real headings.
-- `tests/a11y.test.tsx` runs axe-core on the intake, a mid-form section, and the draft report, and fails on serious or critical violations.
+- `tests/a11y.test.tsx` runs axe-core on the landing page, the start screen, the guide, a mid-form section, and the report, and fails on serious or critical violations.
 - `tests/contrast.test.ts` checks the MDWDS token pairs the screens actually use.
 - `tests/docx.test.ts` asserts the Word file uses real heading styles — Title, Heading 1, Heading 2 — in document order.
 
