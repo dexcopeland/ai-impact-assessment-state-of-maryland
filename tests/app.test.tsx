@@ -37,11 +37,9 @@ interface LoadedExample {
   entry: { id: string; file: string };
   draft: AnswerFile;
   rawContent: unknown;
-  mitigations: number;
 }
 
-/** Pick the first example that leaves mitigations open, so the report has acks to edit. */
-function pickExampleWithAcks(): LoadedExample {
+function pickExampleWithMitigations(): LoadedExample {
   for (const entry of exampleIndex.groups.flatMap((group) => group.examples)) {
     const key = Object.keys(exampleModules).find((item) => item.endsWith(`/${entry.file}`));
     if (!key) throw new Error(`Missing example file ${entry.file}.`);
@@ -49,7 +47,7 @@ function pickExampleWithAcks(): LoadedExample {
     const draft = normalizeFile(rawContent);
     const { mitigations } = evaluate(draft);
     if (mitigations.length > 0) {
-      return { entry, draft, rawContent, mitigations: mitigations.length };
+      return { entry, draft, rawContent };
     }
   }
   throw new Error("No example carries unclosed mitigations.");
@@ -262,7 +260,7 @@ describe("AssessmentApp", () => {
 
   it("keeps every keystroke in the browser as the answers change", async () => {
     const user = userEvent.setup();
-    const loaded = pickExampleWithAcks();
+    const loaded = pickExampleWithMitigations();
     render(<AssessmentApp />);
     await uploadExample(user, loaded);
     await advanceTo(user, loaded, systemIndex(loaded));
@@ -354,7 +352,7 @@ describe("AssessmentApp", () => {
 
   it("offers the browser copy again after leaving, and restoring keeps the typed answers", async () => {
     const user = userEvent.setup();
-    const loaded = pickExampleWithAcks();
+    const loaded = pickExampleWithMitigations();
     render(<AssessmentApp />);
     await uploadExample(user, loaded);
     await advanceTo(user, loaded, systemIndex(loaded));
@@ -380,7 +378,7 @@ describe("AssessmentApp", () => {
 
   it("opens the draft report from a finished example and keeps the sign-off edits in the saved file", async () => {
     const user = userEvent.setup();
-    const loaded = pickExampleWithAcks();
+    const loaded = pickExampleWithMitigations();
     render(<AssessmentApp />);
     await uploadExample(user, loaded);
 

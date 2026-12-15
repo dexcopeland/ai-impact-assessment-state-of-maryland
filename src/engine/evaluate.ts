@@ -20,7 +20,7 @@ import { CONTRACT_TERMS, STATEMENT_BY_ID, THREATS } from "../content/statements"
 import type { AnswerFile, ItemStatus, StatementDef, Timing, TimingProfile } from "../content/types";
 import type { Answers } from "./answers";
 import { has, many, text } from "./answers";
-import { applyCertCredit, certCreditSnapshot, mitigationCreditCerts } from "./credits";
+import { applyCertCredit, mitigationCreditCerts } from "./credits";
 import { RecheckAcknowledgement } from "./recheck";
 import {
   areaLabels,
@@ -454,21 +454,6 @@ function gate(id: string, because: string): GateHit {
   return { id, because };
 }
 
-const preferred: Record<number, string[]> = {
-  10: ["M-REVIEW"],
-  11: ["M-REVIEW", "M-TRAIN"],
-  12: ["M-NOTICE", "M-CONTEST"],
-  13: ["M-PRIVACY", "M-ENCRYPT"],
-  14: ["M-DATAQ"],
-  15: ["M-ENCRYPT", "M-PRIVACY"],
-  16: ["M-NOTRAIN", "M-CONTRACT"],
-  20: ["M-IMPACT"],
-  21: ["M-BIAS", "M-ACCURACY", "M-LOG"],
-  22: ["M-SEC"],
-  23: ["M-OWNER", "M-INCIDENT"],
-  24: ["M-CHANGE"],
-};
-
 function buildFollowups(items: ResolvedItem[], extra: Followup[]): Followup[] {
   const byQ = new Map<number, string[]>();
   const add = (q: number, line: string) => {
@@ -506,7 +491,6 @@ function buildFollowups(items: ResolvedItem[], extra: Followup[]): Followup[] {
     followups.push({
       q,
       text: `Q${q}: ${detail}`,
-      mitigationId: preferred[q]?.[0] ?? null,
     });
   }
   return followups;
@@ -937,14 +921,12 @@ export function evaluate(file: AnswerFile): Evaluation {
     extraFollow.push({
       q: 1,
       text: "Q1: What is the ServiceNow request number (RITM) for this high-risk classification?",
-      mitigationId: null,
     });
   }
   if (level === "unknown") {
     extraFollow.push({
       q: 13,
       text: "Q13: What is the highest data level this AI system uses?",
-      mitigationId: "M-PRIVACY",
     });
   }
   const due = deadline(answers);
@@ -952,26 +934,22 @@ export function evaluate(file: AnswerFile): Evaluation {
     extraFollow.push({
       q: 18,
       text: "Q18: When was this AI system procured, or was it built by the State?",
-      mitigationId: null,
     });
   if (many(answers, "q7b_prohibited").includes("unknown") && !prohibited) {
     extraFollow.push({
       q: 7,
       text: "Q7: Does any prohibited use in the Responsible AI Policy apply?",
-      mitigationId: null,
     });
   }
   if (selectedGroups(answers).length === 0)
     extraFollow.push({
       q: 9,
       text: "Q9: Which groups of people are affected?",
-      mitigationId: null,
     });
   if (role === "unknown" || role === "")
     extraFollow.push({
       q: 10,
       text: "Q10: What role does the output play in decisions?",
-      mitigationId: "M-REVIEW",
     });
   if (
     gates.length > 0 &&
@@ -982,20 +960,9 @@ export function evaluate(file: AnswerFile): Evaluation {
     extraFollow.push({
       q: 11,
       text: "Q11: Which role reviews the output, and can that role change it or stop the AI system?",
-      mitigationId: "M-REVIEW",
     });
   }
-  let followups = buildFollowups(items, extraFollow);
-  const keptIds = new Set(capped.map((item) => item.id));
-  followups = followups.map((item) => ({
-    ...item,
-    mitigationId:
-      item.mitigationId && keptIds.has(item.mitigationId)
-        ? item.mitigationId
-        : item.mitigationId && keptIds.has(preferredBackup(item.q, keptIds))
-          ? preferredBackup(item.q, keptIds)
-          : null,
-  }));
+  const followups = buildFollowups(items, extraFollow);
 
   let prior: string | null = null;
   const priorValue = priorAssessment(answers);
@@ -1079,12 +1046,7 @@ export function evaluate(file: AnswerFile): Evaluation {
     wellAnswered,
     attestation: has(answers, "q25_confirm", "confirm"),
     statusConflict: conflict,
-    certCredits: certCreditSnapshot(answers),
   };
-}
-
-function preferredBackup(q: number, kept: Set<string>): string {
-  return (preferred[q] ?? []).find((id) => kept.has(id)) ?? "";
 }
 
 export function levelSafeguard(level: string): string {

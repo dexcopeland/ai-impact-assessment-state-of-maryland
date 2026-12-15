@@ -4,7 +4,6 @@ import type { Answers } from "../engine/answers";
 import { many, text } from "../engine/answers";
 import { dropLegacyScopeAnswer } from "../engine/credits";
 import { RecheckAcknowledgement } from "../engine/recheck";
-import { stampAssessment } from "../engine/draft-state";
 import { normalizeSignoff } from "../engine/signoff";
 import { downloadBlob } from "./download";
 
@@ -93,7 +92,7 @@ export function normalizeFile(value: unknown): AnswerFile {
   RecheckAcknowledgement.migrate(answers);
   dropLegacyScopeAnswer(answers);
   const signoff = normalizeSignoff(record.signoff);
-  return stampAssessment({
+  return {
     schema_version: SCHEMA_VERSION,
     form_version: String(record.form_version ?? FORM_VERSION),
     rules_version: RULES_VERSION,
@@ -102,7 +101,7 @@ export function normalizeFile(value: unknown): AnswerFile {
     example_label: typeof record.example_label === "string" ? record.example_label : undefined,
     answers,
     ...(signoff ? { signoff } : {}),
-  });
+  };
 }
 
 export function downloadJson(file: AnswerFile): void {

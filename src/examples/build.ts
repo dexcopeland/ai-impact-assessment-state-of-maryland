@@ -6,7 +6,6 @@ import {
   type StatementDef,
 } from "../content/types";
 import { STATEMENT_BY_ID } from "../content/statements";
-import { stampAssessment } from "../engine/draft-state";
 import { RecheckAcknowledgement } from "../engine/recheck";
 import { Ritm } from "../engine/ritm";
 import type { Answers } from "../engine/answers";
@@ -137,7 +136,7 @@ export function buildExample(spec: ExampleSpec): AnswerFile {
     }
   }
 
-  return stampAssessment({
+  return {
     schema_version: SCHEMA_VERSION,
     form_version: FORM_VERSION,
     rules_version: RULES_VERSION,
@@ -145,5 +144,5 @@ export function buildExample(spec: ExampleSpec): AnswerFile {
     example: true,
     example_label: "Example data. Fictional agency and AI system. Not a real assessment.",
     answers,
-  });
+  };
 }

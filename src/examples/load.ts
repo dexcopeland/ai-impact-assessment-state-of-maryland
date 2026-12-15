@@ -16,13 +16,6 @@ export interface ExampleGroup {
 }
 
 export interface ExampleIndex {
-  md_airf: {
-    name: string;
-    version: string;
-    commit: string;
-    status: "draft";
-    released: null;
-  };
   groups: ExampleGroup[];
 }
 

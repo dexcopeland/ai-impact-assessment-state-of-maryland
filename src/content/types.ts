@@ -49,25 +49,14 @@ export interface MitigationDef {
 
 export type AnswerValue = string | string[];
 
-/** Saved on the draft so a later report can name the certificate used as evidence. */
-export interface CertCreditSnapshot {
-  active: boolean;
-  certs: string[];
-  /** True when the agency attested that results will be provided to DoIT on request. */
-  attested: boolean;
-  scope_statement: string;
-}
-
 /**
  * One mitigation acknowledgment saved on an older draft.
  * The report no longer asks for these. A saved date can still fill a follow-up due date.
  */
 export interface MitigationAck {
   id: string;
-  choice: "" | "yes" | "no";
   /** Calendar date, yyyy-mm-dd. Empty when the lead has not picked one. */
   date: string;
-  comment: string;
 }
 
 /** Dates, comments, and any Agency Lead name typed on the draft. The signature is never stored. */
@@ -88,5 +77,4 @@ export interface AnswerFile {
   example_label?: string;
   answers: Record<string, AnswerValue>;
   signoff?: ReportSignoff;
-  cert_credits?: CertCreditSnapshot;
 }

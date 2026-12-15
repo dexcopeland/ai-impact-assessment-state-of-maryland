@@ -17,8 +17,7 @@ export function normalizeSignoff(value: unknown): ReportSignoff | undefined {
         const row = item as Partial<MitigationAck>;
         const id = textOf(row.id).trim();
         if (!id) return [];
-        const choice = row.choice === "yes" || row.choice === "no" ? row.choice : "";
-        return [{ id, choice, date: textOf(row.date), comment: textOf(row.comment) }];
+        return [{ id, date: textOf(row.date) }];
       })
     : [];
   return {

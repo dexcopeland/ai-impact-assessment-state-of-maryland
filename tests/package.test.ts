@@ -20,14 +20,19 @@ describe("report package", () => {
     delete file.answers.q3_lead_name;
     delete file.answers.q3_lead_role;
     delete file.answers.q3_email;
-    file.signoff = {
+    const signoff = {
       mitigations: [{ id: mitigation!.id, choice: "yes", date: "2026-12-01", comment }],
       lead_name: "Alex Example",
       lead_title: "Program director",
       lead_date: "2026-12-02",
     };
-    const saved = normalizeFile(JSON.parse(JSON.stringify(file)));
-    expect(saved.signoff).toEqual(file.signoff);
+    const saved = normalizeFile(JSON.parse(JSON.stringify({ ...file, signoff })));
+    expect(saved.signoff).toEqual({
+      mitigations: [{ id: mitigation!.id, date: "2026-12-01" }],
+      lead_name: "Alex Example",
+      lead_title: "Program director",
+      lead_date: "2026-12-02",
+    });
 
     const report = buildReport(saved);
     const executive = report.documents.find((item) => item.key === "executive");

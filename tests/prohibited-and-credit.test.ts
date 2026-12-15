@@ -9,6 +9,7 @@ import {
   CERT_RESULTS_SENTENCE,
   CREDITED_CERT_IDS,
   QUESTION_CONTROL,
+  certCreditSnapshot,
 } from "../src/engine/credits";
 import { evaluate } from "../src/engine/evaluate";
 import { appendixAnswer, buildReport } from "../src/engine/report";
@@ -185,7 +186,7 @@ describe("vendor certification credit", () => {
     expect(mitigation?.creditCerts).toEqual(expect.arrayContaining(["soc2", "iso27001"]));
     expect(mitigation?.action).toContain("Use encryption");
     expect(mitigation?.action).not.toMatch(/ISO\/IEC|SOC 2/);
-    expect(result.certCredits.active).toBe(true);
+    expect(certCreditSnapshot(answers).active).toBe(true);
     expect(result.prohibited).toBe(false);
     const evidence = buildReport(file(answers))
       .documents.find((item) => item.key === "evidence")
@@ -206,8 +207,8 @@ describe("vendor certification credit", () => {
         st15a: "none",
       };
       const result = evaluate(file(answers));
-      expect(result.certCredits.active, legacy).toBe(false);
-      expect(result.certCredits.scope_statement, legacy).toBe("");
+      expect(certCreditSnapshot(answers).active, legacy).toBe(false);
+      expect(certCreditSnapshot(answers).scope_statement, legacy).toBe("");
       expect(result.items.find((item) => item.statementId === "15a")?.credited).toBeUndefined();
       expect(visibleFieldIds(answers)).toContain("st15a");
     }
@@ -225,8 +226,8 @@ describe("vendor certification credit", () => {
     const result = evaluate(file({ ...named, st15a: "none" }));
     expect(result.items.find((item) => item.statementId === "15a")?.credited).toBeUndefined();
     expect(result.items.find((item) => item.statementId === "15a")?.status).toBe("Gap");
-    expect(result.certCredits.active).toBe(false);
-    expect(result.certCredits.attested).toBe(false);
+    expect(certCreditSnapshot(named).active).toBe(false);
+    expect(certCreditSnapshot(named).attested).toBe(false);
   });
 
   it("hides the certification section and grants no credit for a state-built system", () => {
@@ -247,10 +248,11 @@ describe("vendor certification credit", () => {
     expect(activeSections(stateBuilt).map((section) => section.id)).not.toContain("vendor-certs");
     expect(activeSections(stateBuilt).map((section) => section.id)).not.toContain("vendor-terms");
     const result = evaluate(file(stateBuilt));
-    expect(result.certCredits.active).toBe(false);
-    expect(result.certCredits.certs).toEqual([]);
-    expect(result.certCredits.attested).toBe(false);
-    expect(result.certCredits.scope_statement).toBe("");
+    const credit = certCreditSnapshot(stateBuilt);
+    expect(credit.active).toBe(false);
+    expect(credit.certs).toEqual([]);
+    expect(credit.attested).toBe(false);
+    expect(credit.scope_statement).toBe("");
     expect(result.items.find((item) => item.statementId === "15a")?.credited).toBeUndefined();
     expect(result.items.find((item) => item.statementId === "15a")?.status).toBe("Gap");
     const record = appendixAnswer(stateBuilt, 16);
@@ -276,8 +278,8 @@ describe("example certification credit", () => {
       expect(SECTIONS.flatMap((section) => missing(section, draft.answers))).toEqual([]);
     }
     const credited = buildExample(EXAMPLES.find((item) => item.id === "vendor-call-summary")!);
-    expect(credited.cert_credits?.active).toBe(true);
-    expect(credited.cert_credits?.attested).toBe(true);
+    expect(certCreditSnapshot(credited.answers).active).toBe(true);
+    expect(certCreditSnapshot(credited.answers).attested).toBe(true);
     expect(visibleFieldIds(credited.answers)).not.toContain("st15a");
     expect(visibleFieldIds(credited.answers)).toContain("st16a");
     expect(visibleFieldIds(credited.answers)).toContain("st11a");

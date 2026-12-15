@@ -123,11 +123,5 @@
       "ack"
     ],
     "st24b": "none"
-  },
-  "cert_credits": {
-    "active": false,
-    "certs": [],
-    "attested": false,
-    "scope_statement": ""
   }
 }

@@ -1,5 +1,4 @@
 import { ASSURANCES, labelOf } from "../content/catalog";
-import type { CertCreditSnapshot } from "../content/types";
 import type { Answers } from "./answers";
 import { has, many, text } from "./answers";
 import type { ResolvedItem } from "./model";
@@ -51,7 +50,6 @@ export const QUESTION_CONTROL: Record<string, string> = {
   st21e: "AIRF-MDL-07",
   st22: "AIRF-SDL-01",
   st22f: "AIRF-SDL-04",
-  st24a: "AIRF-INC-04",
 };
 
 /**
@@ -173,7 +171,7 @@ function statementFieldId(statementId: string): string {
   return `st${statementId}`;
 }
 
-export function certCreditSnapshot(answers: Answers): CertCreditSnapshot {
+export function certCreditSnapshot(answers: Answers) {
   const certs = selectedCertIds(answers);
   const active = certCreditActive(answers);
   const asked = certs.length > 0;

@@ -1,4 +1,4 @@
-import type { CertCreditSnapshot, ItemStatus, Timing } from "../content/types";
+import type { ItemStatus, Timing } from "../content/types";
 
 export interface ResolvedItem {
   instanceId: string;
@@ -51,7 +51,6 @@ export interface LiveMitigation {
 export interface Followup {
   q: number;
   text: string;
-  mitigationId: string | null;
 }
 
 export interface AnswerLine {
@@ -103,5 +102,4 @@ export interface Evaluation {
   wellAnswered: boolean;
   attestation: boolean;
   statusConflict: boolean;
-  certCredits: CertCreditSnapshot;
 }

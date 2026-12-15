@@ -150,14 +150,5 @@
       "ack"
     ],
     "st24b": "full"
-  },
-  "cert_credits": {
-    "active": true,
-    "certs": [
-      "soc2",
-      "iso27001"
-    ],
-    "attested": true,
-    "scope_statement": "CallNotes, the vendor product named in this assessment, is within the scope of the named certifications."
   }
 }

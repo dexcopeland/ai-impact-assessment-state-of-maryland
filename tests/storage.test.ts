@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { SCHEMA_VERSION } from "../src/content/types";
+import { certCreditSnapshot } from "../src/engine/credits";
 import { autosave, autoload, clearAutosave, emptyFile, normalizeFile } from "../src/ui/storage";
 
 /** The tests run in node, where there is no real localStorage. */
@@ -129,6 +130,7 @@ describe("draft storage", () => {
     for (const legacy of ["yes", "no", "unknown", " Yes "]) {
       const loaded = normalizeFile({
         schema_version: SCHEMA_VERSION,
+        cert_credits: { active: true, certs: ["soc2"], attested: true, scope_statement: legacy },
         answers: {
           q5_builder: "vendor_product",
           q16_assurances: ["soc2"],
@@ -137,10 +139,12 @@ describe("draft storage", () => {
         },
       });
       expect(loaded.answers.q16_cert_scope, legacy).toBeUndefined();
-      expect(loaded.cert_credits?.active, legacy).toBe(false);
+      expect(loaded, legacy).not.toHaveProperty("cert_credits");
+      expect(certCreditSnapshot(loaded.answers).active, legacy).toBe(false);
     }
     const written = normalizeFile({
       schema_version: SCHEMA_VERSION,
+      cert_credits: { active: false, certs: [], attested: false, scope_statement: "" },
       answers: {
         q5_builder: "vendor_product",
         q16_assurances: ["soc2"],
@@ -149,6 +153,7 @@ describe("draft storage", () => {
       },
     });
     expect(written.answers.q16_cert_scope).toContain("CaseQueue");
-    expect(written.cert_credits?.active).toBe(true);
+    expect(written).not.toHaveProperty("cert_credits");
+    expect(certCreditSnapshot(written.answers).active).toBe(true);
   });
 });
