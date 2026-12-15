@@ -2,8 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
-
 :root {
   color-scheme: light;
   /* Official MDWDS colors. Gold and cyan fail as text or thin lines on white;
