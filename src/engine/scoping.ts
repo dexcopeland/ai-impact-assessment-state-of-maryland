@@ -52,9 +52,7 @@ export class ScopingAudit {
       (threat) => threat.id,
     );
     const mitigations = result.mitigations.map((item) => item.id);
-    const followups = result.followups.map(
-      (item) => `${item.q}:${item.mitigationId ?? ""}:${item.text}`,
-    );
+    const followups = result.followups.map((item) => `${item.q}:${item.text}`);
     const report = [5, 6, 13].map((n) => appendixAnswer(answers, n));
     return JSON.stringify({ sections, fields, threats, mitigations, followups, report });
   }
