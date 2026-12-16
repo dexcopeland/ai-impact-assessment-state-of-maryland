@@ -92,7 +92,6 @@ export function stampDraft(file: AnswerFile, now = new Date().toISOString()): An
   });
 }
 
-/** Snapshot the draft the moment the user leaves the current question or section. */
 export function persistAdvance(
   file: AnswerFile,
   save: (file: AnswerFile) => boolean,

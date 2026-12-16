@@ -1,7 +1,6 @@
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MdAirfCatalog } from "../src/content/md-airf/catalog";
 import { evaluate } from "../src/engine/evaluate";
 import { followSteps, summarySentences } from "../src/engine/summary";
 import { EXAMPLES, EXAMPLE_GROUP_LABELS } from "../src/examples/catalog";
@@ -39,13 +38,6 @@ async function main(): Promise<void> {
     join(root, "index.json"),
     `${JSON.stringify(
       {
-        md_airf: {
-          name: "MD-AIRF",
-          version: MdAirfCatalog.version(),
-          commit: MdAirfCatalog.COMMIT,
-          status: "draft",
-          released: MdAirfCatalog.released(),
-        },
         groups,
       },
       null,
