@@ -51,7 +51,6 @@ export interface LiveMitigation {
 export interface Followup {
   q: number;
   text: string;
-  mitigationId: string | null;
 }
 
 export interface AnswerLine {

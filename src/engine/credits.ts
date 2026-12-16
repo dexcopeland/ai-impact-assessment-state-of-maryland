@@ -51,7 +51,6 @@ export const QUESTION_CONTROL: Record<string, string> = {
   st21e: "AIRF-MDL-07",
   st22: "AIRF-SDL-01",
   st22f: "AIRF-SDL-04",
-  st24a: "AIRF-INC-04",
 };
 
 /**
