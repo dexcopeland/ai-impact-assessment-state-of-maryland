@@ -97,7 +97,6 @@ function fill(template: string, slots: Record<string, string>): string {
   return filled
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\s+\./g, ".")
-    .replace(/ \./g, ".")
     .trim();
 }
 
@@ -134,17 +133,6 @@ export function statementLines(items: ResolvedItem[]): AnswerLine[] {
     ),
     creditCerts: item.credited ? [...(item.creditCerts ?? [])] : [],
   }));
-}
-
-export function quoteFromLines(lines: AnswerLine[]): string {
-  if (lines.length === 0) return "No answer provided";
-  return lines
-    .map((item) => {
-      const evidence = item.evidence ? ` Evidence: ${item.evidence}` : "";
-      const dated = item.targetDate ? ` Target date: ${item.targetDate}.` : "";
-      return `${item.label}: ${item.statement}${evidence}${dated}`;
-    })
-    .join(" ");
 }
 
 export function q8Lines(answers: Answers): AnswerLine[] {

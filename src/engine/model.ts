@@ -43,7 +43,7 @@ export interface LiveMitigation {
   timing: Timing;
   rpOnly: boolean;
   covers: string[];
-  quotes: { q: number; text: string }[];
+  quote?: { q: number; text: string };
   /** An evidenced certificate covers this safeguard. The action text stays the MD-AIRF statement. */
   creditCerts?: string[];
 }
@@ -67,8 +67,6 @@ export interface CriterionResult {
   name: string;
   status: string;
   found: string;
-  /** Plain join of the answer lines, kept for checks. The report renders answerLines instead. */
-  quote: string;
   qRefs: string;
   answerLines: AnswerLine[];
 }

@@ -18,7 +18,6 @@ function live(id: string, overrides: Partial<LiveMitigation> = {}): LiveMitigati
     timing: "Before deployment",
     rpOnly: MITIGATIONS.find((item) => item.id === id)?.rpOnly ?? false,
     covers: [],
-    quotes: [],
     ...overrides,
   };
 }

@@ -227,12 +227,20 @@ describe("evaluation engine", () => {
     expect(c9?.found).toContain("Power to change or stop");
     expect(c9?.found).not.toContain("cannot change outputs");
     expect(c9?.found).not.toContain("written procedure");
-    expect(c9?.quote).toContain("cannot change outputs");
-    expect(c9?.quote).not.toContain("written procedure");
-    expect(c9?.quote).not.toContain(".;");
+    expect(c9?.answerLines.some((line) => line.statement.includes("cannot change outputs"))).toBe(
+      true,
+    );
+    expect(c9?.answerLines.some((line) => line.statement.includes("written procedure"))).toBe(
+      false,
+    );
+    expect(
+      c9?.answerLines.some((line) => line.statement.includes(".;") || line.evidence.includes(".;")),
+    ).toBe(false);
     const rp4 = result.rp.find((item) => item.id === "RP4");
     expect(rp4?.status).toBe("Not yet");
-    expect(rp4?.quote).toContain("cannot change outputs");
+    expect(rp4?.answerLines.some((line) => line.statement.includes("cannot change outputs"))).toBe(
+      true,
+    );
     expect(rp4?.found).not.toContain("cannot change outputs");
   });
 
@@ -245,16 +253,30 @@ describe("evaluation engine", () => {
     const c3 = result.criteria.find((item) => item.id === "C3");
     expect(c9?.found).toContain("Human oversight is in place");
     expect(c9?.found).not.toContain("following a written procedure");
-    expect(c9?.quote).toContain("following a written procedure");
-    expect(c9?.quote).toContain("Evidence:");
+    expect(
+      c9?.answerLines.some((line) => line.statement.includes("following a written procedure")),
+    ).toBe(true);
+    expect(c9?.answerLines.some((line) => line.evidence.length > 0)).toBe(true);
     expect(rp1?.found).toContain("in writing");
     expect(rp1?.found).not.toContain("A written analysis covers foreseeable misuse");
-    expect(rp1?.quote).toContain("A written analysis covers foreseeable misuse");
+    expect(
+      rp1?.answerLines.some((line) =>
+        line.statement.includes("A written analysis covers foreseeable misuse"),
+      ),
+    ).toBe(true);
     expect(c2?.found).toContain("Safety is not affected");
-    expect(c2?.quote).toContain("Benefits or public services");
-    expect(c2?.quote).not.toContain("No statement was selected");
-    expect(c3?.quote).toContain("Benefits or public services");
-    expect(c3?.quote).not.toContain("No statement was selected");
+    expect(
+      c2?.answerLines.some((line) => line.statement.includes("Benefits or public services")),
+    ).toBe(true);
+    expect(
+      c2?.answerLines.some((line) => line.statement.includes("No statement was selected")),
+    ).toBe(false);
+    expect(
+      c3?.answerLines.some((line) => line.statement.includes("Benefits or public services")),
+    ).toBe(true);
+    expect(
+      c3?.answerLines.some((line) => line.statement.includes("No statement was selected")),
+    ).toBe(false);
     const report = buildReport(buildScenario(scenario!));
     const body = report.blocks.map((block) => block.text).join("\n");
     expect(body).not.toContain(".;");
@@ -724,8 +746,12 @@ describe("evaluation engine", () => {
     const c5 = named.criteria.find((item) => item.id === "C5");
     expect(c5?.status).toBe("Met");
     expect(c5?.answerLines.map((line) => line.label)).toContain("People with disabilities");
-    expect(c5?.quote).toContain("affected only in general");
-    expect(c5?.quote).not.toContain("No answer provided");
+    expect(
+      c5?.answerLines.some((line) => line.statement.includes("affected only in general")),
+    ).toBe(true);
+    expect(c5?.answerLines.some((line) => line.statement.includes("No answer provided"))).toBe(
+      false,
+    );
     expect(named.mitigations.some((item) => item.id === "M-ACCESS" || item.id === "M-LANG")).toBe(
       false,
     );

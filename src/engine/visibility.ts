@@ -39,10 +39,6 @@ export function dataLevel(answers: Answers): string {
   return LEVELS.some((item) => item.id === raw) ? raw : "unknown";
 }
 
-export function vendorInvolved(answers: Answers): boolean {
-  return text(answers, "q5_builder") !== "state_built";
-}
-
 /** A vendor product, including one the agency changed. State-built and outside-model builds are not. */
 export function vendorProduct(answers: Answers): boolean {
   const builder = text(answers, "q5_builder");
@@ -89,7 +85,7 @@ export function showStatement(id: string, answers: Answers): boolean {
   if (id === "14c") return has(answers, "q6_capabilities", "retrieves_documents");
   if (id === "15a") return dataLevel(answers) !== "L1";
   if (id === "15c") return privacyTrack(answers);
-  if (id === "16a" || id === "16b") return vendorInvolved(answers);
+  if (id === "16a" || id === "16b") return procurementApplicable(answers);
   return true;
 }
 
@@ -114,7 +110,7 @@ function poisoningApplies(answers: Answers): boolean {
   if (capabilitiesUnclear(answers) || methodUnclear(answers)) return true;
   const caps = capabilities(answers);
   if (caps.some((id) => GENERATIVE.has(id))) return true;
-  if (vendorInvolved(answers) && text(answers, "st16a") === "allowed") return true;
+  if (procurementApplicable(answers) && text(answers, "st16a") === "allowed") return true;
   const method = text(answers, "q6_method");
   if (
     designFacts(answers).includes("public_inputs_only") &&

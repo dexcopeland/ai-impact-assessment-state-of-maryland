@@ -47,13 +47,13 @@ import {
 import {
   dataLevel,
   deployment,
+  deploymentAsksUse,
   priorAssessment,
   processingPlace,
   procurementApplicable,
   selectedGroups,
   statusConflict,
   threatApplies,
-  vendorInvolved,
   vendorProduct,
 } from "./visibility";
 
@@ -588,7 +588,7 @@ export function appendixAnswer(answers: Answers, n: number): string {
     lines.push(...statementLines(answers, 15));
   }
   if (n === 16) {
-    if (!vendorInvolved(answers))
+    if (!procurementApplicable(answers))
       lines.push("Not applicable. Built by the State with no outside model or vendor.");
     if (vendorProduct(answers)) {
       push(
@@ -656,7 +656,7 @@ export function appendixAnswer(answers: Answers, n: number): string {
 
 function riskLine(mit: LiveMitigation): string {
   const covers = mit.covers.length ? ` (${mit.covers.join(", ")})` : "";
-  const quote = mit.quotes[0];
+  const quote = mit.quote;
   const statement = quote
     ? `Q${quote.q}, ${quote.text.replace(/[.]+$/, "")}`
     : "The answers leave this safeguard open";
@@ -671,9 +671,8 @@ function riskLine(mit: LiveMitigation): string {
 }
 
 function inventoryB5(answers: Answers): string {
-  const status = deployment(answers);
   const start = text(answers, "q19_start");
-  if (status !== "pilot" && status !== "live" && start === "") return FIXED.notDeployed;
+  if (!deploymentAsksUse(answers) && start === "") return FIXED.notDeployed;
   const prior = labelOf(PRIOR, priorAssessment(answers)) || "not answered";
   return `Use started ${start || "start date not given"}. Impact assessment before deployment: ${prior}.`;
 }
@@ -693,8 +692,7 @@ function inventoryRows(answers: Answers, result: Evaluation): TableRow[] {
     builder === "state_built"
       ? "Not applicable. Built by the State."
       : vendorParts.join(", ") || labelOf(BUILDERS, builder) || "No answer provided";
-  const status = deployment(answers);
-  const priorAsked = status === "pilot" || status === "live" || statusConflict(answers);
+  const priorAsked = deploymentAsksUse(answers) || statusConflict(answers);
   const priorValue = priorAsked
     ? labelOf(PRIOR, priorAssessment(answers)) || "No answer provided"
     : "Not applicable. Use has not started.";
