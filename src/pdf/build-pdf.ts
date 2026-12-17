@@ -326,7 +326,7 @@ function alertColors(variant: Block["variant"]): { edge: string; fill: string; b
   }
 }
 
-/** Tinted background, 4 pt colored edge, ink text. The edge color is a fill, not text. */
+/** Tinted background, 4 pt colored edge, ink text. */
 function alertBox(block: Block, faces: LoadedFaces, missing: Set<string>): PdfContent {
   const colors = alertColors(block.variant);
   return {

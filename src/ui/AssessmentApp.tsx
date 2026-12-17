@@ -138,8 +138,7 @@ export function AssessmentApp() {
     commit(next);
   }
 
-  function editSignoff(signId: string, fieldName: string, value: string): void {
-    if (signId !== "lead") return;
+  function editSignoff(_signId: string, fieldName: string, value: string): void {
     const next = structuredClone(fileRef.current);
     const signoff = ensureSignoff(next);
     if (fieldName === "lead_name") {

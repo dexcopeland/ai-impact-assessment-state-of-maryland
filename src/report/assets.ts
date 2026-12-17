@@ -2,7 +2,7 @@
  * Report fonts, the DoIT letterhead, and other files the PDFs embed.
  * Each URL is a static `new URL(...)` so the browser build emits the file.
  * Node tests read the file URL from disk. The fs import stays dynamic so the
- * browser bundle does not pull in node:fs. That is a platform split, not a cycle.
+ * browser bundle does not pull in node:fs.
  */
 
 const REPORT_ASSETS = {

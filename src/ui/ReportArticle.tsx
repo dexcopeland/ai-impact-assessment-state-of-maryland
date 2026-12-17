@@ -75,7 +75,7 @@ function LeadSign({ block, onEdit }: { block: Block; onEdit: SignoffEdit }) {
   const signId = block.signId ?? "";
   const signature = fields.find((field) => field.kind === "signature");
   return (
-    <section className="sign-box" id={signId === "lead" ? "lead-signoff" : undefined}>
+    <section className="sign-box">
       {block.text ? <p className="sign-label">{block.text}</p> : null}
       <div className="sign-inline">
         {fields
@@ -93,9 +93,7 @@ function LeadSign({ block, onEdit }: { block: Block; onEdit: SignoffEdit }) {
       </div>
       {signature ? (
         <>
-          <p className="sign-label" id="lead-signature-label">
-            {signature.label}
-          </p>
+          <p className="sign-label">{signature.label}</p>
           <p className="sign-hint">
             Leave this blank. Sign it by hand on the printed copy, or in the PDF.
           </p>
