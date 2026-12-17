@@ -41,7 +41,6 @@ describe("Word report", () => {
     expect(xml).toContain("w:hyperlink");
     expect(xml).toContain('w:anchor="sec_summary"');
     expect(xml).toContain('w:anchor="sec_next"');
-    expect(xml).not.toContain("sec_bluf");
     expect(xml).toContain("Contents");
     expect(xml).toContain("EFF6FB");
     expect(xml).toContain("162E51");

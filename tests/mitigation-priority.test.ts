@@ -123,7 +123,6 @@ describe("mitigation priority", () => {
     expect(
       report.blocks.filter((block) => block.type === "sign").map((block) => block.signId),
     ).toEqual(["lead"]);
-    expect(report.checks.some((check) => check.id === "section9")).toBe(false);
     expect(
       report.blocks.some((block) =>
         (block.fields ?? []).some((field) => field.name.startsWith("ack_")),

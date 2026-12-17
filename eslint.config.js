@@ -47,7 +47,10 @@ export default tseslint.config(
   },
 
   // Accessibility in the actual UI markup.
-  jsxA11y.flatConfigs.recommended,
+  {
+    ...jsxA11y.flatConfigs.recommended,
+    files: ["src/**/*.tsx"],
+  },
 
   // shadcn-generated components export variant builders alongside the component;
   // they are not screens, so the fast-refresh export rule does not apply to them.

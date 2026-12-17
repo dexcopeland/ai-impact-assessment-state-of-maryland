@@ -13,16 +13,6 @@ import { sectionStepLabel } from "../src/ui/form-model";
 import { HashRoute } from "../src/ui/route";
 import { normalizeFile } from "../src/ui/storage";
 
-// jsdom has no ResizeObserver; the sticky-header effect needs the constructor to exist.
-class ResizeObserverStub {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-if (!globalThis.ResizeObserver) {
-  globalThis.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
-}
-
 const exampleIndex = indexJson as {
   groups: { examples: { id: string; file: string }[] }[];
 };
@@ -72,7 +62,6 @@ function systemIndex(loaded: LoadedExample): number {
   return index;
 }
 
-/** The per-section headings, in the order the app shows them for this draft. */
 function sectionNames(loaded: LoadedExample): string[] {
   return activeSections(loaded.draft.answers).map((section, index) =>
     sectionHeading(index, section.title),
