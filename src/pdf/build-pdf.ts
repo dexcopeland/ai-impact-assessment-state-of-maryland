@@ -133,7 +133,7 @@ function marker(name: string, width: number): PdfContent {
   return {
     width,
     stack: [
-      { text: " ", id: `fld_${name}`, fontSize: 11, margin: [1, 1, 0, 0] },
+      { text: " ", id: `fld_${name}`, fontSize: REPORT_STYLE.bodyPt, margin: [1, 1, 0, 0] },
       {
         canvas: [
           {
@@ -174,7 +174,7 @@ function labeledValue(
   const valueRun = typeof painted === "string" ? [{ text: painted }] : painted;
   return {
     text: [{ text: `${label}: `, bold: true }, ...valueRun],
-    fontSize: 11,
+    fontSize: REPORT_STYLE.bodyPt,
     margin: [4, 4, 4, 1],
   };
 }
@@ -190,7 +190,13 @@ function signatureBox(fields: SignField[], faces: LoadedFaces, missing: Set<stri
     else {
       stack.push({
         columns: [
-          { width: "auto", text: label, bold: true, fontSize: 11, margin: [4, 4, 3, 0] },
+          {
+            width: "auto",
+            text: label,
+            bold: true,
+            fontSize: REPORT_STYLE.bodyPt,
+            margin: [4, 4, 3, 0],
+          },
           marker(field.name, field.width ?? 140),
         ],
         columnGap: 2,
@@ -202,11 +208,16 @@ function signatureBox(fields: SignField[], faces: LoadedFaces, missing: Set<stri
     stack.push({
       text: paint(signature.label, faces, missing),
       bold: true,
-      fontSize: 11,
+      fontSize: REPORT_STYLE.bodyPt,
       color: `#${REPORT_STYLE.navy}`,
       margin: [4, 6, 4, 0],
     });
-    stack.push({ text: " ", id: `fld_${signature.name}`, fontSize: 11, margin: [4, 0, 4, 20] });
+    stack.push({
+      text: " ",
+      id: `fld_${signature.name}`,
+      fontSize: REPORT_STYLE.bodyPt,
+      margin: [4, 0, 4, 20],
+    });
   }
   return {
     table: {
@@ -326,7 +337,7 @@ function alertColors(variant: Block["variant"]): { edge: string; fill: string; b
   }
 }
 
-/** Tinted background, 4 pt colored edge, ink text. The edge color is a fill, not text. */
+/** Tinted background, 4 pt colored edge, ink text. */
 function alertBox(block: Block, faces: LoadedFaces, missing: Set<string>): PdfContent {
   const colors = alertColors(block.variant);
   return {

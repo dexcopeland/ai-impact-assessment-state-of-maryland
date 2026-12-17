@@ -11,7 +11,7 @@ import {
 } from "../engine/report";
 import { DatePicker } from "./DatePicker";
 
-export type SignoffEdit = (signId: string, fieldName: string, value: string) => void;
+export type SignoffEdit = (fieldName: string, value: string) => void;
 
 function fieldLabel(field: SignField): string {
   if (field.kind === "text" && field.label.startsWith("Title")) return "Title";
@@ -24,11 +24,9 @@ function SignatureSpace() {
 
 function SignControl({
   field,
-  signId,
   onEdit,
 }: {
   field: SignField & { kind: "text" | "date" };
-  signId: string;
   onEdit: SignoffEdit;
 }) {
   const id = `sign-${field.name}`;
@@ -38,7 +36,7 @@ function SignControl({
         id={id}
         className="sign-date w-auto min-w-44"
         value={/^\d{4}-\d{2}-\d{2}$/.test(field.value ?? "") ? (field.value ?? "") : ""}
-        onChange={(value) => onEdit(signId, field.name, value)}
+        onChange={(value) => onEdit(field.name, value)}
       />
     );
   }
@@ -62,7 +60,7 @@ function SignControl({
         autoCapitalize={field.name === "lead_email" ? "off" : undefined}
         autoCorrect={field.name === "lead_email" ? "off" : undefined}
         value={field.value ?? ""}
-        onChange={(event) => onEdit(signId, field.name, event.target.value)}
+        onChange={(event) => onEdit(field.name, event.target.value)}
       />
     );
   }
@@ -72,10 +70,9 @@ function SignControl({
 
 function LeadSign({ block, onEdit }: { block: Block; onEdit: SignoffEdit }) {
   const fields = block.fields ?? [];
-  const signId = block.signId ?? "";
   const signature = fields.find((field) => field.kind === "signature");
   return (
-    <section className="sign-box" id={signId === "lead" ? "lead-signoff" : undefined}>
+    <section className="sign-box">
       {block.text ? <p className="sign-label">{block.text}</p> : null}
       <div className="sign-inline">
         {fields
@@ -87,15 +84,13 @@ function LeadSign({ block, onEdit }: { block: Block; onEdit: SignoffEdit }) {
               <FieldLabel htmlFor={`sign-${field.name}`} className="sign-label">
                 {fieldLabel(field)}
               </FieldLabel>
-              <SignControl field={field} signId={signId} onEdit={onEdit} />
+              <SignControl field={field} onEdit={onEdit} />
             </Field>
           ))}
       </div>
       {signature ? (
         <>
-          <p className="sign-label" id="lead-signature-label">
-            {signature.label}
-          </p>
+          <p className="sign-label">{signature.label}</p>
           <p className="sign-hint">
             Leave this blank. Sign it by hand on the printed copy, or in the PDF.
           </p>

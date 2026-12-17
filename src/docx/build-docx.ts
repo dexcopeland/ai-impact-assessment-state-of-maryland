@@ -109,7 +109,7 @@ function leadLineCell(field: SignField, width: number): TableCell {
 }
 
 function leadTable(fields: SignField[]): Table {
-  const total = 9360;
+  const total = CONTENT_DXA;
   const colWidth = Math.floor(total / 2);
   const widths = [colWidth, total - colWidth];
   const [name, title, email, date, signature] = fields;
