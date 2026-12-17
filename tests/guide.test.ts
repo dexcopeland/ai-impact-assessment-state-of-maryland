@@ -24,7 +24,6 @@ async function pdfText(bytes: Uint8Array) {
   };
 }
 
-/** Every sentence of the guide as plain text, with no Markdown. */
 function guidePlain(): string {
   return GUIDE.nodes
     .flatMap((node) => {

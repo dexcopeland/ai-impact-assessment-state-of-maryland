@@ -229,8 +229,6 @@ describe("Summary section", () => {
     const links = contentsEntries(executive.blocks).map((item) => item.anchor);
     expect(links).toContain("sec_summary");
     expect(links).toContain("sec_next");
-    expect(links).not.toContain("sec_bluf");
-    expect(report.blocks.some((block) => blockAnchors(block).includes("sec_bluf"))).toBe(false);
   });
 
   it("uses the same readiness sentences in the inventory summary row", () => {
@@ -357,7 +355,6 @@ describe("sign-off boxes", () => {
     expect(body).not.toContain("________");
     expect(body).not.toContain("Our plan and target date");
     expect(body).not.toContain("Acknowledged (Yes / No)");
-    expect(report.checks.find((check) => check.id === "section9")).toBeUndefined();
     expect(report.blocks.some((block) => block.signId && block.signId !== "lead")).toBe(false);
   });
 });

@@ -9,15 +9,6 @@ import { RecheckAcknowledgement } from "../src/engine/recheck";
 import { FormScreen } from "../src/ui/screens";
 import { FieldGrid } from "../src/ui/shell";
 
-class ResizeObserverStub {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-if (!globalThis.ResizeObserver) {
-  globalThis.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
-}
-
 function draft(answers: AnswerFile["answers"]): AnswerFile {
   return {
     schema_version: SCHEMA_VERSION,

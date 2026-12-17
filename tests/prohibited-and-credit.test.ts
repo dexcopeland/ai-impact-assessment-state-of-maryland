@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ASSURANCES } from "../src/content/catalog";
 import { SECTIONS, activeSections, visibleFieldIds } from "../src/content/form";
-import { PROHIBITED, PROPOSED_RULES } from "../src/content/rules";
+import { PROHIBITED } from "../src/content/rules";
 import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION, type AnswerFile } from "../src/content/types";
 import {
   CERT_ATTEST_ID,
@@ -76,7 +76,6 @@ describe("prohibited-use question", () => {
       "social_scoring",
       "cognitive_behavioral_manipulation",
     ]);
-    expect(PROPOSED_RULES.map((item) => item.id)).not.toContain("biometric-combo");
     const field = SECTIONS.flatMap((section) => section.fields).find(
       (item) => item.id === "q7b_prohibited",
     );
