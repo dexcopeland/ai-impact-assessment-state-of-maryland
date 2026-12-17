@@ -1663,6 +1663,5 @@
       "text": "Proposed: the status is Not ready when a prohibited use is selected or any C4–C12 item is Gap or any RP item is Not yet. It is Ready with conditions when an item is partial or another item is open, such as a cross-check, a follow-up, or the attestation. Otherwise it is Ready. No status authorizes deployment."
     }
   ],
-  "fixed_paragraphs": 3,
   "findings_version": "1.2.0"
 }

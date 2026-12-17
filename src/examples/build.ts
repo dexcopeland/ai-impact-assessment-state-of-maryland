@@ -17,7 +17,7 @@ export interface ExampleSpec {
   group: "state" | "vendor";
   title: string;
   description: string;
-  profile: "strong" | "thin";
+  profile: "strong";
   agency: string;
   unit: string;
   system: string;
@@ -32,17 +32,8 @@ export interface ExampleSpec {
 
 const SAVED_AT = "2026-11-02T00:00:00.000Z";
 
-function defaultValue(profile: ExampleSpec["profile"], def: StatementDef): string {
-  switch (profile) {
-    case "thin":
-      return "unknown";
-    case "strong":
-      return strongest(def);
-    default: {
-      const unexpected: never = profile;
-      throw new Error(`Unknown example profile ${unexpected}.`);
-    }
-  }
+function defaultValue(def: StatementDef): string {
+  return strongest(def);
 }
 
 function strongest(def: StatementDef): string {
@@ -116,7 +107,7 @@ export function buildExample(spec: ExampleSpec): AnswerFile {
     const def = STATEMENT_BY_ID[instance.statementId];
     if (!def) throw new Error(`Missing statement ${instance.statementId}.`);
     const override = spec.statements?.[instance.key];
-    const value = override ?? defaultValue(spec.profile, def);
+    const value = override ?? defaultValue(def);
     const choice = def.choices.find((item) => item.value === value);
     if (!choice)
       throw new Error(`${spec.id} ${instance.key} is not a choice of ${def.id}: ${value}`);
