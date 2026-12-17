@@ -46,10 +46,9 @@ import {
 } from "./summary";
 import {
   dataLevel,
-  deployment,
+  deploymentAsksUse,
   priorAssessment,
   processingPlace,
-  procurementApplicable,
   selectedGroups,
   statusConflict,
   threatApplies,
@@ -605,12 +604,12 @@ export function appendixAnswer(answers: Answers, n: number): string {
   }
   if (n === 17) push("Deployment status", labelOf(DEPLOYMENT, text(answers, "q17_status")));
   if (n === 18) {
-    if (!procurementApplicable(answers))
+    if (!vendorInvolved(answers))
       lines.push("Not applicable. Built by the State with no vendor and no outside model.");
     else push("Procurement", labelOf(PROCUREMENT, text(answers, "q18_procured")));
   }
   if (n === 19) {
-    const asked = deployment(answers) === "pilot" || deployment(answers) === "live";
+    const asked = deploymentAsksUse(answers);
     if (!asked && !statusConflict(answers)) {
       lines.push("Impact assessment before deployment: Not applicable. Use has not started.");
     } else {
@@ -656,10 +655,7 @@ export function appendixAnswer(answers: Answers, n: number): string {
 
 function riskLine(mit: LiveMitigation): string {
   const covers = mit.covers.length ? ` (${mit.covers.join(", ")})` : "";
-  const quote = mit.quotes[0];
-  const statement = quote
-    ? `Q${quote.q}, ${quote.text.replace(/[.]+$/, "")}`
-    : "The answers leave this safeguard open";
+  const statement = mit.quote ?? "The answers leave this safeguard open";
   if (mit.id === "M-ONGOING") {
     return `Ongoing checks cover the safeguards this report adds or the answers already describe, including yearly reassessment${covers}.`;
   }
@@ -671,9 +667,8 @@ function riskLine(mit: LiveMitigation): string {
 }
 
 function inventoryB5(answers: Answers): string {
-  const status = deployment(answers);
   const start = text(answers, "q19_start");
-  if (status !== "pilot" && status !== "live" && start === "") return FIXED.notDeployed;
+  if (!deploymentAsksUse(answers) && start === "") return FIXED.notDeployed;
   const prior = labelOf(PRIOR, priorAssessment(answers)) || "not answered";
   return `Use started ${start || "start date not given"}. Impact assessment before deployment: ${prior}.`;
 }
@@ -693,8 +688,7 @@ function inventoryRows(answers: Answers, result: Evaluation): TableRow[] {
     builder === "state_built"
       ? "Not applicable. Built by the State."
       : vendorParts.join(", ") || labelOf(BUILDERS, builder) || "No answer provided";
-  const status = deployment(answers);
-  const priorAsked = status === "pilot" || status === "live" || statusConflict(answers);
+  const priorAsked = deploymentAsksUse(answers) || statusConflict(answers);
   const priorValue = priorAsked
     ? labelOf(PRIOR, priorAssessment(answers)) || "No answer provided"
     : "Not applicable. Use has not started.";

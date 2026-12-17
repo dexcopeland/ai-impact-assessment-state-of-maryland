@@ -23,10 +23,12 @@ import { assuranceSelected, certCreditActive, shortenedFieldIds } from "../engin
 import { RecheckAcknowledgement } from "../engine/recheck";
 import { Ritm } from "../engine/ritm";
 import {
+  deploymentAsksUse,
   selectedGroups,
   showProcessingPlace,
   showStatement,
   threatApplies,
+  vendorInvolved,
   vendorProduct,
 } from "../engine/visibility";
 
@@ -60,9 +62,6 @@ const leadKnown = (answers: Answers) => {
 };
 const notState = (answers: Answers) =>
   text(answers, "q5_builder") !== "state_built" && text(answers, "q5_builder") !== "";
-const stateBuilt = (answers: Answers) => text(answers, "q5_builder") === "state_built";
-const inPilotOrLive = (answers: Answers) =>
-  text(answers, "q17_status") === "pilot" || text(answers, "q17_status") === "live";
 
 export function samePlaceLabel(answers: Answers): string {
   const place = labelOf(HOSTING, text(answers, "q6_hosting"));
@@ -611,7 +610,7 @@ export const SECTIONS: FormSection[] = [
         label: "When was it procured?",
         required: true,
         options: PROCUREMENT,
-        show: (answers) => !stateBuilt(answers),
+        show: vendorInvolved,
         help: "Hidden when who built it is Built by the State, with no vendor and no outside model. Unknown uses the no-date sentence. That option is proposed.",
       },
       {
@@ -619,7 +618,7 @@ export const SECTIONS: FormSection[] = [
         legacyQ: 19,
         type: "date",
         label: "When did use start?",
-        show: inPilotOrLive,
+        show: deploymentAsksUse,
         help: "Shown for Pilot and Live. A start date saved with Planning or Procuring still flags a conflict when an older file is loaded.",
       },
       {
@@ -629,7 +628,7 @@ export const SECTIONS: FormSection[] = [
         label: "Was an impact assessment done before deployment?",
         required: true,
         options: PRIOR,
-        show: inPilotOrLive,
+        show: deploymentAsksUse,
         help: "Shown for Pilot and Live. Planning and Procuring are Not applicable. A saved answer stays in the file and is ignored.",
       },
     ],

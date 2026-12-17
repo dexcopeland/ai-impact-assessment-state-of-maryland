@@ -56,7 +56,6 @@ import {
   outsideYes,
   priorAssessment,
   privacyTrack,
-  procurementApplicable,
   threatApplies,
   procurement,
   selectedGroups,
@@ -231,11 +230,6 @@ function itemsOf(items: ResolvedItem[], id: string): ResolvedItem[] {
   return items.filter((item) => item.statementId === id && !item.notApplicable);
 }
 
-function asRp(status: ItemStatus): ItemStatus {
-  if (status === "Met" || status === "Partial" || status === "Gap") return toRp(status);
-  return status;
-}
-
 function statusRank(status: ItemStatus, reported: string): number {
   const reportedIsRp =
     reported === "Not yet" ||
@@ -243,7 +237,7 @@ function statusRank(status: ItemStatus, reported: string): number {
     reported === "In place" ||
     reported === "Not applicable";
   const order = reportedIsRp ? RP_ORDER : C_ORDER;
-  const mapped = reportedIsRp ? asRp(status) : status;
+  const mapped = reportedIsRp ? toRp(status) : status;
   const index = order.indexOf(mapped);
   return index === -1 ? order.length : index;
 }
@@ -260,7 +254,7 @@ function drivingItems(items: ResolvedItem[], reported: string): ResolvedItem[] {
     reported === "In place" ||
     reported === "Not applicable";
   const exact = weakestItems.filter(
-    (item) => (reportedIsRp ? asRp(item.status) : item.status) === reported,
+    (item) => (reportedIsRp ? toRp(item.status) : item.status) === reported,
   );
   return exact.length > 0 ? exact : weakestItems;
 }
@@ -400,7 +394,7 @@ function deadline(answers: Answers): {
   summary: string;
   followup: boolean;
 } {
-  if (!procurementApplicable(answers)) {
+  if (!vendorInvolved(answers)) {
     const status = labelOf(DEPLOYMENT, deployment(answers)) || "not given";
     const start = text(answers, "q19_start");
     const timing = start
@@ -782,13 +776,13 @@ export function evaluate(file: AnswerFile): Evaluation {
       if (c4 !== "Met") covers.add("C4");
     }
     if (id === "M-ONGOING") covers.add("C12");
-    const quotes = trig
-      .filter((item) => item.choiceText)
-      .slice(0, 1)
-      .map((item) => ({
-        q: item.legacyQ,
-        text: `${item.context ? `${item.context}: ` : ""}${item.choiceText}`,
-      }));
+    const picked = trig.find((item) => item.choiceText);
+    const quote = picked
+      ? `Q${picked.legacyQ}, ${picked.context ? `${picked.context}: ` : ""}${picked.choiceText}`.replace(
+          /[.]+$/,
+          "",
+        )
+      : undefined;
     const creditCerts = mitigationCreditCerts(id, trig, answers);
     live.push({
       id,
@@ -799,7 +793,7 @@ export function evaluate(file: AnswerFile): Evaluation {
       timing: pickTiming(def.timing, answers, conflict),
       rpOnly: def.rpOnly,
       covers: [...covers],
-      quotes,
+      ...(quote ? { quote } : {}),
       ...(creditCerts.length > 0 ? { creditCerts } : {}),
     });
   }
@@ -1051,5 +1045,5 @@ export function evaluate(file: AnswerFile): Evaluation {
 }
 
 export function levelSafeguard(level: string): string {
-  return LEVEL_SAFEGUARD[level] ?? LEVEL_SAFEGUARD.unknown ?? "";
+  return LEVEL_SAFEGUARD[level] ?? "";
 }
