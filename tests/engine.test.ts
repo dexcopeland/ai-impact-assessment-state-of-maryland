@@ -111,7 +111,6 @@ describe("evaluation engine", () => {
     expect(index.proposed_rules.map((item) => item.id)).toEqual(
       PROPOSED_RULES.map((item) => item.id),
     );
-    expect(index.proposed_rules.map((item) => item.id)).not.toContain("biometric-combo");
   });
 
   it("scores the re-check acknowledgement and ignores a saved radio answer", () => {

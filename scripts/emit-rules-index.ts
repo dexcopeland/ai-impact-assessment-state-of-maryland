@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { MdAirfCatalog } from "../src/content/md-airf/catalog";
 import { FORM_VERSION, RULES_VERSION, SCHEMA_VERSION } from "../src/content/types";
-import { CRITERIA_META, FIXED, MITIGATIONS, PROPOSED_RULES, RP_META } from "../src/content/rules";
+import { CRITERIA_META, MITIGATIONS, PROPOSED_RULES, RP_META } from "../src/content/rules";
 import { STATEMENTS } from "../src/content/statements";
 import { FINDINGS_VERSION } from "../src/engine/findings";
 
@@ -50,7 +50,6 @@ const index = {
     aligned: MdAirfCatalog.alignment(item.controls),
   })),
   proposed_rules: PROPOSED_RULES,
-  fixed_paragraphs: FIXED.purpose.length,
   findings_version: FINDINGS_VERSION,
 };
 writeFileSync(

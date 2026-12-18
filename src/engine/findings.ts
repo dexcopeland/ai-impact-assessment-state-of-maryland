@@ -97,7 +97,6 @@ function fill(template: string, slots: Record<string, string>): string {
   return filled
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\s+\./g, ".")
-    .replace(/ \./g, ".")
     .trim();
 }
 

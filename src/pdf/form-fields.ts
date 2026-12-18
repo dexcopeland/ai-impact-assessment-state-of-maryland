@@ -1,4 +1,5 @@
 import type { SignField } from "../engine/report";
+import { REPORT_STYLE } from "../report/style";
 
 interface PdfRef {
   id: number;
@@ -120,7 +121,9 @@ function place(doc: PdfKitDoc, field: SignField, spot: FieldSpot): void {
   switch (field.kind) {
     case "date":
     case "text":
-      doc.formText(field.name, spot.x, box.top, box.width, box.height, { fontSize: 11 });
+      doc.formText(field.name, spot.x, box.top, box.width, box.height, {
+        fontSize: REPORT_STYLE.bodyPt,
+      });
       break;
     case "signature":
       addSignature(doc, field.name, spot.x, box.top, box.width, box.height);

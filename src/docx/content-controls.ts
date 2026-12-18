@@ -1,4 +1,5 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import { REPORT_HALF, REPORT_STYLE } from "../report/style";
 
 function xmlEscape(value: string): string {
   return value
@@ -8,8 +9,7 @@ function xmlEscape(value: string): string {
     .replaceAll('"', "&quot;");
 }
 
-const RUN_PROPS =
-  '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>';
+const RUN_PROPS = `<w:rPr><w:rFonts w:ascii="${REPORT_STYLE.font}" w:hAnsi="${REPORT_STYLE.font}" w:cs="${REPORT_STYLE.font}"/><w:sz w:val="${REPORT_HALF.body}"/><w:szCs w:val="${REPORT_HALF.body}"/></w:rPr>`;
 
 function controlStart(name: string, label: string, id: number): string {
   return `<w:sdt><w:sdtPr><w:alias w:val="${xmlEscape(label)}"/><w:tag w:val="${xmlEscape(name)}"/><w:id w:val="${id}"/></w:sdtPr><w:sdtContent>`;

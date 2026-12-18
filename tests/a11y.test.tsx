@@ -8,15 +8,6 @@ import type { Result } from "axe-core";
 import indexJson from "../examples/index.json";
 import { AssessmentApp } from "../src/ui/AssessmentApp";
 
-class ResizeObserverStub {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-if (!globalThis.ResizeObserver) {
-  globalThis.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
-}
-
 const exampleIndex = indexJson as {
   groups: { examples: { id: string; file: string }[] }[];
 };

@@ -43,7 +43,7 @@ export interface LiveMitigation {
   timing: Timing;
   rpOnly: boolean;
   covers: string[];
-  quotes: { q: number; text: string }[];
+  quote?: string;
   /** An evidenced certificate covers this safeguard. The action text stays the MD-AIRF statement. */
   creditCerts?: string[];
 }

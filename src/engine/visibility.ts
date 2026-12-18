@@ -9,13 +9,8 @@ export function deployment(answers: Answers): string {
   return text(answers, "q17_status");
 }
 
-/** Q18 is asked only when a vendor or an outside model is involved. */
-export function procurementApplicable(answers: Answers): boolean {
-  return text(answers, "q5_builder") !== "state_built";
-}
-
 export function procurement(answers: Answers): string {
-  if (!procurementApplicable(answers)) return "";
+  if (!vendorInvolved(answers)) return "";
   return text(answers, "q18_procured");
 }
 
